@@ -167,6 +167,10 @@ details.more[open] summary::after{content:"▴"}
 .hrow .thumbs{display:flex;gap:4px;width:max-content}
 .hrow .thumbs>*{flex:none;width:64px;height:auto}
 .hrow img.th{width:64px;aspect-ratio:9/16;object-fit:cover;border-radius:6px;background:var(--surface-2);display:block}
+.pv .t label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.pv .t input{width:22px;height:22px;accent-color:var(--accent)}
+.pv.off canvas{opacity:.35}
+.stpick{display:flex;flex-wrap:wrap;gap:4px 16px}
 .dl-choice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;white-space:normal;padding:12px 16px;height:auto}
 .dl-choice small{font-weight:500;color:var(--muted);font-size:.85rem}
 .btn.primary.dl-choice small{color:inherit;opacity:.85}
@@ -306,7 +310,8 @@ details.more[open] summary::after{content:"▴"}
 
   <!-- GERAR -->
   <section id="v-gerar" class="view" hidden>
-    <h2>Gerar para uma influencer</h2>
+    <div class="row" style="justify-content:space-between"><h2>Gerar para uma influencer</h2>
+      <button class="btn" id="gBack">← Voltar ao editor</button></div>
     <div class="steps">
       <div class="panel">
         <span class="label">1 · Modelo</span>
@@ -361,7 +366,7 @@ details.more[open] summary::after{content:"▴"}
     <li><b>Enquete:</b> escreva a pergunta e as opções (lista ou Sim/Não). Ela pode sair na imagem ou só marcar o lugar onde a influencer põe a enquete de verdade.</li>
     <li><b>Quadro de foto:</b> área em que a foto é trocada e recortada sozinha. Na hora de gerar, cada quadro tem <b>Trocar foto</b>.</li>
     <li>Escreva <b>{nome}</b> nos textos onde o nome da influencer deve aparecer. As faixas azuis são as partes que o Instagram cobre.</li>
-    <li>O modelo salva sozinho a cada mudança, e o botão <b>💾 Salvar</b> confirma. Para baixar direto do editor, toque em <b>⬇ Baixar</b>: com a foto de teste ou só as camadas (fundo transparente).</li>
+    <li>O modelo salva sozinho a cada mudança. Em <b>💾 Salvar</b> você dá o nome ou cria um <b>novo modelo</b> a partir deste. Depois, para usar, é só pôr a foto de fundo de cada story. Para baixar direto do editor, toque em <b>⬇ Baixar</b>: com a foto de teste ou só as camadas (fundo transparente), e marcar quais stories quer.</li>
   </ol>
   <h3>Parte 2 · Gerar para uma influencer</h3>
   <ol>
@@ -852,12 +857,10 @@ async function renderTplList() {
       <div class="actions"><button class="btn primary" data-a="use">Usar</button><button class="btn" data-a="edit">Editar</button>
       <button class="btn sm" data-a="dup">Duplicar</button><button class="btn sm danger" data-a="del">Excluir</button></div>`;
     t.stories.slice(0, 4).forEach(st => { const cv = document.createElement('canvas'); c.querySelector('.thumbs').appendChild(cv); thumb(cv, st, t); });
-    c.querySelector('[data-a=use]').onclick = () => { G.tplId = t.id; G.adj = {}; G.files = null; show('gerar'); };
+    c.querySelector('[data-a=use]').onclick = () => { G.tplId = t.id; G.adj = {}; G.files = null; G.skip = new Set(); show('gerar'); };
     c.querySelector('[data-a=edit]').onclick = () => openEditor(t.id);
     c.querySelector('[data-a=dup]').onclick = async () => {
-      const n = JSON.parse(JSON.stringify(t)); n.id = uid(); n.name = t.name + ' (cópia)'; n.createdAt = n.updatedAt = Date.now();
-      n.stories.forEach(s => { s.id = uid(); s.layers.forEach(l => l.id = uid()); });
-      await DB.put('templates', n); renderTplList(); toast('Modelo duplicado');
+      const n = cloneTpl(t, t.name + ' (cópia)'); await DB.put('templates', n); renderTplList(); toast('Modelo duplicado');
     };
     c.querySelector('[data-a=del]').onclick = async () => { if (await ask(`Excluir o modelo "${t.name}"? Isso não pode ser desfeito.`)) { await DB.del('templates', t.id); renderTplList(); } };
     box.appendChild(c);
@@ -926,7 +929,7 @@ $('#edUndo').onclick = () => undoRedo(E.undo, E.redo);
 $('#edRedo').onclick = () => undoRedo(E.redo, E.undo);
 $('#edName').oninput = e => { E.tpl.name = e.target.value || 'Sem nome'; changed(); };
 $('#edBack').onclick = async () => { await saveNow(); show('modelos'); };
-$('#edUse').onclick = async () => { await saveNow(); G.tplId = E.tpl.id; G.adj = {}; G.files = null; show('gerar'); };
+$('#edUse').onclick = async () => { await saveNow(); G.tplId = E.tpl.id; G.adj = {}; G.files = null; G.skip = new Set(); show('gerar'); };
 
 /* adicionar camadas */
 /* celular: gavetas do editor */
@@ -1319,7 +1322,8 @@ function moveStory(dir) {
 window.addEventListener('resize', () => current === 'editor' && draw());
 
 /* ---------------- gerar ---------------- */
-const G = { tplId: null, nome: '', link: '', photoId: null, adj: {}, files: null, extra: null };
+const G = { tplId: null, nome: '', link: '', photoId: null, adj: {}, files: null, extra: null, skip: new Set() };
+const gOnly = () => new Set(G.tpl.stories.filter(s => !G.skip.has(s.id)).map(s => s.id));
 function adjFor(st) { const a = G.adj[st.id] ||= { zoom: 1, ox: 0, oy: 0, photoId: null }; a.frames ||= {}; return a; }
 async function renderGerar() {
   const list = await allTemplates(), sel = $('#gTpl');
@@ -1346,7 +1350,8 @@ function renderPreviews() {
   G.tpl.stories.forEach((st, i) => {
     const a = adjFor(st), card = document.createElement('div'); card.className = 'pv';
     const isFoto = st.mode !== 'pronta', slots = st.layers.filter(l => l.type === 'frame' && l.slot);
-    card.innerHTML = `<div class="t"><span>Story ${i + 1}</span><span class="tag">${isFoto ? 'Foto' : 'Imagem fixa'}</span></div>
+    if (G.skip.has(st.id)) card.classList.add('off');
+    card.innerHTML = `<div class="t"><label><input type="checkbox" data-inc ${G.skip.has(st.id) ? '' : 'checked'}> Story ${i + 1}</label><span class="tag">${isFoto ? 'Foto' : 'Imagem fixa'}</span></div>
       ${isFoto ? `<label class="btn sm ${a.photoId ? '' : 'primary'} filebtn full">📷 ${a.photoId ? 'Trocar' : 'Escolher'} foto deste story<input type="file" accept="image/*" data-bg></label>` : ''}
       <canvas width="540" height="960"></canvas>
       ${isFoto ? `<label class="field"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="${a.zoom}" data-zoom></label>
@@ -1355,6 +1360,7 @@ function renderPreviews() {
         <div class="grid2"><label class="btn sm filebtn">Trocar foto<input type="file" accept="image/*" data-f="${l.id}"></label><button class="btn sm" data-r="${l.id}">Padrão</button></div>
         <input type="range" min="1" max="4" step="0.01" value="${a.frames[l.id]?.zoom ?? (l.fit || DEF_FIT).zoom}" data-z="${l.id}" aria-label="Zoom do quadro"></div>`).join('')}`;
     const c = card.querySelector('canvas'); drawPreview(c, st);
+    card.querySelector('[data-inc]').onchange = e => { e.target.checked ? G.skip.delete(st.id) : G.skip.add(st.id); card.classList.toggle('off', !e.target.checked); stale(); updPrep(); };
     const fo = () => ({ photoId: gPhoto(st), frames: a.frames });
     const frOf = l => a.frames[l.id] ||= {}, ensureFit = fr => { if (fr.zoom == null) Object.assign(fr, { zoom: 1, ox: 0, oy: 0 }); return fr; };
     slots.forEach(l => {
@@ -1395,7 +1401,10 @@ function renderPreviews() {
 }
 function stale() { if (G.files) { G.files = null; renderOuts(); } }
 function redrawPreviews() { document.querySelectorAll('#gPreviews canvas').forEach((c, i) => drawPreview(c, G.tpl.stories[i])); }
-$('#gTpl').onchange = e => { G.tplId = e.target.value; G.adj = {}; G.files = null; renderGerar(); };
+$('#gTpl').onchange = e => { G.tplId = e.target.value; G.adj = {}; G.files = null; G.skip = new Set(); renderGerar(); };
+$('#gBack').onclick = () => G.tplId && openEditor(G.tplId);
+function updPrep() { if (G.files) return; const n = G.tpl ? gOnly().size : 0, all = G.tpl && n === G.tpl.stories.length;
+  $('#gPrep').textContent = all ? 'Gerar e salvar imagens' : `Gerar e salvar ${n} de ${G.tpl ? G.tpl.stories.length : 0} stories`; $('#gPrep').disabled = !n; }
 $('#gNome').oninput = e => { G.nome = e.target.value; stale(); redrawPreviews(); };
 $('#gLink').oninput = e => { G.link = e.target.value.trim(); stale(); redrawPreviews(); };
 $('#gGuide').onchange = redrawPreviews;
@@ -1537,6 +1546,7 @@ async function applyCrop(kind) {
 async function generateFiles(tpl, opts) {
   const v = { nome: opts.nome || '', link: opts.link || '' }, out = [], base = opts.base || slug(opts.nome);
   for (let i = 0; i < tpl.stories.length; i++) {
+    if (opts.only && !opts.only.has(tpl.stories[i].id)) continue;   // só os stories marcados
     const st = tpl.stories[i], a = opts.adj?.[st.id] || { zoom: 1, ox: 0, oy: 0 };
     const photoId = opts.sample ? (st.sampleImageId || tpl.sampleImageId) : (a.photoId || opts.photoId || st.sampleImageId || tpl.sampleImageId);
     await Promise.all(storyImageIds(st, [photoId, ...Object.values(a.frames || {}).map(f => f.imageId)]).map(loadImg)); await fontsFor(st, v);
@@ -1549,11 +1559,12 @@ async function generateFiles(tpl, opts) {
 }
 $('#gPrep').onclick = async () => {
   if (!G.nome.trim()) { toast('Escreva o nome da influencer.'); $('#gNome').focus(); return; }
-  const sem = G.tpl.stories.findIndex(s => s.mode !== 'pronta' && !gPhoto(s));
+  if (!gOnly().size) { toast('Marque pelo menos 1 story.'); return; }
+  const sem = G.tpl.stories.findIndex(s => !G.skip.has(s.id) && s.mode !== 'pronta' && !gPhoto(s));
   if (sem >= 0) { toast(`Falta a foto do story ${sem + 1}. Toque em "Escolher foto deste story".`); return; }
   $('#busy').hidden = false;
   try {
-    G.files = await generateFiles(G.tpl, G);
+    G.files = await generateFiles(G.tpl, Object.assign({}, G, { only: gOnly() }));
     const h = await saveEntry({ kind: 'influencer', templateId: G.tpl.id, templateName: G.tpl.name, nome: G.nome.trim(), link: G.link,
       photoId: G.photoId, adj: JSON.parse(JSON.stringify(G.adj)), extra: G.extra || null }, G.files);
     if (typeof GeradorStories.onExport === 'function') { try { GeradorStories.onExport(h, G.files); } catch (e) { console.error(e); } }
@@ -1565,7 +1576,7 @@ function canShareFiles(files) { try { return !!(navigator.canShare && navigator.
 function renderOuts() {
   const box = $('#gOuts'); box.innerHTML = ''; document.querySelectorAll('#gOuts img').forEach(i => URL.revokeObjectURL(i.src));
   const has = !!G.files; $('#gZip').hidden = !has;
-  $('#gPrep').textContent = has ? 'Gerar de novo' : 'Gerar e salvar imagens';
+  $('#gPrep').textContent = has ? 'Gerar de novo' : 'Gerar e salvar imagens'; if (!has) updPrep();
   $('#gPrepInfo').textContent = has ? 'Prontas e guardadas em Salvos. Compartilhe ou baixe abaixo.' : 'As imagens ficam guardadas em Salvos para baixar de novo quando quiser.';
   const files = has ? G.files.map(f => new File([f.blob], f.name, { type: 'image/png' })) : [];
   $('#gShare').hidden = !(has && canShareFiles(files));
@@ -1614,22 +1625,44 @@ function showFiles(title, files, zipName, transparent) {
 /* baixar direto do modelo (editor ou Salvos), sem influencer */
 function openDownload(tpl) {
   $('#dlT').textContent = 'Baixar “' + tpl.name + '”';
-  $('#dlBody').innerHTML = `<button class="btn primary dl-choice" data-m="foto">Como está no editor<small>Com a foto de teste de cada story, os prints, textos e enquetes.</small></button>
+  $('#dlBody').innerHTML = `<div class="field"><span>Quais stories?</span><div class="stpick">${tpl.stories.map((st, i) =>
+      `<label class="check"><input type="checkbox" data-st="${st.id}" checked> Story ${i + 1}</label>`).join('')}</div></div>
+    <button class="btn primary dl-choice" data-m="foto">Como está no editor<small>Com a foto de teste de cada story, os prints, textos e enquetes.</small></button>
     <button class="btn dl-choice" data-m="camadas">Só as camadas (fundo transparente)<small>Prints, textos e enquetes sem a foto, para pôr por cima de outra imagem.</small></button>`;
   $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
   $('#dlBody').querySelectorAll('[data-m]').forEach(b => b.onclick = async () => {
     const transparent = b.dataset.m === 'camadas';
+    const only = new Set([...$('#dlBody').querySelectorAll('[data-st]:checked')].map(x => x.dataset.st));
+    if (!only.size) { toast('Marque pelo menos 1 story.'); return; }
     $('#busy').hidden = false;
     try {
       const base = slug(tpl.name) + (transparent ? '_camadas' : '');
-      const files = await generateFiles(tpl, { nome: tpl.previewName || 'Ana', link: '', sample: true, transparent, base, adj: {} });
+      const files = await generateFiles(tpl, { nome: tpl.previewName || 'Ana', link: '', sample: true, transparent, base, adj: {}, only });
       await saveEntry({ kind: transparent ? 'camadas' : 'modelo', templateId: tpl.id, templateName: tpl.name, nome: '' }, files);
       showFiles(transparent ? 'Camadas prontas' : 'Stories prontos', files, base + '.zip', transparent);
     } catch (e) { console.error(e); toast('Não consegui gerar as imagens.'); }
     finally { $('#busy').hidden = true; }
   });
 }
-$('#edSave').onclick = async () => { await saveNow(); toast('Modelo salvo ✓ Fica em Modelos e em Salvos.'); };
+function cloneTpl(t, name) {
+  const n = JSON.parse(JSON.stringify(t)); n.id = uid(); n.name = name; n.createdAt = n.updatedAt = Date.now();
+  n.stories.forEach(s => { s.id = uid(); s.layers.forEach(l => l.id = uid()); }); return n;
+}
+/* salvar o modelo com nome: guarda prints, textos, enquetes e quadros; depois é só pôr a foto de fundo */
+$('#edSave').onclick = async () => {
+  await saveNow();
+  $('#dlT').textContent = 'Salvar modelo';
+  $('#dlBody').innerHTML = `<label class="field"><span>Nome do modelo</span><input type="text" id="svName" value="${esc(E.tpl.name)}"></label>
+    <p class="small muted">Guarda os prints, textos, enquetes e quadros dos ${E.tpl.stories.length} stories. Para usar depois, é só escolher a foto de fundo de cada story em <b>Gerar</b>.</p>
+    <div class="grid2"><button class="btn primary" id="svOk">Salvar</button><button class="btn" id="svCopy">Salvar como novo modelo</button></div>`;
+  $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
+  const nm = () => $('#svName').value.trim() || 'Sem nome';
+  $('#svOk').onclick = async () => { E.tpl.name = nm(); $('#edName').value = E.tpl.name; E.tpl.updatedAt = Date.now(); await saveNow(); $('#dlModal').hidden = true; toast(`Modelo "${E.tpl.name}" salvo ✓`); };
+  $('#svCopy').onclick = async () => {
+    const n = cloneTpl(E.tpl, nm() === E.tpl.name ? nm() + ' (cópia)' : nm()); await DB.put('templates', n);
+    $('#dlModal').hidden = true; await openEditor(n.id); toast(`Novo modelo "${n.name}" criado ✓`);
+  };
+};
 $('#edDl').onclick = async () => { await saveNow(); openDownload(E.tpl); };
 
 let svTab = 'modelos';
@@ -1648,7 +1681,7 @@ async function renderHist() {
       t.stories.slice(0, 3).forEach(st => { const c = document.createElement('canvas'); r.querySelector('.thumbs').appendChild(c); thumb(c, st, t); });
       r.querySelector('[data-a=e]').onclick = () => openEditor(t.id);
       r.querySelector('[data-a=b]').onclick = () => openDownload(t);
-      r.querySelector('[data-a=g]').onclick = () => { G.tplId = t.id; G.adj = {}; G.files = null; show('gerar'); };
+      r.querySelector('[data-a=g]').onclick = () => { G.tplId = t.id; G.adj = {}; G.files = null; G.skip = new Set(); show('gerar'); };
       box.appendChild(r);
     }
     return;
@@ -1672,7 +1705,7 @@ async function renderHist() {
     else if (t) { const st = t.stories[0], a = h.adj?.[st.id], c = document.createElement('canvas'); th.appendChild(c); c.width = 216; c.height = 384;
       const dr = () => { const x = c.getContext('2d'); x.setTransform(216 / W, 0, 0, 384 / H, 0, 0); drawStory(x, st, { photoId: a?.photoId || h.photoId, adj: a, vals: { nome: h.nome, link: h.link }, redraw: dr }); }; dr(); }
     if (r.querySelector('[data-a=v]')) r.querySelector('[data-a=v]').onclick = async () => showFiles(title, await entryFiles(h), `${slug(title)}_stories.zip`, h.kind === 'camadas');
-    if (r.querySelector('[data-a=o]')) r.querySelector('[data-a=o]').onclick = () => { Object.assign(G, { tplId: h.templateId, nome: h.nome, link: h.link || '', photoId: h.photoId, adj: JSON.parse(JSON.stringify(h.adj || {})), files: null, extra: h.extra }); show('gerar'); };
+    if (r.querySelector('[data-a=o]')) r.querySelector('[data-a=o]').onclick = () => { Object.assign(G, { tplId: h.templateId, nome: h.nome, link: h.link || '', photoId: h.photoId, adj: JSON.parse(JSON.stringify(h.adj || {})), files: null, extra: h.extra, skip: new Set() }); show('gerar'); };
     r.querySelector('[data-a=d]').onclick = async () => {
       if (!await ask(`Excluir "${title}" de Salvos?`)) return;
       for (const f of h.fileIds || []) await DB.del('images', f.imageId).catch(() => {});
