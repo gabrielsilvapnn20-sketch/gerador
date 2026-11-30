@@ -1055,11 +1055,17 @@ async function startPick(frameId) {
   E.pick = { frameId, cands: [] }; E.sel = frameId || null; setSheet(''); $('#pickBar').hidden = false; renderPanel(); renderLayers(); draw();
   // marca na tela as fotos que o app achou, para você escolher a certa
   const pick = E.pick;
-  for (const l of printLayers()) {
-    const i = await loadImg(l.imageId); if (!i) continue;
-    for (const r of await detectPhotos(l.imageId)) pick.cands.push({ l, r, g: rectToFrame(l, r, i.naturalWidth, i.naturalHeight) });
-  }
-  if (E.pick === pick) draw();
+  busyMsg('Procurando fotos no print…');
+  try {
+    for (const l of printLayers()) {
+      await new Promise(r => setTimeout(r, 30));     // deixa a tela atualizar entre um print e outro
+      const i = await loadImg(l.imageId); if (!i) continue;
+      for (const r of await detectPhotos(l.imageId)) pick.cands.push({ l, r, g: rectToFrame(l, r, i.naturalWidth, i.naturalHeight) });
+    }
+  } catch (e) { console.error(e); } finally { busyMsg(null); }
+  if (E.pick !== pick) return;
+  if (!pick.cands.length) toast('Não marquei nenhuma foto. Toque direto na foto antiga do print.');
+  draw();
 }
 function drawPickCands(ctx, hs) {
   E.pick.cands.forEach((c, k) => {
@@ -1099,8 +1105,9 @@ function applyRect(l, r, frameId) {
   f.fit = { ...DEF_FIT }; E.sel = f.id; changed(); renderPanel(); renderLayers(); afterAdd();
   toast('Quadro encaixado na foto ✓');
 }
+function busyMsg(t) { const b = $('#busy'); b.textContent = t || 'Gerando…'; b.hidden = !t; }
 async function autoFrames() {
-  $('#busy').hidden = false;
+  busyMsg('Procurando fotos no print…'); await new Promise(r => setTimeout(r, 30));
   try {
     const st = curStory(); let n = 0, first = null; pushUndo(true);
     for (const l of printLayers(st)) {
@@ -1116,7 +1123,7 @@ async function autoFrames() {
     if (!n) { E.undo.pop(); updUndo(); toast('Não achei fotos no print. Use "Tocar na foto do print".'); return; }
     E.sel = first.id; changed(); renderPanel(); renderLayers(); afterAdd();
     toast(n > 1 ? `${n} quadros encaixados nas fotos do print ✓` : 'Quadro encaixado na foto do print ✓');
-  } finally { $('#busy').hidden = true; }
+  } catch (e) { console.error(e); toast('Não consegui procurar as fotos. Use "Quadro solto".'); } finally { busyMsg(null); }
 }
 
 /* ---------- achar fotos dentro do print ----------
@@ -1126,11 +1133,14 @@ const pxCache = new Map();
 async function pixelsOf(id) {
   if (pxCache.has(id)) return pxCache.get(id);
   const i = await loadImg(id); if (!i) return null;
-  const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
-  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0);
-  const d = { w: c.width, h: c.height, px: x.getImageData(0, 0, c.width, c.height).data }; c.width = c.height = 1;
+  // prints muito grandes são analisados reduzidos (o resultado volta para o tamanho real)
+  const sc = Math.min(1, Math.sqrt(3.5e6 / (i.naturalWidth * i.naturalHeight)));
+  const c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth * sc); c.height = Math.round(i.naturalHeight * sc);
+  const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height);
+  const d = { w: c.width, h: c.height, sx: c.width / i.naturalWidth, sy: c.height / i.naturalHeight, px: x.getImageData(0, 0, c.width, c.height).data }; c.width = c.height = 1;
   pxCache.set(id, d); if (pxCache.size > 3) pxCache.delete(pxCache.keys().next().value); return d;
 }
+const toFull = (d, r) => r && ({ x0: Math.floor(r.x0 / d.sx), y0: Math.floor(r.y0 / d.sy), x1: Math.ceil((r.x1 + 1) / d.sx) - 1, y1: Math.ceil((r.y1 + 1) / d.sy) - 1, r: r.r / d.sx });
 const cdiff = (px, k, c) => Math.max(Math.abs(px[k] - c[0]), Math.abs(px[k + 1] - c[1]), Math.abs(px[k + 2] - c[2]));
 function makeIsBg(d, bg, tol) { const px = d.px; return k => { const q = k * 4; return px[q + 3] < 60 || (bg && cdiff(px, q, bg) <= tol); }; }
 /* cor do fundo em volta do ponto: a primeira faixa lisa achada andando para os 4 lados */
@@ -1150,70 +1160,90 @@ function bgAround(d, x0, y0) {
   }
   const opq = found.filter(Boolean);
   if (!opq.length) return null;                     // em volta é transparente
-  // a cor que mais se repete entre os 4 lados
   let best = opq[0], bc = 0;
   for (const c of opq) { const n = opq.filter(o => Math.max(Math.abs(o[0] - c[0]), Math.abs(o[1] - c[1]), Math.abs(o[2] - c[2])) <= 20).length; if (n > bc) { bc = n; best = c; } }
   return best;
 }
-function growRect(d, x0, y0, bg, tol) {
-  const { w, h } = d, isBg = makeIsBg(d, bg, tol);
-  let start = -1;
-  for (let rr = 0; rr <= 14 && start < 0; rr += 2)            // tocou num pedaço escuro da foto? procura perto
-    for (let yy = y0 - rr; yy <= y0 + rr && start < 0; yy += 2) for (let xx = x0 - rr; xx <= x0 + rr; xx += 2)
-      if (xx >= 0 && yy >= 0 && xx < w && yy < h && !isBg(yy * w + xx)) { start = yy * w + xx; break; }
-  if (start < 0) return null;
-  const seen = new Uint8Array(w * h), stack = [start]; seen[start] = 1;
-  let x0r = w, y0r = h, x1r = 0, y1r = 0, cnt = 0; const lim = w * h * 0.6;
+/* cresce a partir de (sx,sy) por tudo que não é fundo; lab marca os pixels já visitados (cada pixel é visitado uma vez só) */
+function growRect(d, sx, sy, isBg, lab, id) {
+  const { w, h } = d, start = sy * w + sx;
+  if (lab[start] || isBg(start)) return null;
+  const stack = [start]; lab[start] = id;
+  let x0r = w, y0r = h, x1r = 0, y1r = 0, cnt = 0;
   while (stack.length) {
     const k = stack.pop(), x = k % w, y = (k - x) / w; cnt++;
-    if (cnt > lim) return null;
     if (x < x0r) x0r = x; if (x > x1r) x1r = x; if (y < y0r) y0r = y; if (y > y1r) y1r = y;
-    if (x > 0 && !seen[k - 1] && !isBg(k - 1)) { seen[k - 1] = 1; stack.push(k - 1); }
-    if (x < w - 1 && !seen[k + 1] && !isBg(k + 1)) { seen[k + 1] = 1; stack.push(k + 1); }
-    if (y > 0 && !seen[k - w] && !isBg(k - w)) { seen[k - w] = 1; stack.push(k - w); }
-    if (y < h - 1 && !seen[k + w] && !isBg(k + w)) { seen[k + w] = 1; stack.push(k + w); }
+    if (x > 0 && !lab[k - 1] && !isBg(k - 1)) { lab[k - 1] = id; stack.push(k - 1); }
+    if (x < w - 1 && !lab[k + 1] && !isBg(k + 1)) { lab[k + 1] = id; stack.push(k + 1); }
+    if (y > 0 && !lab[k - w] && !isBg(k - w)) { lab[k - w] = id; stack.push(k - w); }
+    if (y < h - 1 && !lab[k + w] && !isBg(k + w)) { lab[k + w] = id; stack.push(k + w); }
   }
-  const rw = x1r - x0r + 1, rh = y1r - y0r + 1;
-  if (rw < 16 || rh < 16 || rw > w * 0.98 && rh > h * 0.9) return null;
-  // cantos arredondados: quanto anda na diagonal até achar a foto
-  const ts = [];
-  for (const [cx, cy, sx, sy] of [[x0r, y0r, 1, 1], [x1r, y0r, -1, 1], [x0r, y1r, 1, -1], [x1r, y1r, -1, -1]]) {
-    let t = 0; while (t < Math.min(rw, rh) / 2 && !seen[(cy + sy * t) * w + cx + sx * t]) t++; ts.push(t);
+  if (cnt > w * h * 0.6) return null;
+  const r = { x0: x0r, y0: y0r, x1: x1r, y1: y1r, cnt, ids: new Set([id]) }; r.r = cornerR(d, r, lab); return r;
+}
+/* cantos arredondados: quanto anda na diagonal, a partir do canto, até achar a foto */
+function cornerR(d, r, lab) {
+  const w = d.w, rw = r.x1 - r.x0 + 1, rh = r.y1 - r.y0 + 1, ts = [];
+  for (const [cx, cy, ex, ey] of [[r.x0, r.y0, 1, 1], [r.x1, r.y0, -1, 1], [r.x0, r.y1, 1, -1], [r.x1, r.y1, -1, -1]]) {
+    let t = 0; while (t < Math.min(rw, rh) / 2 && !r.ids.has(lab[(cy + ey * t) * w + cx + ex * t])) t++; ts.push(t);
   }
   ts.sort((a, b) => a - b);
-  const r = Math.min(Math.min(rw, rh) / 2, ((ts[1] + ts[2]) / 2) / (1 - Math.SQRT1_2));
-  return { x0: x0r, y0: y0r, x1: x1r, y1: y1r, r: r < 2 ? 0 : r, cnt, seen };
+  const v = Math.min(Math.min(rw, rh) / 2, ((ts[1] + ts[2]) / 2) / (1 - Math.SQRT1_2)); return v < 2 ? 0 : v;
 }
-async function detectPhotoAt(id, x, y) {
-  const d = await pixelsOf(id); if (!d || x < 0 || y < 0 || x >= d.w || y >= d.h) return null;
-  const r = growRect(d, x, y, bgAround(d, x, y), 26); if (r) delete r.seen; return r;
+async function detectPhotoAt(id, fx, fy) {
+  const d = await pixelsOf(id); if (!d) return null;
+  const x = Math.floor(fx * d.sx), y = Math.floor(fy * d.sy); if (x < 0 || y < 0 || x >= d.w || y >= d.h) return null;
+  const isBg = makeIsBg(d, bgAround(d, x, y), 26), lab = new Uint8Array(d.w * d.h);
+  for (let rr = 0; rr <= 14; rr += 2)            // tocou num pedaço escuro da foto? procura perto
+    for (let yy = y - rr; yy <= y + rr; yy += 2) for (let xx = x - rr; xx <= x + rr; xx += 2)
+      if (xx >= 0 && yy >= 0 && xx < d.w && yy < d.h && !isBg(yy * d.w + xx)) {
+        const r = growRect(d, xx, yy, isBg, lab, 1);
+        return r && r.x1 - r.x0 >= 11 && r.y1 - r.y0 >= 11 ? toFull(d, r) : null;
+      }
+  return null;
 }
 /* procura sozinho: áreas grandes, quase retangulares e cheias de cores (foto), não balão de texto */
+const photoCache = new Map();
 async function detectPhotos(id) {
+  if (photoCache.has(id)) return photoCache.get(id);
   const d = await pixelsOf(id); if (!d) return [];
   const { w, h, px } = d;
   // fundo = cor mais comum entre os pixels não transparentes
   const hist = new Map(); let best = null, bc = 0;
   for (let k = 0; k < w * h * 4; k += 16) { if (px[k + 3] < 60) continue; const key = (px[k] >> 3) << 10 | (px[k + 1] >> 3) << 5 | px[k + 2] >> 3; const n = (hist.get(key) || 0) + 1; hist.set(key, n); if (n > bc) { bc = n; best = k; } }
   const bg = best == null ? null : [px[best], px[best + 1], px[best + 2]];
-  const isBg = makeIsBg(d, bg, 26), done = new Uint8Array(w * h), out = [], step = Math.max(2, Math.round(Math.min(w, h) / 160));
-  for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) {
-    const k = y * w + x; if (done[k] || isBg(k)) continue;
-    const r = growRect(d, x, y, bg, 26);
-    if (!r) { done[k] = 1; continue; }
-    for (let yy = r.y0; yy <= r.y1; yy++) done.fill(1, yy * w + r.x0, yy * w + r.x1 + 1);
+  const isBg = makeIsBg(d, bg, 26), lab = new Int32Array(w * h), out = [], step = Math.max(2, Math.round(Math.min(w, h) / 160));
+  let id2 = 0; const comps = [];
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+    const k = y * w + x; if (lab[k] || isBg(k)) continue;
+    const r = growRect(d, x, y, isBg, lab, ++id2); if (r) comps.push(r);
+  }
+  // junta pedaços colados (foto com partes escuras se parte em vários pedaços)
+  const G = Math.max(3, Math.round(Math.min(w, h) / 300)), near = (a, b) => a.x0 - G <= b.x1 && b.x0 - G <= a.x1 && a.y0 - G <= b.y1 && b.y0 - G <= a.y1;
+  comps.sort((a, b) => a.x0 - b.x0);
+  for (let again = true, guard = 0; again && guard < 50; guard++) {
+    again = false;
+    for (let i = 0; i < comps.length; i++) { const a = comps[i]; if (!a) continue;
+      for (let j = i + 1; j < comps.length; j++) { const b = comps[j]; if (!b) continue; if (b.x0 - G > a.x1) break;
+        if (near(a, b)) { a.x0 = Math.min(a.x0, b.x0); a.y0 = Math.min(a.y0, b.y0); a.x1 = Math.max(a.x1, b.x1); a.y1 = Math.max(a.y1, b.y1); a.cnt += b.cnt; b.ids.forEach(v => a.ids.add(v)); comps[j] = null; again = true; } } }
+  }
+  for (const r of comps) {
+    if (!r) continue;
     const rw = r.x1 - r.x0 + 1, rh = r.y1 - r.y0 + 1, fillR = r.cnt / (rw * rh), ar = rw / rh;
-    if (rw < w * 0.1 || rh < h * 0.05 || fillR < 0.72 || ar < 0.3 || ar > 1.3) continue;
+    if (rw < w * 0.08 || rh < h * 0.04 || rw * rh > w * h * 0.5 || fillR < 0.45 || ar < 0.3 || ar > 1.3) continue;
+    if (r.ids.size > 1) r.r = cornerR(d, r, lab);
     // foto tem muitas cores diferentes; balão com texto tem poucas
     const cols = new Set(); const sx = Math.max(1, Math.floor(rw / 40)), sy = Math.max(1, Math.floor(rh / 40));
     for (let yy = r.y0; yy <= r.y1; yy += sy) for (let xx = r.x0; xx <= r.x1; xx += sx) { const q = (yy * w + xx) * 4; if (px[q + 3] > 60) cols.add((px[q] >> 4) << 8 | (px[q + 1] >> 4) << 4 | px[q + 2] >> 4); }
     if (cols.size < 60) continue;
-    delete r.seen; out.push(r);
+    out.push(r);
   }
   // ordem de leitura: lado a lado = da esquerda para a direita; uma embaixo da outra = de cima para baixo
   const mid = r => (r.y0 + r.y1) / 2, side = (a, b) => Math.abs(mid(a) - mid(b)) < Math.min(a.y1 - a.y0, b.y1 - b.y0) / 2;
-  return out.sort((a, b) => side(a, b) ? a.x0 - b.x0 : a.y0 - b.y0);
+  const res = out.sort((a, b) => side(a, b) ? a.x0 - b.x0 : a.y0 - b.y0).map(r => toFull(d, r));
+  photoCache.set(id, res); return res;
 }
+
 $('#addLink').onclick = () => {
   const ex = curStory().layers.find(l => l.type === 'link');
   if (ex) { E.sel = ex.id; toast('Este story já tem o lugar do link. Arraste para posicionar.'); }
