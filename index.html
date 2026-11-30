@@ -195,6 +195,9 @@ details.more[open] summary::after{content:"▴"}
 .pv .t input{width:22px;height:22px;accent-color:var(--accent)}
 .pv.off canvas{opacity:.35}
 .stpick{display:flex;flex-wrap:wrap;gap:4px 16px}
+.pickbar{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:45;background:var(--accent);color:var(--accent-fg);
+  padding:8px 8px 8px 16px;border-radius:999px;display:flex;gap:10px;align-items:center;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:calc(100% - 24px)}
+.pickbar .btn{min-height:38px;background:var(--surface);color:var(--fg);border-color:transparent}
 .dl-choice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;white-space:normal;padding:12px 16px;height:auto}
 .dl-choice small{font-weight:500;color:var(--muted);font-size:.85rem}
 .btn.primary.dl-choice small{color:inherit;opacity:.85}
@@ -395,7 +398,7 @@ details.more[open] summary::after{content:"▴"}
     <li>Cada story é independente: a foto de teste, o print e as camadas de um não mudam os outros.</li>
     <li><b>Print:</b> escolha vários de uma vez e cada um vai para um story, na ordem. O fundo preto some sozinho e o print fica <b>travado</b>. Para mexer, toque no <b>🔒</b> em <b>Camadas</b>. Em <b>✂️ Recortar</b> você separa ou apaga um pedaço.</li>
     <li><b>Enquete:</b> escreva a pergunta e as opções (lista ou Sim/Não). Ela pode sair na imagem ou só marcar o lugar onde a influencer põe a enquete de verdade.</li>
-    <li><b>Quadro de foto:</b> área em que a foto é trocada e recortada sozinha. Na hora de gerar, cada quadro tem <b>Trocar foto</b>.</li>
+    <li><b>Quadro de foto:</b> toque em <b>Quadro</b> e em <b>Escolher a foto no print</b>. O app marca as fotos que achou dentro do print (ex.: a miniatura do "Respondeu ao seu story") e você toca na que quer: o quadro sai do tamanho dela, já que cada uma pode ter um tamanho. Para pôr em todas, use <b>Encaixar em todas as fotos</b>. Na hora de gerar, cada quadro tem <b>Trocar foto</b>.</li>
     <li>Escreva <b>{nome}</b> nos textos onde o nome da influencer deve aparecer. As faixas azuis são as partes que o Instagram cobre.</li>
     <li>O modelo salva sozinho a cada mudança. Em <b>💾 Salvar</b> você dá o nome ou cria um <b>novo modelo</b> a partir deste. Depois, para usar, é só pôr a foto de fundo de cada story. Para baixar direto do editor, toque em <b>⬇ Baixar</b>: com a foto de teste ou só as camadas (fundo transparente), e marcar quais stories quer.</li>
   </ol>
@@ -430,6 +433,7 @@ details.more[open] summary::after{content:"▴"}
   <button id="navUndo"><span class="ic">↶</span>Desfazer</button>
 </nav>
 <div class="busy" id="busy" hidden>Gerando…</div>
+<div class="pickbar" id="pickBar" hidden><span>👆 Toque na foto em que o quadro deve ficar</span><button class="btn sm" id="pickCancel">Cancelar</button></div>
 
 <script>
 'use strict';
@@ -865,7 +869,7 @@ function download(blob, name) {
 }
 let current = 'modelos';
 function show(v) {
-  current = v; document.body.dataset.view = v; if (v !== 'editor') setSheet('');
+  current = v; document.body.dataset.view = v; if (v !== 'editor') { setSheet(''); if (typeof endPick === 'function' && E.pick) endPick(); }
   for (const s of ['modelos', 'editor', 'gerar', 'historico']) $('#v-' + s).hidden = s !== v;
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', String(b.dataset.view === v || (v === 'editor' && b.dataset.view === 'modelos'))));
   if (v === 'modelos') renderTplList();
@@ -962,6 +966,7 @@ function drawNow() {
   const hs = W / (cv.clientWidth || 360);
   cctx.setTransform(1, 0, 0, 1, 0, 0);
   drawStory(cctx, curStory(), { photoId: samplePhoto(), vals: vals(), guides: E.showSafe, showRef: E.showRef, selId: E.crop ? null : E.sel, editor: true, redraw: draw, hs, snap: E.snap });
+  if (E.pick && E.pick.cands.length) drawPickCands(cctx, hs);
   const c = E.crop;
   if (c && c.a) {
     const x = Math.min(c.a.x, c.b.x), y = Math.min(c.a.y, c.b.y), w = Math.abs(c.b.x - c.a.x), h = Math.abs(c.b.y - c.a.y);
@@ -1026,12 +1031,189 @@ function frameDefault() {
   return { w: 300, h: 420, radius: 24 };
 }
 $('#addText').onclick = () => { pushUndo(true); const l = textLayer(Object.assign({ text: 'Toque para editar', size: 72 }, IG_STYLES[0][1], { color: '#ffffff' })); curStory().layers.push(l); E.sel = l.id; changed(); renderPanel(); renderLayers(); afterAdd(); };
+function newFrame(o = {}) {
+  const n = curStory().layers.filter(x => x.type === 'frame').length + 1, fd = frameDefault();
+  return Object.assign({ id: uid(), type: 'frame', label: 'Quadro ' + n, x: 540, y: 960, w: fd.w, h: fd.h, rot: 0, radius: fd.radius ?? 24, imageId: null, fit: { ...DEF_FIT }, slot: true, useInfluencer: false }, o);
+}
+function addLooseFrame() { pushUndo(true); const l = newFrame(); curStory().layers.push(l); E.sel = l.id; changed(); renderPanel(); renderLayers(); afterAdd(); }
+const printLayers = (st = curStory()) => st.layers.filter(l => l.type === 'image');
 $('#addFrame').onclick = () => {
-  pushUndo(true); const n = curStory().layers.filter(x => x.type === 'frame').length + 1;
-  const fd = frameDefault();
-  const l = { id: uid(), type: 'frame', label: 'Quadro ' + n, x: 540, y: 960, w: fd.w, h: fd.h, rot: 0, radius: fd.radius ?? 24, imageId: null, fit: { ...DEF_FIT }, slot: true, useInfluencer: false };
-  curStory().layers.push(l); E.sel = l.id; changed(); renderPanel(); renderLayers(); afterAdd();
+  if (!printLayers().length) { addLooseFrame(); return; }
+  $('#dlT').textContent = 'Quadro de foto';
+  $('#dlBody').innerHTML = `<p class="small muted">O quadro fica em cima da foto antiga do print (ex.: a miniatura do "Respondeu ao seu story"). Na hora de gerar, você troca a foto dele.</p>
+    <button class="btn primary dl-choice" data-f="tap">👆 Escolher a foto no print<small>As fotos que o app achou ficam marcadas. Toque na que você quer: o quadro sai exatamente do tamanho dela.</small></button>
+    <button class="btn dl-choice" data-f="auto">✨ Encaixar em todas as fotos<small>Coloca um quadro do tamanho certo em cada foto que o app achar no print.</small></button>
+    <button class="btn dl-choice" data-f="free">▭ Quadro solto<small>Um quadro que você posiciona e ajusta na mão.</small></button>`;
+  $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
+  $('#dlBody').querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+    $('#dlModal').hidden = true;
+    if (b.dataset.f === 'free') addLooseFrame(); else if (b.dataset.f === 'tap') startPick(null); else autoFrames();
+  });
 };
+/* modo "toque na foto": encaixa um quadro novo (ou um já existente) na foto do print tocada */
+async function startPick(frameId) {
+  E.pick = { frameId, cands: [] }; E.sel = frameId || null; setSheet(''); $('#pickBar').hidden = false; renderPanel(); renderLayers(); draw();
+  // marca na tela as fotos que o app achou, para você escolher a certa
+  const pick = E.pick;
+  for (const l of printLayers()) {
+    const i = await loadImg(l.imageId); if (!i) continue;
+    for (const r of await detectPhotos(l.imageId)) pick.cands.push({ l, r, g: rectToFrame(l, r, i.naturalWidth, i.naturalHeight) });
+  }
+  if (E.pick === pick) draw();
+}
+function drawPickCands(ctx, hs) {
+  E.pick.cands.forEach((c, k) => {
+    const g = c.g; ctx.save(); ctx.translate(g.x, g.y); ctx.rotate((g.rot || 0) * Math.PI / 180);
+    ctx.fillStyle = 'rgba(255,61,139,.18)'; rrect(ctx, -g.w / 2, -g.h / 2, g.w, g.h, g.radius); ctx.fill();
+    ctx.strokeStyle = '#ff3d8b'; ctx.lineWidth = 3 * hs; ctx.setLineDash([10 * hs, 6 * hs]); rrect(ctx, -g.w / 2, -g.h / 2, g.w, g.h, g.radius); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#ff3d8b'; ctx.beginPath(); ctx.arc(0, 0, 22 * hs, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = `800 ${22 * hs}px Figtree, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(k + 1), 0, hs);
+    ctx.restore();
+  });
+}
+function endPick() { E.pick = null; $('#pickBar').hidden = true; }
+$('#pickCancel').onclick = () => { endPick(); draw(); };
+async function handlePick(p) {
+  const hit = E.pick.cands.find(c => { const q = toLocal(p, c.g); return Math.abs(q.x) <= c.g.w / 2 && Math.abs(q.y) <= c.g.h / 2; });
+  if (hit) { applyRect(hit.l, hit.r, E.pick.frameId); endPick(); return; }
+  const st = curStory(), cands = printLayers(st).slice().reverse().filter(l => { const q = toLocal(p, l); return Math.abs(q.x) <= l.w / 2 && Math.abs(q.y) <= l.h / 2; });
+  for (const l of cands) {
+    const i = await loadImg(l.imageId); if (!i) continue;
+    const q = toLocal(p, l), px = Math.floor((q.x / l.w + 0.5) * i.naturalWidth), py = Math.floor((q.y / l.h + 0.5) * i.naturalHeight);
+    const r = await detectPhotoAt(l.imageId, px, py);
+    if (r) { applyRect(l, r, E.pick.frameId); endPick(); return; }
+  }
+  toast('Não achei uma foto aí. Toque bem no meio da foto antiga do print.');
+}
+/* converte o retângulo achado na imagem (pixels) em quadro no story */
+function rectToFrame(l, r, iw, ih) {
+  const kx = l.w / iw, ky = l.h / ih, cx = ((r.x0 + r.x1 + 1) / 2 / iw - 0.5) * l.w, cy = ((r.y0 + r.y1 + 1) / 2 / ih - 0.5) * l.h, a = (l.rot || 0) * Math.PI / 180;
+  return { x: Math.round((l.x + cx * Math.cos(a) - cy * Math.sin(a)) * 10) / 10, y: Math.round((l.y + cx * Math.sin(a) + cy * Math.cos(a)) * 10) / 10,
+    w: Math.round(((r.x1 - r.x0 + 1) * kx + 2) * 10) / 10, h: Math.round(((r.y1 - r.y0 + 1) * ky + 2) * 10) / 10, rot: l.rot || 0, radius: Math.round(r.r * kx) };
+}
+function applyRect(l, r, frameId) {
+  const i = loaded.get(l.imageId), g = rectToFrame(l, r, i.naturalWidth, i.naturalHeight), st = curStory();
+  pushUndo(true);
+  let f = frameId && st.layers.find(x => x.id === frameId);
+  if (f) Object.assign(f, g); else { f = newFrame(g); st.layers.splice(st.layers.indexOf(l) + 1, 0, f); }
+  f.fit = { ...DEF_FIT }; E.sel = f.id; changed(); renderPanel(); renderLayers(); afterAdd();
+  toast('Quadro encaixado na foto ✓');
+}
+async function autoFrames() {
+  $('#busy').hidden = false;
+  try {
+    const st = curStory(); let n = 0, first = null; pushUndo(true);
+    for (const l of printLayers(st)) {
+      const i = await loadImg(l.imageId); if (!i) continue;
+      const found = await detectPhotos(l.imageId);
+      const olds = st.layers.filter(x => x.type === 'frame');
+      for (const r of found) {
+        const g = rectToFrame(l, r, i.naturalWidth, i.naturalHeight);
+        if (olds.some(o => Math.abs(o.x - g.x) < 12 && Math.abs(o.y - g.y) < 12)) continue;   // já tem quadro ali
+        const f = newFrame(g); st.layers.splice(st.layers.indexOf(l) + 1 + n, 0, f); first ||= f; n++;
+      }
+    }
+    if (!n) { E.undo.pop(); updUndo(); toast('Não achei fotos no print. Use "Tocar na foto do print".'); return; }
+    E.sel = first.id; changed(); renderPanel(); renderLayers(); afterAdd();
+    toast(n > 1 ? `${n} quadros encaixados nas fotos do print ✓` : 'Quadro encaixado na foto do print ✓');
+  } finally { $('#busy').hidden = true; }
+}
+
+/* ---------- achar fotos dentro do print ----------
+   A foto (ex.: miniatura do story respondido) é uma área "cheia de detalhes" cercada pelo fundo liso do print.
+   Partindo de um ponto, cresce por tudo que não é fundo e pega o retângulo; o arredondado vem da diagonal dos cantos. */
+const pxCache = new Map();
+async function pixelsOf(id) {
+  if (pxCache.has(id)) return pxCache.get(id);
+  const i = await loadImg(id); if (!i) return null;
+  const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0);
+  const d = { w: c.width, h: c.height, px: x.getImageData(0, 0, c.width, c.height).data }; c.width = c.height = 1;
+  pxCache.set(id, d); if (pxCache.size > 3) pxCache.delete(pxCache.keys().next().value); return d;
+}
+const cdiff = (px, k, c) => Math.max(Math.abs(px[k] - c[0]), Math.abs(px[k + 1] - c[1]), Math.abs(px[k + 2] - c[2]));
+function makeIsBg(d, bg, tol) { const px = d.px; return k => { const q = k * 4; return px[q + 3] < 60 || (bg && cdiff(px, q, bg) <= tol); }; }
+/* cor do fundo em volta do ponto: a primeira faixa lisa achada andando para os 4 lados */
+function bgAround(d, x0, y0) {
+  const { w, h, px } = d, found = [];
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    let x = x0, y = y0;
+    while (x >= 0 && y >= 0 && x < w && y < h) {
+      const k = (y * w + x) * 4;
+      if (px[k + 3] < 60) { found.push(null); break; }
+      let flat = true;
+      for (let t = 1; t <= 8; t++) { const xx = x + dx * t, yy = y + dy * t; if (xx < 0 || yy < 0 || xx >= w || yy >= h) { flat = false; break; }
+        const q = (yy * w + xx) * 4; if (px[q + 3] < 60 || cdiff(px, q, [px[k], px[k + 1], px[k + 2]]) > 8) { flat = false; break; } }
+      if (flat) { found.push([px[k], px[k + 1], px[k + 2]]); break; }
+      x += dx; y += dy;
+    }
+  }
+  const opq = found.filter(Boolean);
+  if (!opq.length) return null;                     // em volta é transparente
+  // a cor que mais se repete entre os 4 lados
+  let best = opq[0], bc = 0;
+  for (const c of opq) { const n = opq.filter(o => Math.max(Math.abs(o[0] - c[0]), Math.abs(o[1] - c[1]), Math.abs(o[2] - c[2])) <= 20).length; if (n > bc) { bc = n; best = c; } }
+  return best;
+}
+function growRect(d, x0, y0, bg, tol) {
+  const { w, h } = d, isBg = makeIsBg(d, bg, tol);
+  let start = -1;
+  for (let rr = 0; rr <= 14 && start < 0; rr += 2)            // tocou num pedaço escuro da foto? procura perto
+    for (let yy = y0 - rr; yy <= y0 + rr && start < 0; yy += 2) for (let xx = x0 - rr; xx <= x0 + rr; xx += 2)
+      if (xx >= 0 && yy >= 0 && xx < w && yy < h && !isBg(yy * w + xx)) { start = yy * w + xx; break; }
+  if (start < 0) return null;
+  const seen = new Uint8Array(w * h), stack = [start]; seen[start] = 1;
+  let x0r = w, y0r = h, x1r = 0, y1r = 0, cnt = 0; const lim = w * h * 0.6;
+  while (stack.length) {
+    const k = stack.pop(), x = k % w, y = (k - x) / w; cnt++;
+    if (cnt > lim) return null;
+    if (x < x0r) x0r = x; if (x > x1r) x1r = x; if (y < y0r) y0r = y; if (y > y1r) y1r = y;
+    if (x > 0 && !seen[k - 1] && !isBg(k - 1)) { seen[k - 1] = 1; stack.push(k - 1); }
+    if (x < w - 1 && !seen[k + 1] && !isBg(k + 1)) { seen[k + 1] = 1; stack.push(k + 1); }
+    if (y > 0 && !seen[k - w] && !isBg(k - w)) { seen[k - w] = 1; stack.push(k - w); }
+    if (y < h - 1 && !seen[k + w] && !isBg(k + w)) { seen[k + w] = 1; stack.push(k + w); }
+  }
+  const rw = x1r - x0r + 1, rh = y1r - y0r + 1;
+  if (rw < 16 || rh < 16 || rw > w * 0.98 && rh > h * 0.9) return null;
+  // cantos arredondados: quanto anda na diagonal até achar a foto
+  const ts = [];
+  for (const [cx, cy, sx, sy] of [[x0r, y0r, 1, 1], [x1r, y0r, -1, 1], [x0r, y1r, 1, -1], [x1r, y1r, -1, -1]]) {
+    let t = 0; while (t < Math.min(rw, rh) / 2 && !seen[(cy + sy * t) * w + cx + sx * t]) t++; ts.push(t);
+  }
+  ts.sort((a, b) => a - b);
+  const r = Math.min(Math.min(rw, rh) / 2, ((ts[1] + ts[2]) / 2) / (1 - Math.SQRT1_2));
+  return { x0: x0r, y0: y0r, x1: x1r, y1: y1r, r: r < 2 ? 0 : r, cnt, seen };
+}
+async function detectPhotoAt(id, x, y) {
+  const d = await pixelsOf(id); if (!d || x < 0 || y < 0 || x >= d.w || y >= d.h) return null;
+  const r = growRect(d, x, y, bgAround(d, x, y), 26); if (r) delete r.seen; return r;
+}
+/* procura sozinho: áreas grandes, quase retangulares e cheias de cores (foto), não balão de texto */
+async function detectPhotos(id) {
+  const d = await pixelsOf(id); if (!d) return [];
+  const { w, h, px } = d;
+  // fundo = cor mais comum entre os pixels não transparentes
+  const hist = new Map(); let best = null, bc = 0;
+  for (let k = 0; k < w * h * 4; k += 16) { if (px[k + 3] < 60) continue; const key = (px[k] >> 3) << 10 | (px[k + 1] >> 3) << 5 | px[k + 2] >> 3; const n = (hist.get(key) || 0) + 1; hist.set(key, n); if (n > bc) { bc = n; best = k; } }
+  const bg = best == null ? null : [px[best], px[best + 1], px[best + 2]];
+  const isBg = makeIsBg(d, bg, 26), done = new Uint8Array(w * h), out = [], step = Math.max(2, Math.round(Math.min(w, h) / 160));
+  for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) {
+    const k = y * w + x; if (done[k] || isBg(k)) continue;
+    const r = growRect(d, x, y, bg, 26);
+    if (!r) { done[k] = 1; continue; }
+    for (let yy = r.y0; yy <= r.y1; yy++) done.fill(1, yy * w + r.x0, yy * w + r.x1 + 1);
+    const rw = r.x1 - r.x0 + 1, rh = r.y1 - r.y0 + 1, fillR = r.cnt / (rw * rh), ar = rw / rh;
+    if (rw < w * 0.1 || rh < h * 0.05 || fillR < 0.72 || ar < 0.3 || ar > 1.3) continue;
+    // foto tem muitas cores diferentes; balão com texto tem poucas
+    const cols = new Set(); const sx = Math.max(1, Math.floor(rw / 40)), sy = Math.max(1, Math.floor(rh / 40));
+    for (let yy = r.y0; yy <= r.y1; yy += sy) for (let xx = r.x0; xx <= r.x1; xx += sx) { const q = (yy * w + xx) * 4; if (px[q + 3] > 60) cols.add((px[q] >> 4) << 8 | (px[q + 1] >> 4) << 4 | px[q + 2] >> 4); }
+    if (cols.size < 60) continue;
+    delete r.seen; out.push(r);
+  }
+  // ordem de leitura: lado a lado = da esquerda para a direita; uma embaixo da outra = de cima para baixo
+  const mid = r => (r.y0 + r.y1) / 2, side = (a, b) => Math.abs(mid(a) - mid(b)) < Math.min(a.y1 - a.y0, b.y1 - b.y0) / 2;
+  return out.sort((a, b) => side(a, b) ? a.x0 - b.x0 : a.y0 - b.y0);
+}
 $('#addLink').onclick = () => {
   const ex = curStory().layers.find(l => l.type === 'link');
   if (ex) { E.sel = ex.id; toast('Este story já tem o lugar do link. Arraste para posicionar.'); }
@@ -1057,6 +1239,7 @@ function toStory(e, c) { const r = c.getBoundingClientRect(); return { x: (e.cli
 function toLocal(p, l) { const dx = p.x - l.x, dy = p.y - l.y, a = -(l.rot || 0) * Math.PI / 180; return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a) }; }
 cv.addEventListener('pointerdown', e => {
   const p = toStory(e, cv), hs = W / cv.clientWidth, st = curStory(), v = vals();
+  if (E.pick) { e.preventDefault(); handlePick(p); return; }
   if (E.crop) { E.crop.a = p; E.crop.b = p; E.crop.dragging = true; cv.setPointerCapture(e.pointerId); draw(); e.preventDefault(); return; }
   const fs = selLayer();
   if (E.fitMode && fs && fs.type === 'frame') {
@@ -1277,7 +1460,8 @@ function renderPanel() {
     bind('pOp', t => l.opacity = +t.value);
   } else if (l.type === 'frame') {
     const z = (l.fit || DEF_FIT).zoom;
-    p.innerHTML = head('Quadro de foto', 'Coloque em cima da foto antiga do print. A foto nova é recortada sozinha.')
+    p.innerHTML = head('Quadro de foto', 'Fica em cima da foto antiga do print. A foto nova é recortada sozinha.')
+      + (printLayers().length ? sec('Encaixe', `<button class="btn sm" id="fRefit">👆 Encaixar de novo numa foto do print</button>`, 'Mudou o print de lugar? Toque aqui e depois na foto antiga.') : '')
       + sec('Foto do quadro', `<label class="btn sm filebtn">${l.imageId ? 'Trocar' : 'Escolher'} foto padrão<input type="file" id="fImg" accept="image/*"></label>
         <label class="check"><input type="checkbox" id="fInf" ${l.useInfluencer ? 'checked' : ''}> Usar a foto da influencer</label>
         <label class="check"><input type="checkbox" id="fSlot" ${l.slot ? 'checked' : ''}> Poder trocar a foto na hora de gerar</label>`)
@@ -1293,6 +1477,7 @@ function renderPanel() {
     bind('fInf', t => { l.useInfluencer = t.checked; l.fit = { ...DEF_FIT }; }, 'change');
     bind('fSlot', t => l.slot = t.checked, 'change');
     $('#fFit').onclick = () => { E.fitMode = !E.fitMode; renderPanel(); };
+    if ($('#fRefit')) $('#fRefit').onclick = () => startPick(l.id);
     bind('fZoom', t => { l.fit ||= { ...DEF_FIT }; l.fit.zoom = +t.value; clampFit(fi(), l, l.fit); });
     bind('fRad', t => l.radius = +t.value);
     $('#fDef').onclick = () => { const d = { w: Math.round(l.w), h: Math.round(l.h), radius: l.radius || 0 }; E.tpl.frameDefault = d;
