@@ -319,8 +319,8 @@ details.more[open] summary::after{content:"▴"}
       </div>
       <div class="panel">
         <span class="label">3 · Foto</span>
-        <label class="btn primary filebtn full">Escolher foto(s) da influencer<input type="file" id="gFoto" accept="image/*" multiple></label>
-        <p class="small muted" id="gFotoInfo">Escolha 1 foto para todos os stories ou várias (uma por story, na ordem).</p>
+        <label class="btn filebtn full">Escolher várias fotos de uma vez<input type="file" id="gFoto" accept="image/*" multiple></label>
+        <p class="small muted" id="gFotoInfo">Opcional. Cada story abaixo tem o seu botão de foto. Aqui você escolhe várias de uma vez: uma por story, na ordem.</p>
       </div>
     </div>
     <div class="row" style="justify-content:space-between">
@@ -366,7 +366,7 @@ details.more[open] summary::after{content:"▴"}
   <h3>Parte 2 · Gerar para uma influencer</h3>
   <ol>
     <li>Toque em <b>Gerar p/ influencer</b> (ou na aba <b>Gerar</b>) e escreva o <b>nome</b>.</li>
-    <li>Em <b>Escolher foto(s)</b>, selecione as fotos dela: uma por story, na ordem. Para trocar só um story, use <b>Trocar foto</b> no próprio story.</li>
+    <li>Em cada story, toque em <b>📷 Escolher foto deste story</b>. Se o story já tem foto no modelo, ela é usada até você trocar. Para escolher todas de uma vez, use <b>Escolher várias fotos de uma vez</b>.</li>
     <li>Arraste a foto para enquadrar e use o <b>Zoom</b>. Depois toque em <b>Gerar e salvar imagens</b> e <b>Compartilhar</b> ou <b>Baixar (.zip)</b>.</li>
   </ol>
   <h3>Dicas</h3>
@@ -1327,32 +1327,35 @@ async function renderGerar() {
   if (!list.some(t => t.id === G.tplId)) G.tplId = list[0].id;
   sel.innerHTML = list.map(t => `<option value="${t.id}" ${t.id === G.tplId ? 'selected' : ''}>${esc(t.name)} (${t.stories.length} stories)</option>`).join('');
   $('#gNome').value = G.nome; $('#gLink').value = G.link;
-  $('#gFotoInfo').textContent = G.photoId ? 'Foto escolhida. Toque de novo para trocar.' : 'Escolha 1 foto para todos os stories ou várias (uma por story, na ordem).';
+  $('#gFotoInfo').textContent = 'Opcional. Cada story abaixo tem o seu botão de foto. Aqui você escolhe várias de uma vez: uma por story, na ordem.';
   G.tpl = list.find(t => t.id === G.tplId);
   renderPreviews(); renderOuts();
 }
+/* foto de cada story: a escolhida para ele, a geral, ou a foto que o story já tem no modelo */
+function gPhoto(st) { return adjFor(st).photoId || G.photoId || st.sampleImageId || G.tpl.sampleImageId || null; }
 function gVals() { return { nome: G.nome || 'Nome', link: G.link }; }
 function drawPreview(c, st) {
   const tw = Math.min(W, Math.round((c.clientWidth || 270) * (window.devicePixelRatio || 1)));
   if (c.width !== tw) { c.width = tw; c.height = Math.round(tw * H / W); }
   const a = adjFor(st), ctx = c.getContext('2d');
   ctx.setTransform(c.width / W, 0, 0, c.height / H, 0, 0);
-  drawStory(ctx, st, { photoId: a.photoId || G.photoId, adj: a, frames: a.frames, vals: gVals(), guides: $('#gGuide').checked, editor: true, redraw: () => drawPreview(c, st) });
+  drawStory(ctx, st, { photoId: gPhoto(st), adj: a, frames: a.frames, vals: gVals(), guides: $('#gGuide').checked, editor: true, redraw: () => drawPreview(c, st) });
 }
 function renderPreviews() {
   const box = $('#gPreviews'); box.innerHTML = '';
   G.tpl.stories.forEach((st, i) => {
     const a = adjFor(st), card = document.createElement('div'); card.className = 'pv';
     const isFoto = st.mode !== 'pronta', slots = st.layers.filter(l => l.type === 'frame' && l.slot);
-    card.innerHTML = `<div class="t"><span>${String(i + 1).padStart(2, '0')}</span><span class="tag">${isFoto ? 'Foto' : 'Imagem fixa'}</span></div>
+    card.innerHTML = `<div class="t"><span>Story ${i + 1}</span><span class="tag">${isFoto ? 'Foto' : 'Imagem fixa'}</span></div>
+      ${isFoto ? `<label class="btn sm ${a.photoId ? '' : 'primary'} filebtn full">📷 ${a.photoId ? 'Trocar' : 'Escolher'} foto deste story<input type="file" accept="image/*" data-bg></label>` : ''}
       <canvas width="540" height="960"></canvas>
-      ${isFoto ? `<label class="field"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="${a.zoom}"></label>
-      <div class="grid2"><button class="btn sm" data-a="c">Centralizar</button><label class="btn sm filebtn">Trocar foto<input type="file" accept="image/*" data-bg></label></div>` : ''}
+      ${isFoto ? `<label class="field"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="${a.zoom}" data-zoom></label>
+      <button class="btn sm" data-a="c">Centralizar foto</button>` : ''}
       ${slots.map(l => `<div class="field slot"><span>${esc(l.label || 'Quadro')}</span>
         <div class="grid2"><label class="btn sm filebtn">Trocar foto<input type="file" accept="image/*" data-f="${l.id}"></label><button class="btn sm" data-r="${l.id}">Padrão</button></div>
         <input type="range" min="1" max="4" step="0.01" value="${a.frames[l.id]?.zoom ?? (l.fit || DEF_FIT).zoom}" data-z="${l.id}" aria-label="Zoom do quadro"></div>`).join('')}`;
     const c = card.querySelector('canvas'); drawPreview(c, st);
-    const fo = () => ({ photoId: a.photoId || G.photoId, frames: a.frames });
+    const fo = () => ({ photoId: gPhoto(st), frames: a.frames });
     const frOf = l => a.frames[l.id] ||= {}, ensureFit = fr => { if (fr.zoom == null) Object.assign(fr, { zoom: 1, ox: 0, oy: 0 }); return fr; };
     slots.forEach(l => {
       card.querySelector(`[data-f="${l.id}"]`).onchange = async e => { const f = e.target.files[0]; if (!f) return;
@@ -1377,15 +1380,15 @@ function renderPreviews() {
     const fup = e => { if (fd) { e.stopImmediatePropagation(); fd = null; stale(); } };
     c.addEventListener('pointerup', fup, true); c.addEventListener('pointercancel', fup, true);
     if (isFoto) {
-      const photo = () => loaded.get(a.photoId || G.photoId);
-      card.querySelector('input[type=range]').oninput = e => { a.zoom = +e.target.value; clampAdj(photo(), a); stale(); drawPreview(c, st); };
+      const photo = () => loaded.get(gPhoto(st));
+      card.querySelector('[data-zoom]').oninput = e => { a.zoom = +e.target.value; clampAdj(photo(), a); stale(); drawPreview(c, st); };
       card.querySelector('[data-a=c]').onclick = () => { a.ox = a.oy = 0; stale(); drawPreview(c, st); };
-      card.querySelector('input[data-bg]').onchange = async e => { const f = e.target.files[0]; if (!f) return; a.photoId = await saveImageFile(f); a.ox = a.oy = 0; stale(); drawPreview(c, st); };
+      card.querySelector('input[data-bg]').onchange = async e => { const f = e.target.files[0]; if (!f) return; a.photoId = await saveImageFile(f); a.ox = a.oy = 0; a.zoom = 1; stale(); renderPreviews(); };
       let d = null;
       c.onpointerdown = e => { d = { x: e.clientX, y: e.clientY, ox: a.ox, oy: a.oy }; c.setPointerCapture(e.pointerId); };
       c.onpointermove = e => { if (!d) return; const k = W / c.clientWidth; a.ox = d.ox + (e.clientX - d.x) * k; a.oy = d.oy + (e.clientY - d.y) * k; clampAdj(photo(), a); drawPreview(c, st); };
       c.onpointerup = c.onpointercancel = () => { if (d) stale(); d = null; };
-      c.onwheel = e => { e.preventDefault(); a.zoom = clamp(a.zoom - e.deltaY * 0.002, 1, 3); card.querySelector('input[type=range]').value = a.zoom; clampAdj(photo(), a); stale(); drawPreview(c, st); };
+      c.onwheel = e => { e.preventDefault(); a.zoom = clamp(a.zoom - e.deltaY * 0.002, 1, 3); card.querySelector('[data-zoom]').value = a.zoom; clampAdj(photo(), a); stale(); drawPreview(c, st); };
     }
     box.appendChild(card);
   });
@@ -1402,12 +1405,10 @@ $('#gFoto').onchange = async e => {
   try {
     const ids = []; for (const f of files) ids.push(await saveImageFile(f));
     const fotoStories = G.tpl.stories.filter(s => s.mode !== 'pronta');
-    G.photoId = ids[0];
-    fotoStories.forEach((s, i) => { const a = adjFor(s); a.ox = a.oy = 0; a.zoom = 1; a.photoId = ids.length > 1 ? ids[i % ids.length] : null; });
+    // uma foto por story, na ordem; os stories que sobrarem ficam com a foto que já tinham
+    fotoStories.slice(0, ids.length).forEach((s, i) => { const a = adjFor(s); a.ox = a.oy = 0; a.zoom = 1; a.photoId = ids[i]; });
     stale();
-    $('#gFotoInfo').textContent = ids.length > 1
-      ? `${ids.length} fotos: a 1ª vai no 1º story com foto, a 2ª no 2º, e assim por diante. Use "Trocar foto" no story para trocar só um.`
-      : 'Foto aplicada em todos os stories. Ajuste cada um abaixo.';
+    $('#gFotoInfo').textContent = `${Math.min(ids.length, fotoStories.length)} foto(s) colocada(s): a 1ª no story 1, a 2ª no story 2... Troque qualquer uma no próprio story.`;
     renderPreviews();
   } finally { $('#busy').hidden = true; }
 };
@@ -1537,7 +1538,7 @@ async function generateFiles(tpl, opts) {
   const v = { nome: opts.nome || '', link: opts.link || '' }, out = [], base = opts.base || slug(opts.nome);
   for (let i = 0; i < tpl.stories.length; i++) {
     const st = tpl.stories[i], a = opts.adj?.[st.id] || { zoom: 1, ox: 0, oy: 0 };
-    const photoId = opts.sample ? (st.sampleImageId || tpl.sampleImageId) : (a.photoId || opts.photoId);
+    const photoId = opts.sample ? (st.sampleImageId || tpl.sampleImageId) : (a.photoId || opts.photoId || st.sampleImageId || tpl.sampleImageId);
     await Promise.all(storyImageIds(st, [photoId, ...Object.values(a.frames || {}).map(f => f.imageId)]).map(loadImg)); await fontsFor(st, v);
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     drawStory(c.getContext('2d'), st, { photoId, adj: a, frames: a.frames, vals: v, guides: false, showRef: false, editor: false, transparent: !!opts.transparent });
@@ -1548,8 +1549,8 @@ async function generateFiles(tpl, opts) {
 }
 $('#gPrep').onclick = async () => {
   if (!G.nome.trim()) { toast('Escreva o nome da influencer.'); $('#gNome').focus(); return; }
-  const needPhoto = G.tpl.stories.some(s => s.mode !== 'pronta' && !adjFor(s).photoId);
-  if (needPhoto && !G.photoId) { toast('Escolha a foto da influencer.'); return; }
+  const sem = G.tpl.stories.findIndex(s => s.mode !== 'pronta' && !gPhoto(s));
+  if (sem >= 0) { toast(`Falta a foto do story ${sem + 1}. Toque em "Escolher foto deste story".`); return; }
   $('#busy').hidden = false;
   try {
     G.files = await generateFiles(G.tpl, G);
