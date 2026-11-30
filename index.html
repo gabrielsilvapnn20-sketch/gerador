@@ -87,6 +87,30 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .note{font-size:.875rem;color:var(--muted);background:var(--surface-2);padding:10px 12px;border-radius:10px}
 
+/* início */
+.hello p{max-width:60ch}
+.starts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.start{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--fg);
+  border-radius:var(--r);padding:18px;cursor:pointer;font:inherit;min-height:150px}
+.start:hover{border-color:var(--accent)}
+.start .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:22px;font-weight:800}
+.start b{font:800 1.1rem var(--f-display)}
+.start span:last-child{color:var(--muted);font-size:.92rem}
+.start.main{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.start.main .ic{background:rgba(255,255,255,.2);color:var(--accent-fg)}
+.start.main span:last-child{color:inherit;opacity:.85}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px}
+.shead input{max-width:280px}
+.recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,150px));gap:12px}
+.rc{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px;cursor:pointer;text-align:left;color:var(--fg);font:inherit}
+.rc:hover{border-color:var(--accent)}
+.rc img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:var(--surface-2)}
+.rc b{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc span{font-size:.78rem;color:var(--muted)}
+.card .acts4{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tabs button .tsub{display:none}
+@media (max-width:720px){ .starts{grid-template-columns:1fr} .start{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:12px}
+  .start span:last-child{flex-basis:100%} .shead input{max-width:none} }
 /* lista de modelos */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:12px}
@@ -245,30 +269,37 @@ details.more[open] summary::after{content:"▴"}
   <div class="brand"><i aria-hidden="true"></i>Gerador de Stories</div>
   <button class="btn sm" id="btnHelp">Como usar</button>
   <nav class="tabs" aria-label="Seções">
-    <button data-view="modelos" aria-current="true">Modelos</button>
-    <button data-view="gerar">Gerar</button>
-    <button data-view="historico">Salvos</button>
+    <button data-view="modelos" aria-current="true" title="Seus modelos e atalhos">Início</button>
+    <button data-view="gerar" title="Colocar as fotos da influencer num modelo e baixar">Gerar</button>
+    <button data-view="historico" title="Imagens já prontas, para baixar de novo">Salvos</button>
   </nav>
 </div></header>
 
 <main class="wrap">
   <!-- MODELOS -->
   <section id="v-modelos" class="view">
-    <div class="row" style="justify-content:space-between">
-      <h2>Modelos de sequência</h2>
-      <div class="row">
-        <button class="btn primary" id="btnNovo">+ Novo modelo</button>
-        <button class="btn" id="btnBackup">Exportar backup</button>
-        <label class="btn filebtn">Importar backup<input type="file" id="inImport" accept=".json,application/json"></label>
-      </div>
+    <div class="hello"><h2>O que você quer fazer?</h2>
+      <p class="muted">Primeiro você monta um <b>modelo</b> (os prints, textos e enquetes de cada story). Depois usa esse modelo para <b>gerar</b> os stories de cada influencer, só trocando a foto.</p></div>
+    <div class="starts">
+      <button class="start" id="btnNovo"><span class="ic">＋</span><b>Criar um modelo</b><span>Monte a sequência de stories com prints, textos, enquetes e quadros de foto. Fica salvo para usar sempre.</span></button>
+      <button class="start main" id="goGen"><span class="ic">✦</span><b>Gerar para uma influencer</b><span>Escolha um modelo, coloque a foto dela em cada story e baixe os stories prontos.</span></button>
+      <button class="start" id="goSaved"><span class="ic">▣</span><b>Ver o que já fiz</b><span>Todos os stories que você já gerou ou baixou, guardados para baixar de novo.</span></button>
     </div>
+    <div class="shead"><h3>Seus modelos <span class="muted small" id="tplCount"></span></h3>
+      <input type="search" id="tplSearch" placeholder="Buscar modelo pelo nome" aria-label="Buscar modelo"></div>
     <div id="tplCards" class="cards"></div>
+    <div class="shead" id="recentHead" hidden><h3>Últimos stories prontos</h3><button class="btn sm" id="seeAll">Ver todos em Salvos</button></div>
+    <div class="recent" id="recent"></div>
+    <details class="more" style="margin-top:10px"><summary>Backup: levar os modelos para outro aparelho</summary><div class="more-b">
+      <p class="small muted">Os modelos ficam guardados só neste aparelho e navegador. Para usar em outro (ex.: do computador para o celular), exporte aqui e importe lá.</p>
+      <div class="row"><button class="btn" id="btnBackup">Exportar backup</button>
+      <label class="btn filebtn">Importar backup<input type="file" id="inImport" accept=".json,application/json"></label></div></div></details>
   </section>
 
   <!-- EDITOR -->
   <section id="v-editor" class="view" hidden>
     <div class="ed-head">
-      <button class="btn" id="edBack" aria-label="Voltar para Modelos">←<span class="lbl"> Modelos</span></button>
+      <button class="btn" id="edBack" aria-label="Voltar para o início">←<span class="lbl"> Início</span></button>
       <div class="grow"><input type="text" id="edName" aria-label="Nome do modelo"></div>
       <span class="saved" id="edSaved"></span>
       <button class="btn sm" id="edUndo" title="Desfazer">↶ Desfazer</button>
@@ -348,7 +379,7 @@ details.more[open] summary::after{content:"▴"}
 
   <!-- HISTÓRICO -->
   <section id="v-historico" class="view" hidden>
-    <h2>Salvos</h2>
+    <div class="hello"><h2>Salvos</h2><p class="muted">Seus modelos e todos os stories que você já gerou ou baixou. Toque em <b>Ver e baixar</b> para baixar de novo.</p></div>
     <div class="seg" id="svTabs" style="max-width:520px"><button data-t="modelos" aria-pressed="true">Modelos</button><button data-t="imagens" aria-pressed="false">Imagens prontas</button></div>
     <div class="hist" id="histList"></div>
   </section>
@@ -358,7 +389,7 @@ details.more[open] summary::after{content:"▴"}
   <h2 id="helpT">Como usar</h2>
   <h3>Parte 1 · Montar o modelo (uma vez só)</h3>
   <ol>
-    <li>Em <b>Modelos</b>, toque em <b>+ Novo modelo</b> e dê um nome no campo do topo.</li>
+    <li>Em <b>Início</b>, toque em <b>Criar um modelo</b> e dê um nome a ele.</li>
     <li>Escolha o story (no celular, em <b>Stories</b>). Sem nada selecionado, o painel mostra 3 passos:
       <b>1 · Fundo</b> (foto da influencer ou imagem fixa), <b>2 · Print por cima</b> e <b>3 · Adicionar</b> (texto, imagem, enquete, quadro de foto, lugar do link).</li>
     <li>Cada story é independente: a foto de teste, o print e as camadas de um não mudam os outros.</li>
@@ -846,27 +877,69 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = async () => {
 
 /* ---------------- lista de modelos ---------------- */
 async function allTemplates() { return (await DB.all('templates')).sort((a, b) => b.updatedAt - a.updatedAt); }
+const goGerar = id => { G.tplId = id; G.adj = {}; G.files = null; G.skip = new Set(); show('gerar'); };
 async function renderTplList() {
-  const list = await allTemplates(), box = $('#tplCards');
-  if (!list.length) { box.innerHTML = '<div class="empty">Nenhum modelo ainda. Toque em <b>+ Novo modelo</b> para criar a primeira sequência.</div>'; return; }
-  box.innerHTML = '';
+  const all = await allTemplates(), q = ($('#tplSearch').value || '').trim().toLowerCase(), box = $('#tplCards');
+  const list = q ? all.filter(t => t.name.toLowerCase().includes(q)) : all;
+  $('#tplCount').textContent = all.length ? `(${all.length})` : '';
+  $('#tplSearch').hidden = all.length < 4;
+  if (!all.length) box.innerHTML = '<div class="empty">Você ainda não tem modelos. Toque em <b>Criar um modelo</b> para começar.</div>';
+  else if (!list.length) box.innerHTML = '<div class="empty">Nenhum modelo com esse nome.</div>';
+  else box.innerHTML = '';
   for (const t of list) {
     const c = document.createElement('div'); c.className = 'card';
     c.innerHTML = `<div class="thumbs"></div><div class="meta"><h3>${esc(t.name)}</h3>
       <span class="small muted">${t.stories.length} stories · editado ${new Date(t.updatedAt).toLocaleDateString('pt-BR')}</span></div>
-      <div class="actions"><button class="btn primary" data-a="use">Usar</button><button class="btn" data-a="edit">Editar</button>
+      <div class="actions"><button class="btn primary" data-a="use" title="Pôr as fotos da influencer e baixar">Gerar</button><button class="btn" data-a="edit" title="Mudar prints, textos e enquetes">Editar</button></div>
+      <div class="acts4"><button class="btn sm" data-a="dl">⬇ Baixar</button><button class="btn sm" data-a="ren">Renomear</button>
       <button class="btn sm" data-a="dup">Duplicar</button><button class="btn sm danger" data-a="del">Excluir</button></div>`;
     t.stories.slice(0, 4).forEach(st => { const cv = document.createElement('canvas'); c.querySelector('.thumbs').appendChild(cv); thumb(cv, st, t); });
-    c.querySelector('[data-a=use]').onclick = () => { G.tplId = t.id; G.adj = {}; G.files = null; G.skip = new Set(); show('gerar'); };
+    c.querySelector('[data-a=use]').onclick = () => goGerar(t.id);
     c.querySelector('[data-a=edit]').onclick = () => openEditor(t.id);
+    c.querySelector('[data-a=dl]').onclick = () => openDownload(t);
+    c.querySelector('[data-a=ren]').onclick = async () => { const n = await askName('Renomear modelo', t.name, 'Salvar'); if (!n) return;
+      t.name = n; t.updatedAt = Date.now(); await DB.put('templates', t); renderTplList(); toast('Nome alterado'); };
     c.querySelector('[data-a=dup]').onclick = async () => {
       const n = cloneTpl(t, t.name + ' (cópia)'); await DB.put('templates', n); renderTplList(); toast('Modelo duplicado');
     };
     c.querySelector('[data-a=del]').onclick = async () => { if (await ask(`Excluir o modelo "${t.name}"? Isso não pode ser desfeito.`)) { await DB.del('templates', t.id); renderTplList(); } };
     box.appendChild(c);
   }
+  renderRecent();
 }
-$('#btnNovo').onclick = async () => { const t = newTemplate(); await DB.put('templates', t); openEditor(t.id); };
+async function renderRecent() {
+  const list = (await DB.all('history')).filter(h => (h.fileIds || []).length).sort((a, b) => b.date - a.date).slice(0, 6), box = $('#recent');
+  $('#recentHead').hidden = !list.length; box.innerHTML = '';
+  for (const h of list) {
+    const title = h.kind === 'influencer' || !h.kind ? h.nome : h.templateName;
+    const r = document.createElement('button'); r.className = 'rc';
+    r.innerHTML = `<img alt=""><b>${esc(title)}</b><span>${h.fileIds.length} stories · ${new Date(h.date).toLocaleDateString('pt-BR')}</span>`;
+    DB.get('images', h.fileIds[0].imageId).then(rec => { if (rec) r.querySelector('img').src = URL.createObjectURL(rec.blob); });
+    r.onclick = async () => showFiles(title, await entryFiles(h), `${slug(title)}_stories.zip`, h.kind === 'camadas');
+    box.appendChild(r);
+  }
+}
+/* pergunta um nome numa janela */
+function askName(title, value, okLabel) {
+  return new Promise(res => {
+    $('#dlT').textContent = title;
+    $('#dlBody').innerHTML = `<label class="field"><span>Nome</span><input type="text" id="anName" value="${esc(value)}"></label>
+      <button class="btn primary" id="anOk">${okLabel}</button>`;
+    $('#dlModal').hidden = false; const inp = $('#anName'); inp.focus(); inp.select();
+    const done = v => { $('#dlModal').hidden = true; res(v); };
+    $('#anOk').onclick = () => done(inp.value.trim() || value);
+    inp.onkeydown = e => { if (e.key === 'Enter') $('#anOk').click(); };
+    $('#dlClose').onclick = () => done(null);
+  });
+}
+$('#btnNovo').onclick = async () => {
+  const n = (await DB.all('templates')).length + 1, name = await askName('Criar um modelo', 'Modelo ' + n, 'Criar e começar a montar');
+  if (!name) return; const t = newTemplate(name); await DB.put('templates', t); openEditor(t.id);
+};
+$('#goGen').onclick = () => show('gerar');
+$('#goSaved').onclick = () => { svTab = 'imagens'; show('historico'); };
+$('#seeAll').onclick = () => { svTab = 'imagens'; show('historico'); };
+$('#tplSearch').oninput = () => renderTplList();
 
 /* ---------------- editor ---------------- */
 const E = { open: {}, tpl: null, si: 0, sel: null, showRef: true, showSafe: true, undo: [], redo: [], lastPush: 0, drag: null, snap: null };
