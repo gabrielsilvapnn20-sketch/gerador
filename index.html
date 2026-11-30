@@ -164,7 +164,17 @@ details.more[open] summary::after{content:"▴"}
 
 /* histórico */
 .hist{display:flex;flex-direction:column;gap:10px}
-.hrow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
+.hrow .thumbs{display:flex;gap:4px;width:max-content}
+.hrow .thumbs>*{flex:none;width:64px;height:auto}
+.hrow img.th{width:64px;aspect-ratio:9/16;object-fit:cover;border-radius:6px;background:var(--surface-2);display:block}
+.dl-choice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;white-space:normal;padding:12px 16px;height:auto}
+.dl-choice small{font-weight:500;color:var(--muted);font-size:.85rem}
+.btn.primary.dl-choice small{color:inherit;opacity:.85}
+.dl-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px;max-height:44vh;overflow-y:auto}
+.dl-files .out img{border:1px solid var(--line)}
+.dl-files .out img.tr{background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/16px 16px}
+.dl-box{max-width:560px;max-height:min(90vh,90dvh);overflow-y:auto}
+.hrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
 .hrow canvas{width:64px;aspect-ratio:9/16;border-radius:6px;background:var(--surface-2)}
 .hrow .who{font-weight:700}
 .hrow .when{font-variant-numeric:tabular-nums}
@@ -220,8 +230,8 @@ details.more[open] summary::after{content:"▴"}
   .sthumb{flex-direction:column;gap:4px;flex:none}
   .sthumb canvas{width:62px}
   #edCanvas{width:min(100%, calc((100dvh - 200px) * 9 / 16))}
-  .hrow{grid-template-columns:52px minmax(0,1fr)} .hrow .row{grid-column:1 / -1}
-  .hrow canvas{width:52px}
+  .hrow{grid-template-columns:auto minmax(0,1fr)} .hrow .row{grid-column:1 / -1}
+  .hrow canvas,.hrow img.th{width:52px} .hrow .thumbs>:nth-child(n+2){display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -233,7 +243,7 @@ details.more[open] summary::after{content:"▴"}
   <nav class="tabs" aria-label="Seções">
     <button data-view="modelos" aria-current="true">Modelos</button>
     <button data-view="gerar">Gerar</button>
-    <button data-view="historico">Histórico</button>
+    <button data-view="historico">Salvos</button>
   </nav>
 </div></header>
 
@@ -259,7 +269,9 @@ details.more[open] summary::after{content:"▴"}
       <span class="saved" id="edSaved"></span>
       <button class="btn sm" id="edUndo" title="Desfazer">↶ Desfazer</button>
       <button class="btn sm" id="edRedo" title="Refazer">↷ Refazer</button>
-      <button class="btn primary" id="edUse">Usar<span class="lbl"> este modelo</span> →</button>
+      <button class="btn" id="edSave" title="Salvar modelo">💾<span class="lbl"> Salvar</span></button>
+      <button class="btn" id="edDl" title="Baixar os stories">⬇<span class="lbl"> Baixar</span></button>
+      <button class="btn primary" id="edUse" title="Gerar para uma influencer">Gerar<span class="lbl"> p/ influencer</span> →</button>
     </div>
     <div class="editor">
       <div class="strip">
@@ -320,18 +332,19 @@ details.more[open] summary::after{content:"▴"}
     <div class="panel">
       <span class="label">4 · Exportar (1080 × 1920 PNG)</span>
       <div class="row">
-        <button class="btn primary" id="gPrep">Preparar imagens</button>
+        <button class="btn primary" id="gPrep">Gerar e salvar imagens</button>
         <button class="btn" id="gShare" hidden>Compartilhar</button>
         <button class="btn" id="gZip" hidden>Baixar tudo (.zip)</button>
       </div>
-      <p class="small muted" id="gPrepInfo">Ao preparar, a sequência fica salva no histórico.</p>
+      <p class="small muted" id="gPrepInfo">As imagens ficam guardadas em Salvos para baixar de novo quando quiser.</p>
       <div class="outs" id="gOuts"></div>
     </div>
   </section>
 
   <!-- HISTÓRICO -->
   <section id="v-historico" class="view" hidden>
-    <h2>Histórico</h2>
+    <h2>Salvos</h2>
+    <div class="seg" id="svTabs" style="max-width:520px"><button data-t="modelos" aria-pressed="true">Modelos</button><button data-t="imagens" aria-pressed="false">Imagens prontas</button></div>
     <div class="hist" id="histList"></div>
   </section>
 </main>
@@ -348,19 +361,26 @@ details.more[open] summary::after{content:"▴"}
     <li><b>Enquete:</b> escreva a pergunta e as opções (lista ou Sim/Não). Ela pode sair na imagem ou só marcar o lugar onde a influencer põe a enquete de verdade.</li>
     <li><b>Quadro de foto:</b> área em que a foto é trocada e recortada sozinha. Na hora de gerar, cada quadro tem <b>Trocar foto</b>.</li>
     <li>Escreva <b>{nome}</b> nos textos onde o nome da influencer deve aparecer. As faixas azuis são as partes que o Instagram cobre.</li>
+    <li>O modelo salva sozinho a cada mudança, e o botão <b>💾 Salvar</b> confirma. Para baixar direto do editor, toque em <b>⬇ Baixar</b>: com a foto de teste ou só as camadas (fundo transparente).</li>
   </ol>
   <h3>Parte 2 · Gerar para uma influencer</h3>
   <ol>
-    <li>Toque em <b>Usar este modelo</b> (ou na aba <b>Gerar</b>) e escreva o <b>nome</b>.</li>
+    <li>Toque em <b>Gerar p/ influencer</b> (ou na aba <b>Gerar</b>) e escreva o <b>nome</b>.</li>
     <li>Em <b>Escolher foto(s)</b>, selecione as fotos dela: uma por story, na ordem. Para trocar só um story, use <b>Trocar foto</b> no próprio story.</li>
-    <li>Arraste a foto para enquadrar e use o <b>Zoom</b>. Depois toque em <b>Preparar imagens</b> e <b>Compartilhar</b> ou <b>Baixar (.zip)</b>.</li>
+    <li>Arraste a foto para enquadrar e use o <b>Zoom</b>. Depois toque em <b>Gerar e salvar imagens</b> e <b>Compartilhar</b> ou <b>Baixar (.zip)</b>.</li>
   </ol>
   <h3>Dicas</h3>
   <ol>
+    <li>Em <b>Salvos</b> ficam os seus modelos e todas as imagens que você já baixou ou gerou, para baixar de novo.</li>
     <li>Tudo fica salvo neste aparelho. Para levar a outro, use <b>Exportar backup</b> e <b>Importar backup</b>.</li>
     <li>Use o print original do celular. Arquivos que passaram pelo WhatsApp perdem qualidade (envie como <b>Documento</b>).</li>
   </ol>
   <div class="row"><button class="btn primary" id="helpOk">Entendi</button></div>
+</div></div>
+<div class="modal" id="dlModal" hidden><div class="modal-box dl-box" role="dialog" aria-modal="true" aria-labelledby="dlT">
+  <h2 id="dlT">Baixar stories</h2>
+  <div id="dlBody" style="display:flex;flex-direction:column;gap:10px"></div>
+  <div class="row"><button class="btn" id="dlClose">Fechar</button></div>
 </div></div>
 <div class="modal" id="modal" hidden><div class="modal-box" role="dialog" aria-modal="true">
   <p id="modalMsg"></p>
@@ -702,8 +722,8 @@ function clampAdj(i, a) {
 function drawStory(ctx, st, o) {
   ctx.save();
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-  ctx.fillStyle = '#2a2026'; ctx.fillRect(0, 0, W, H);
-  const bgId = st.mode === 'pronta' ? st.bgImageId : o.photoId;
+  if (!o.transparent) { ctx.fillStyle = '#2a2026'; ctx.fillRect(0, 0, W, H); }
+  const bgId = o.transparent ? null : st.mode === 'pronta' ? st.bgImageId : o.photoId;
   const bg = img(bgId, o.redraw);
   if (bg) { const r = coverRect(bg, st.mode === 'pronta' ? null : o.adj); drawImg(ctx, bg, r.x, r.y, r.w, r.h, o); }
   else if (o.editor) {
@@ -1514,12 +1534,13 @@ async function applyCrop(kind) {
 }
 
 async function generateFiles(tpl, opts) {
-  const v = { nome: opts.nome || '', link: opts.link || '' }, out = [], base = slug(opts.nome);
+  const v = { nome: opts.nome || '', link: opts.link || '' }, out = [], base = opts.base || slug(opts.nome);
   for (let i = 0; i < tpl.stories.length; i++) {
-    const st = tpl.stories[i], a = opts.adj?.[st.id] || { zoom: 1, ox: 0, oy: 0 }, photoId = a.photoId || opts.photoId;
+    const st = tpl.stories[i], a = opts.adj?.[st.id] || { zoom: 1, ox: 0, oy: 0 };
+    const photoId = opts.sample ? (st.sampleImageId || tpl.sampleImageId) : (a.photoId || opts.photoId);
     await Promise.all(storyImageIds(st, [photoId, ...Object.values(a.frames || {}).map(f => f.imageId)]).map(loadImg)); await fontsFor(st, v);
     const c = document.createElement('canvas'); c.width = W; c.height = H;
-    drawStory(c.getContext('2d'), st, { photoId, adj: a, frames: a.frames, vals: v, guides: false, showRef: false, editor: false });
+    drawStory(c.getContext('2d'), st, { photoId, adj: a, frames: a.frames, vals: v, guides: false, showRef: false, editor: false, transparent: !!opts.transparent });
     const blob = await new Promise(r => c.toBlob(r, 'image/png')); c.width = c.height = 1;
     out.push({ name: `${String(i + 1).padStart(2, '0')}_${base}.png`, blob });
   }
@@ -1532,11 +1553,10 @@ $('#gPrep').onclick = async () => {
   $('#busy').hidden = false;
   try {
     G.files = await generateFiles(G.tpl, G);
-    const h = { id: uid(), date: Date.now(), templateId: G.tpl.id, templateName: G.tpl.name, nome: G.nome.trim(), link: G.link,
-      photoId: G.photoId, adj: JSON.parse(JSON.stringify(G.adj)), files: G.files.map(f => f.name), extra: G.extra || null };
-    await DB.put('history', h);
+    const h = await saveEntry({ kind: 'influencer', templateId: G.tpl.id, templateName: G.tpl.name, nome: G.nome.trim(), link: G.link,
+      photoId: G.photoId, adj: JSON.parse(JSON.stringify(G.adj)), extra: G.extra || null }, G.files);
     if (typeof GeradorStories.onExport === 'function') { try { GeradorStories.onExport(h, G.files); } catch (e) { console.error(e); } }
-    renderOuts(); toast('Imagens prontas e salvas no histórico');
+    renderOuts(); toast('Imagens prontas e guardadas em Salvos');
   } catch (e) { console.error(e); toast('Não consegui gerar as imagens. Tente uma foto menor.'); }
   finally { $('#busy').hidden = true; }
 };
@@ -1544,8 +1564,8 @@ function canShareFiles(files) { try { return !!(navigator.canShare && navigator.
 function renderOuts() {
   const box = $('#gOuts'); box.innerHTML = ''; document.querySelectorAll('#gOuts img').forEach(i => URL.revokeObjectURL(i.src));
   const has = !!G.files; $('#gZip').hidden = !has;
-  $('#gPrep').textContent = has ? 'Preparar de novo' : 'Preparar imagens';
-  $('#gPrepInfo').textContent = has ? 'Prontas. Compartilhe ou baixe abaixo.' : 'Ao preparar, a sequência fica salva no histórico.';
+  $('#gPrep').textContent = has ? 'Gerar de novo' : 'Gerar e salvar imagens';
+  $('#gPrepInfo').textContent = has ? 'Prontas e guardadas em Salvos. Compartilhe ou baixe abaixo.' : 'As imagens ficam guardadas em Salvos para baixar de novo quando quiser.';
   const files = has ? G.files.map(f => new File([f.blob], f.name, { type: 'image/png' })) : [];
   $('#gShare').hidden = !(has && canShareFiles(files));
   if (!has) return;
@@ -1559,28 +1579,104 @@ $('#gShare').onclick = async () => {
   const files = G.files.map(f => new File([f.blob], f.name, { type: 'image/png' }));
   try { await navigator.share({ files }); } catch (e) { if (e.name !== 'AbortError') toast('O compartilhamento não abriu. Use Baixar.'); }
 };
-$('#gZip').onclick = async () => {
-  if (!window.JSZip) { toast('Sem conexão para montar o .zip. Baixe uma a uma.'); return; }
-  const z = new JSZip(); G.files.forEach(f => z.file(f.name, f.blob));
-  download(await z.generateAsync({ type: 'blob' }), `${slug(G.nome)}_stories.zip`);
-};
+$('#gZip').onclick = () => zipFiles(G.files, `${slug(G.nome)}_stories.zip`);
 
-/* ---------------- histórico ---------------- */
+/* ---------------- salvos: modelos + imagens prontas guardadas ---------------- */
+async function saveEntry(h, files) {
+  Object.assign(h, { id: uid(), date: Date.now(), files: files.map(f => f.name), fileIds: [] });
+  for (const f of files) { const id = uid(); await DB.put('images', { id, blob: f.blob }); h.fileIds.push({ name: f.name, imageId: id }); }
+  await DB.put('history', h); return h;
+}
+async function entryFiles(h) {
+  const out = []; for (const f of h.fileIds || []) { const r = await DB.get('images', f.imageId); if (r) out.push({ name: f.name, blob: r.blob }); } return out;
+}
+async function zipFiles(files, name) {
+  if (!window.JSZip) { toast('Não consegui montar o .zip. Baixe uma a uma.'); return; }
+  const z = new JSZip(); files.forEach(f => z.file(f.name, f.blob));
+  download(await z.generateAsync({ type: 'blob' }), name);
+}
+/* janela com as imagens prontas: compartilhar, baixar tudo ou uma a uma */
+function showFiles(title, files, zipName, transparent) {
+  const fl = files.map(f => new File([f.blob], f.name, { type: 'image/png' })), urls = [];
+  $('#dlT').textContent = title;
+  $('#dlBody').innerHTML = `<p class="small muted">Guardadas em <b>Salvos</b>: dá para baixar de novo depois.</p>
+    <div class="grid2">${canShareFiles(fl) ? '<button class="btn primary" id="dlShare">Compartilhar / salvar na galeria</button>' : ''}
+    <button class="btn ${canShareFiles(fl) ? '' : 'primary'}" id="dlZip">Baixar tudo (.zip)</button></div>
+    <div class="dl-files">${files.map((f, k) => { const u = URL.createObjectURL(f.blob); urls.push(u);
+      return `<div class="out"><img src="${u}" alt="${esc(f.name)}" class="${transparent ? 'tr' : ''}"><button class="btn sm" data-k="${k}">Baixar</button></div>`; }).join('')}</div>`;
+  $('#dlModal').hidden = false;
+  if ($('#dlShare')) $('#dlShare').onclick = async () => { try { await navigator.share({ files: fl }); } catch (e) { if (e.name !== 'AbortError') toast('O compartilhamento não abriu. Use Baixar.'); } };
+  $('#dlZip').onclick = () => zipFiles(files, zipName);
+  $('#dlBody').querySelectorAll('[data-k]').forEach(b => b.onclick = () => download(files[+b.dataset.k].blob, files[+b.dataset.k].name));
+  $('#dlClose').onclick = () => { $('#dlModal').hidden = true; urls.forEach(u => URL.revokeObjectURL(u)); };
+}
+/* baixar direto do modelo (editor ou Salvos), sem influencer */
+function openDownload(tpl) {
+  $('#dlT').textContent = 'Baixar “' + tpl.name + '”';
+  $('#dlBody').innerHTML = `<button class="btn primary dl-choice" data-m="foto">Como está no editor<small>Com a foto de teste de cada story, os prints, textos e enquetes.</small></button>
+    <button class="btn dl-choice" data-m="camadas">Só as camadas (fundo transparente)<small>Prints, textos e enquetes sem a foto, para pôr por cima de outra imagem.</small></button>`;
+  $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
+  $('#dlBody').querySelectorAll('[data-m]').forEach(b => b.onclick = async () => {
+    const transparent = b.dataset.m === 'camadas';
+    $('#busy').hidden = false;
+    try {
+      const base = slug(tpl.name) + (transparent ? '_camadas' : '');
+      const files = await generateFiles(tpl, { nome: tpl.previewName || 'Ana', link: '', sample: true, transparent, base, adj: {} });
+      await saveEntry({ kind: transparent ? 'camadas' : 'modelo', templateId: tpl.id, templateName: tpl.name, nome: '' }, files);
+      showFiles(transparent ? 'Camadas prontas' : 'Stories prontos', files, base + '.zip', transparent);
+    } catch (e) { console.error(e); toast('Não consegui gerar as imagens.'); }
+    finally { $('#busy').hidden = true; }
+  });
+}
+$('#edSave').onclick = async () => { await saveNow(); toast('Modelo salvo ✓ Fica em Modelos e em Salvos.'); };
+$('#edDl').onclick = async () => { await saveNow(); openDownload(E.tpl); };
+
+let svTab = 'modelos';
+$('#svTabs').querySelectorAll('button').forEach(b => b.onclick = () => { svTab = b.dataset.t; renderHist(); });
+const when = t => { const d = new Date(t); return `${d.toLocaleDateString('pt-BR')} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`; };
 async function renderHist() {
-  const list = (await DB.all('history')).sort((a, b) => b.date - a.date), box = $('#histList'), tpls = await DB.all('templates');
-  if (!list.length) { box.innerHTML = '<div class="empty">Nada gerado ainda. As sequências aparecem aqui quando você prepara as imagens em <b>Gerar</b>.</div>'; return; }
-  box.innerHTML = '';
+  $('#svTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === svTab)));
+  const box = $('#histList'), tpls = await allTemplates(); box.innerHTML = '';
+  if (svTab === 'modelos') {
+    if (!tpls.length) { box.innerHTML = '<div class="empty">Nenhum modelo salvo ainda. Crie um em <b>Modelos</b>.</div>'; return; }
+    for (const t of tpls) {
+      const r = document.createElement('div'); r.className = 'hrow';
+      r.innerHTML = `<div class="thumbs"></div><div style="min-width:0"><div class="who">${esc(t.name)}</div>
+        <div class="small muted">Modelo · ${t.stories.length} stories</div><div class="small muted when">Salvo ${when(t.updatedAt)}</div></div>
+        <div class="row"><button class="btn sm" data-a="e">Editar</button><button class="btn sm" data-a="b">⬇ Baixar</button><button class="btn sm primary" data-a="g">Gerar p/ influencer</button></div>`;
+      t.stories.slice(0, 3).forEach(st => { const c = document.createElement('canvas'); r.querySelector('.thumbs').appendChild(c); thumb(c, st, t); });
+      r.querySelector('[data-a=e]').onclick = () => openEditor(t.id);
+      r.querySelector('[data-a=b]').onclick = () => openDownload(t);
+      r.querySelector('[data-a=g]').onclick = () => { G.tplId = t.id; G.adj = {}; G.files = null; show('gerar'); };
+      box.appendChild(r);
+    }
+    return;
+  }
+  const list = (await DB.all('history')).sort((a, b) => b.date - a.date);
+  if (!list.length) { box.innerHTML = '<div class="empty">Nada ainda. Tudo que você baixar no editor ou gerar para uma influencer fica guardado aqui.</div>'; return; }
   for (const h of list) {
     const t = tpls.find(x => x.id === h.templateId), r = document.createElement('div'); r.className = 'hrow';
-    const d = new Date(h.date);
-    r.innerHTML = `<canvas></canvas><div style="min-width:0"><div class="who">${esc(h.nome)}</div>
-      <div class="small muted">${esc(h.templateName)}${t ? '' : ' (modelo excluído)'} · ${h.files.length} imagens</div>
-      <div class="small muted when">${d.toLocaleDateString('pt-BR')} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}${h.link ? ' · ' + esc(h.link) : ''}</div></div>
-      <div class="row"><button class="btn sm" data-a="o" ${t ? '' : 'disabled'}>Abrir de novo</button><button class="btn sm danger" data-a="d">Excluir</button></div>`;
-    if (t) { const st = t.stories[0], a = h.adj?.[st.id]; const c = r.querySelector('canvas'); c.width = 216; c.height = 384;
+    const kind = h.kind === 'modelo' ? 'Baixado do editor' : h.kind === 'camadas' ? 'Só camadas (transparente)' : 'Influencer';
+    const title = h.kind === 'modelo' || h.kind === 'camadas' ? h.templateName : h.nome;
+    const has = (h.fileIds || []).length > 0;
+    r.innerHTML = `<div class="thumbs"></div><div style="min-width:0"><div class="who">${esc(title)}</div>
+      <div class="small muted">${kind}${h.kind === 'influencer' || !h.kind ? ' · ' + esc(h.templateName) : ''} · ${h.files.length} imagens</div>
+      <div class="small muted when">${when(h.date)}${h.link ? ' · ' + esc(h.link) : ''}</div></div>
+      <div class="row">${has ? '<button class="btn sm primary" data-a="v">Ver e baixar</button>' : ''}
+      ${(h.kind === 'influencer' || !h.kind) && t ? '<button class="btn sm" data-a="o">Abrir de novo</button>' : ''}
+      <button class="btn sm danger" data-a="d">Excluir</button></div>`;
+    const th = r.querySelector('.thumbs');
+    if (has) (h.fileIds || []).slice(0, 3).forEach(async f => { const i = document.createElement('img'); i.className = 'th'; i.alt = ''; th.appendChild(i);
+      const rec = await DB.get('images', f.imageId); if (rec) i.src = URL.createObjectURL(rec.blob); });
+    else if (t) { const st = t.stories[0], a = h.adj?.[st.id], c = document.createElement('canvas'); th.appendChild(c); c.width = 216; c.height = 384;
       const dr = () => { const x = c.getContext('2d'); x.setTransform(216 / W, 0, 0, 384 / H, 0, 0); drawStory(x, st, { photoId: a?.photoId || h.photoId, adj: a, vals: { nome: h.nome, link: h.link }, redraw: dr }); }; dr(); }
-    r.querySelector('[data-a=o]').onclick = () => { Object.assign(G, { tplId: h.templateId, nome: h.nome, link: h.link || '', photoId: h.photoId, adj: JSON.parse(JSON.stringify(h.adj || {})), files: null, extra: h.extra }); show('gerar'); };
-    r.querySelector('[data-a=d]').onclick = async () => { if (await ask(`Excluir do histórico a sequência de ${h.nome}?`)) { await DB.del('history', h.id); renderHist(); } };
+    if (r.querySelector('[data-a=v]')) r.querySelector('[data-a=v]').onclick = async () => showFiles(title, await entryFiles(h), `${slug(title)}_stories.zip`, h.kind === 'camadas');
+    if (r.querySelector('[data-a=o]')) r.querySelector('[data-a=o]').onclick = () => { Object.assign(G, { tplId: h.templateId, nome: h.nome, link: h.link || '', photoId: h.photoId, adj: JSON.parse(JSON.stringify(h.adj || {})), files: null, extra: h.extra }); show('gerar'); };
+    r.querySelector('[data-a=d]').onclick = async () => {
+      if (!await ask(`Excluir "${title}" de Salvos?`)) return;
+      for (const f of h.fileIds || []) await DB.del('images', f.imageId).catch(() => {});
+      await DB.del('history', h.id); renderHist();
+    };
     box.appendChild(r);
   }
 }
