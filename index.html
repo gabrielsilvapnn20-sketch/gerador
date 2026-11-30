@@ -138,6 +138,14 @@ details.more[open] summary::after{content:"▴"}
 .igs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .igs button{min-height:44px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);border-radius:10px;font-size:16px;cursor:pointer;padding:4px 6px}
 .igs button:hover{border-color:var(--accent)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ph-row{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.icons{display:flex;gap:6px}
+.icons .btn{min-width:44px;padding:0 10px}
+.opt{display:flex;gap:6px;align-items:center}
+.opt input{flex:1}
+.opt button{flex:none;width:44px;padding:0}
+@media (min-width:721px){ #tAdd{display:none} }
 .sw{display:flex;flex-wrap:wrap;gap:8px}
 .sw button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
 .sw button[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:2px}
@@ -261,9 +269,10 @@ details.more[open] summary::after{content:"▴"}
       </div>
       <div class="stage">
         <div class="toolbar">
-          <div class="tgroup"><span class="label">Adicionar</span><div class="row">
+          <div class="tgroup" id="tAdd"><span class="label">Adicionar</span><div class="row">
             <button class="btn sm" id="addText">Texto</button>
             <label class="btn sm filebtn">Imagem<input type="file" id="inLayerImg" accept="image/*"></label>
+            <button class="btn sm" id="addPoll">Enquete</button>
             <button class="btn sm" id="addFrame">Quadro de foto</button>
             <button class="btn sm" id="addLink">Lugar do link</button></div></div>
           <div class="tgroup"><span class="label">Mostrar no editor</span><div class="row">
@@ -271,7 +280,7 @@ details.more[open] summary::after{content:"▴"}
             <button class="btn sm on" id="tgSafe" aria-pressed="true">Áreas seguras</button></div></div>
         </div>
         <canvas id="edCanvas" width="1080" height="1920"></canvas>
-        <p class="small muted hint" style="text-align:center">Toque numa camada para selecionar. Arraste para mover, ● canto para redimensionar, ↻ para girar, ✎ para editar.</p>
+        <p class="small muted hint" style="text-align:center">Toque para selecionar · arraste para mover · ⤡ tamanho · ↻ girar · ✎ editar</p>
       </div>
       <div class="side">
         <div class="panel" id="propPanel"></div>
@@ -329,31 +338,27 @@ details.more[open] summary::after{content:"▴"}
 
 <div class="modal" id="help" hidden><div class="modal-box help-box" role="dialog" aria-modal="true" aria-labelledby="helpT">
   <h2 id="helpT">Como usar</h2>
-  <h3>Parte 1 · Criar o modelo (uma vez só)</h3>
+  <h3>Parte 1 · Montar o modelo (uma vez só)</h3>
   <ol>
-    <li>Em <b>Modelos</b>, toque em <b>+ Novo modelo</b> e dê um nome a ele no campo do topo.</li>
-    <li>Com nenhuma camada selecionada, em <b>2 · Sobreposição</b>, toque em <b>Enviar print</b> e escolha seus prints. Escolha os 3 de uma vez: o 1º vai no story 1, o 2º no story 2, o 3º no story 3. Se o print tiver fundo preto, o app apaga o fundo sozinho.</li>
-    <li>A sobreposição fica <b>travada</b>: você toca no story e ela não sai do lugar. Para mexer, selecione na lista de <b>Camadas</b> e toque em <b>Destravar posição</b>.</li>
-    <li>Quer mudar algo do print de lugar? Toque no <b>🔒</b> da sobreposição na lista de <b>Camadas</b> para destravar, depois em <b>✂️ Recortar um pedaço</b>. Marque o pedaço com o dedo e escolha <b>Separar pedaço</b> (vira uma camada que você arrasta) ou <b>Apagar pedaço</b>.</li>
-    <li>Quer trocar só uma foto dentro do print (ex.: a miniatura do jogo)? Toque em <b>Quadro de foto</b>, coloque o quadro em cima da foto antiga e ajuste o tamanho. Escolha a foto do quadro: ela é recortada sozinha para caber. Use <b>Mover a foto dentro do quadro</b> e o <b>Zoom</b> para enquadrar. Na hora de gerar, cada quadro tem o botão <b>Trocar foto</b>.</li>
-    <li>Para legendas novas, toque em <b>Texto</b> e escolha um <b>Estilo Instagram</b> (Clássica, com fundo, Moderna, Neon, Máquina, Forte). Escreva <b>{nome}</b> onde o nome da influencer deve aparecer.</li>
-    <li>Toque em <b>Lugar do link</b> e arraste a caixa amarela até onde o adesivo de link deve ficar. Ela não sai na imagem final.</li>
-    <li>As faixas azuis em cima e embaixo são as partes que o Instagram cobre. Evite colocar coisas importantes ali.</li>
-    <li>O selo <b>Publicidade</b> vem em todo story. Você pode mudar o texto e o lugar dele.</li>
+    <li>Em <b>Modelos</b>, toque em <b>+ Novo modelo</b> e dê um nome no campo do topo.</li>
+    <li>Escolha o story (no celular, em <b>Stories</b>). Sem nada selecionado, o painel mostra 3 passos:
+      <b>1 · Fundo</b> (foto da influencer ou imagem fixa), <b>2 · Print por cima</b> e <b>3 · Adicionar</b> (texto, imagem, enquete, quadro de foto, lugar do link).</li>
+    <li>Cada story é independente: a foto de teste, o print e as camadas de um não mudam os outros.</li>
+    <li><b>Print:</b> escolha vários de uma vez e cada um vai para um story, na ordem. O fundo preto some sozinho e o print fica <b>travado</b>. Para mexer, toque no <b>🔒</b> em <b>Camadas</b>. Em <b>✂️ Recortar</b> você separa ou apaga um pedaço.</li>
+    <li><b>Enquete:</b> escreva a pergunta e as opções (lista ou Sim/Não). Ela pode sair na imagem ou só marcar o lugar onde a influencer põe a enquete de verdade.</li>
+    <li><b>Quadro de foto:</b> área em que a foto é trocada e recortada sozinha. Na hora de gerar, cada quadro tem <b>Trocar foto</b>.</li>
+    <li>Escreva <b>{nome}</b> nos textos onde o nome da influencer deve aparecer. As faixas azuis são as partes que o Instagram cobre.</li>
   </ol>
   <h3>Parte 2 · Gerar para uma influencer</h3>
   <ol>
-    <li>Toque em <b>Usar este modelo</b> (ou na aba <b>Gerar</b>).</li>
-    <li>Escreva o <b>nome</b> da influencer.</li>
-    <li>Toque em <b>Escolher foto(s)</b> e selecione as fotos dela: uma por story, na ordem. A foto entra <b>por trás</b> da sobreposição.</li>
-    <li>Em cada story, arraste a foto com o dedo para enquadrar e use o <b>Zoom</b>.</li>
-    <li>Toque em <b>Preparar imagens</b>. Depois use <b>Compartilhar</b> (WhatsApp, Instagram) ou <b>Baixar tudo (.zip)</b>.</li>
+    <li>Toque em <b>Usar este modelo</b> (ou na aba <b>Gerar</b>) e escreva o <b>nome</b>.</li>
+    <li>Em <b>Escolher foto(s)</b>, selecione as fotos dela: uma por story, na ordem. Para trocar só um story, use <b>Trocar foto</b> no próprio story.</li>
+    <li>Arraste a foto para enquadrar e use o <b>Zoom</b>. Depois toque em <b>Preparar imagens</b> e <b>Compartilhar</b> ou <b>Baixar (.zip)</b>.</li>
   </ol>
   <h3>Dicas</h3>
   <ol>
-    <li>Tudo fica salvo neste aparelho. Para levar os modelos para outro, use <b>Exportar backup</b> e <b>Importar backup</b>.</li>
-    <li>Errou? Use <b>Desfazer</b> no editor.</li>
-    <li><b>Qualidade:</b> a imagem final sai em 1080×1920 sem perda. O que deixa borrado é o arquivo de origem: prints e fotos que passaram pelo WhatsApp perdem muita qualidade. Use o print original do celular (ou envie no WhatsApp como <b>Documento</b>). Textos criados no app com <b>Texto</b> saem sempre nítidos.</li>
+    <li>Tudo fica salvo neste aparelho. Para levar a outro, use <b>Exportar backup</b> e <b>Importar backup</b>.</li>
+    <li>Use o print original do celular. Arquivos que passaram pelo WhatsApp perdem qualidade (envie como <b>Documento</b>).</li>
   </ol>
   <div class="row"><button class="btn primary" id="helpOk">Entendi</button></div>
 </div></div>
@@ -469,6 +474,90 @@ async function saveImageFile(file) {
   return id;
 }
 
+/* ---------------- qualidade ao diminuir imagens ----------------
+   O canvas do navegador (principalmente no iPhone) reduz a imagem de uma vez só, o que serrilha e borra
+   até em reduções pequenas. Aqui a imagem é reduzida antes, no tamanho exato em que vai aparecer,
+   por média de área (como um editor de fotos), e o resultado fica guardado. */
+const mipCache = new WeakMap(), hqCache = new WeakMap(), hqMissT = new WeakMap(), hqTimers = new WeakMap();
+let hqOrder = [], hqPixels = 0; const HQ_BUDGET = 30e6;
+const srcSize = i => [i.naturalWidth || i.width, i.naturalHeight || i.height];
+function mipsOf(i) {
+  let m = mipCache.get(i); if (m) return m; m = [];
+  let [w, h] = srcSize(i), prev = i;
+  while (w > 96 && h > 96) {
+    w = Math.ceil(w / 2); h = Math.ceil(h / 2);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(prev, 0, 0, w, h);
+    m.push(c); prev = c;
+  }
+  mipCache.set(i, m); return m;
+}
+function areaResample(src, tw, th) {
+  const [sw, sh] = srcSize(src);
+  const t = document.createElement('canvas'); t.width = sw; t.height = sh;
+  const tx = t.getContext('2d', { willReadFrequently: true }); tx.drawImage(src, 0, 0);
+  const sd = tx.getImageData(0, 0, sw, sh).data; t.width = t.height = 1;
+  const out = new ImageData(tw, th), od = out.data, kx = tw / sw, ky = th / sh;
+  // cada pixel de origem cai em 1 ou 2 pixels de destino (pesos em unidades do destino: somam 1)
+  const hx = new Int32Array(sw), hw0 = new Float32Array(sw), hw1 = new Float32Array(sw);
+  for (let x = 0; x < sw; x++) {
+    const a = x * kx, b = a + kx, i0 = Math.min(tw - 1, Math.floor(a)); hx[x] = i0 * 4;
+    if (b <= i0 + 1 || i0 + 1 >= tw) { hw0[x] = kx; hw1[x] = 0; } else { hw0[x] = i0 + 1 - a; hw1[x] = b - (i0 + 1); }
+  }
+  const row = new Float32Array(tw * 4), acc = new Float32Array(tw * 4); let ty = 0;
+  const flush = () => {
+    const o = ty * tw * 4;
+    for (let p = 0; p < acc.length; p += 4) { const a = acc[p + 3];
+      if (a > 0.01) { const f = 255 / a; od[o + p] = acc[p] * f; od[o + p + 1] = acc[p + 1] * f; od[o + p + 2] = acc[p + 2] * f; od[o + p + 3] = a; } }
+    acc.fill(0);
+  };
+  for (let y = 0, p = 0; y < sh; y++) {
+    row.fill(0);
+    for (let x = 0; x < sw; x++, p += 4) {
+      const a = sd[p + 3]; if (!a) continue;
+      const m = a / 255, r = sd[p] * m, g = sd[p + 1] * m, b = sd[p + 2] * m; // pré-multiplica: sem borda escura no transparente
+      let q = hx[x], w = hw0[x]; row[q] += r * w; row[q + 1] += g * w; row[q + 2] += b * w; row[q + 3] += a * w;
+      w = hw1[x]; if (w) { q += 4; row[q] += r * w; row[q + 1] += g * w; row[q + 2] += b * w; row[q + 3] += a * w; }
+    }
+    const y0 = y * ky, y1 = y0 + ky;
+    while (ty < th) {
+      const ov = Math.min(y1, ty + 1) - Math.max(y0, ty);
+      if (ov > 0) for (let k = 0; k < row.length; k++) acc[k] += row[k] * ov;
+      if (y1 >= ty + 1 - 1e-6) { flush(); ty++; } else break;
+    }
+  }
+  if (ty < th) flush();
+  const c = document.createElement('canvas'); c.width = tw; c.height = th; c.getContext('2d').putImageData(out, 0, 0);
+  return c;
+}
+function pickSource(i, tw, th, o, canvas) {
+  const [sw, sh] = srcSize(i);
+  if (tw >= sw * 0.985 && th >= sh * 0.985) return i;      // aumentar ou quase o mesmo tamanho: desenha direto
+  let cache = hqCache.get(i); const key = tw + 'x' + th;
+  if (cache && cache.has(key)) return cache.get(key);
+  let src = i; for (const m of mipsOf(i)) { if (m.width >= tw && m.height >= th) src = m; else break; }
+  if (o && o.redraw && canvas) {
+    // tamanho mudando rápido (arrastando, zoom): mostra a versão rápida e caprichada logo depois
+    const now = performance.now(), last = hqMissT.get(canvas) || 0; hqMissT.set(canvas, now);
+    if (now - last < 180) { clearTimeout(hqTimers.get(canvas)); hqTimers.set(canvas, setTimeout(o.redraw, 230)); return src; }
+  }
+  const c = areaResample(src, tw, th);
+  if (!cache) hqCache.set(i, cache = new Map());
+  cache.set(key, c); hqOrder.push([cache, key, tw * th]); hqPixels += tw * th;
+  while (hqPixels > HQ_BUDGET && hqOrder.length > 1) { const [m, k, n] = hqOrder.shift(); m.delete(k); hqPixels -= n; }
+  return c;
+}
+function drawImg(ctx, i, x, y, w, h, o) {
+  const m = ctx.getTransform(), sx = Math.hypot(m.a, m.b), sy = Math.hypot(m.c, m.d);
+  const tw = Math.max(1, Math.round(Math.abs(w) * sx)), th = Math.max(1, Math.round(Math.abs(h) * sy));
+  const s = tw * th > 36e6 ? i : pickSource(i, tw, th, o, ctx.canvas);
+  if (Math.abs(m.b) < 1e-9 && Math.abs(m.c) < 1e-9 && m.a > 0 && m.d > 0) {
+    // sem giro: encaixa nos pixels da tela, para não borrar o print
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(s, Math.round(m.a * x + m.e), Math.round(m.d * y + m.f), tw, th); ctx.restore();
+  } else ctx.drawImage(s, x, y, w, h);
+}
+
 /* ---------------- modelo de dados ---------------- */
 function publiLayer() {
   return { id: uid(), type: 'text', protected: true, text: 'Publicidade', font: 'Figtree', weight: 700, size: 34, color: '#ffffff',
@@ -477,6 +566,9 @@ function publiLayer() {
 function textLayer(o = {}) {
   return Object.assign({ id: uid(), type: 'text', text: 'Seu texto aqui', font: 'Source Serif 4', weight: 400, size: 64, color: '#ffffff',
     bg: 'block', bgColor: '#6d1233', bgOpacity: 1, align: 'center', shadow: false, x: 540, y: 960, w: 860, rot: 0, opacity: 1, lineHeight: 1.22 }, o);
+}
+function pollLayer() {
+  return { id: uid(), type: 'poll', style: 'lista', question: 'Qual você prefere?', options: ['Opção 1', 'Opção 2'], x: 540, y: 1150, w: 640, rot: 0, opacity: 1, guideOnly: false };
 }
 function linkLayer() { return { id: uid(), type: 'link', x: 540, y: 1480, w: 560, h: 140, rot: 0 }; }
 function newStory(mode = 'foto') {
@@ -494,13 +586,9 @@ function hexA(hex, a) {
   const h = (hex || '#000000').replace('#', ''); const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a ?? 1})`;
 }
-function layoutText(l, vals) {
-  mctx.font = fontStr(l);
-  const padX = l.bg === 'none' ? 0 : l.bg === 'ig' ? l.size * 0.32 : l.size * 0.45, padY = l.bg === 'block' ? l.size * 0.32 : (l.bg === 'pill' ? l.size * 0.12 : l.bg === 'ig' ? l.size * 0.06 : 0);
-  const maxW = Math.max(20, l.w - padX * 2);
+function wrapLines(text, maxW) { // usa a fonte atual de mctx
   const lines = [];
-  let full = fill(l.text, vals); if (l.upper) full = full.toUpperCase();
-  for (const para of full.split('\n')) {
+  for (const para of String(text).split('\n')) {
     let line = '';
     for (const word of para.split(' ')) {
       const test = line ? line + ' ' + word : word;
@@ -508,11 +596,62 @@ function layoutText(l, vals) {
     }
     lines.push(line);
   }
+  return lines;
+}
+function layoutText(l, vals) {
+  mctx.font = fontStr(l);
+  const padX = l.bg === 'none' ? 0 : l.bg === 'ig' ? l.size * 0.32 : l.size * 0.45, padY = l.bg === 'block' ? l.size * 0.32 : (l.bg === 'pill' ? l.size * 0.12 : l.bg === 'ig' ? l.size * 0.06 : 0);
+  const maxW = Math.max(20, l.w - padX * 2);
+  let full = fill(l.text, vals); if (l.upper) full = full.toUpperCase();
+  const lines = wrapLines(full, maxW);
   const lineH = l.size * (l.lineHeight || 1.22);
   const widths = lines.map(s => mctx.measureText(s).width);
   return { lines, widths, lineH, padX, padY, h: lines.length * lineH + padY * 2 };
 }
-function layerH(l, vals) { return l.type === 'text' ? layoutText(l, vals).h : l.h; }
+function layerH(l, vals) { return l.type === 'text' ? layoutText(l, vals).h : l.type === 'poll' ? pollLayout(l, vals).h : l.h; }
+
+/* enquete no estilo do Instagram: lista de opções ou Sim/Não */
+const PF = 'Figtree, system-ui, sans-serif';
+function pollLayout(l, vals) {
+  const u = l.w / 600, pad = 34 * u, qSize = 40 * u, qLH = qSize * 1.22;
+  const q = fill(l.question || '', vals).trim();
+  mctx.font = `800 ${qSize}px ${PF}`;
+  const qLines = q ? wrapLines(q, l.w - pad * 2) : [], qH = qLines.length * qLH;
+  const opts = (l.options || []).map(s => fill(s, vals));
+  if (l.style === 'classica') { const oh = 150 * u; return { u, pad, qSize, qLH, qLines, qH, opts: opts.slice(0, 2), oh, gap: 0, h: (qLines.length ? pad * 2 + qH : 0) + oh }; }
+  const oh = 92 * u, gap = 16 * u, n = Math.max(1, opts.length);
+  return { u, pad, qSize, qLH, qLines, qH, opts, oh, gap, h: pad * 2 + (qLines.length ? qH + 26 * u : 0) + n * oh + (n - 1) * gap };
+}
+function fitFont(txt, weight, size, maxW) { mctx.font = `${weight} ${size}px ${PF}`; const tw = mctx.measureText(txt).width; return tw > maxW ? size * maxW / tw : size; }
+function drawPoll(ctx, l, vals, redraw) {
+  if (redraw && document.fonts && !document.fonts.check('800 20px Figtree')) document.fonts.load('800 20px Figtree').then(redraw).catch(() => {});
+  const L = pollLayout(l, vals), u = L.u, w = l.w, x0 = -w / 2, y0 = -L.h / 2;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.22)'; ctx.shadowBlur = 28 * u; ctx.shadowOffsetY = 6 * u;
+  ctx.fillStyle = '#ffffff'; rrect(ctx, x0, y0, w, L.h, 34 * u); ctx.fill(); ctx.restore();
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.fillStyle = '#111111'; ctx.font = `800 ${L.qSize}px ${PF}`;
+  L.qLines.forEach((s, i) => ctx.fillText(s, 0, y0 + L.pad + L.qLH * (i + 0.5)));
+  if (l.style === 'classica') {
+    const top = y0 + L.h - L.oh;
+    ctx.strokeStyle = '#e3e3e3'; ctx.lineWidth = 3 * u; ctx.beginPath();
+    if (L.qLines.length) { ctx.moveTo(x0, top); ctx.lineTo(x0 + w, top); }
+    ctx.moveTo(0, top + 24 * u); ctx.lineTo(0, y0 + L.h - 24 * u); ctx.stroke();
+    const grads = [['#3897f0', '#7b5cf0'], ['#ed4956', '#fd8d32']];
+    [0, 1].forEach(k => {
+      const t = L.opts[k] || '', cx = (k ? 1 : -1) * w / 4, s = fitFont(t, 800, 58 * u, w / 2 - 44 * u);
+      const g = ctx.createLinearGradient(cx - w / 4, 0, cx + w / 4, 0); g.addColorStop(0, grads[k][0]); g.addColorStop(1, grads[k][1]);
+      ctx.font = `800 ${s}px ${PF}`; ctx.fillStyle = g; ctx.fillText(t, cx, top + L.oh / 2);
+    });
+  } else {
+    let y = y0 + L.pad + (L.qLines.length ? L.qH + 26 * u : 0);
+    ctx.textAlign = 'left';
+    L.opts.forEach(t => {
+      rrect(ctx, x0 + L.pad, y, w - L.pad * 2, L.oh, 20 * u); ctx.strokeStyle = '#dbdbdb'; ctx.lineWidth = 3 * u; ctx.stroke();
+      const s = fitFont(t, 600, 34 * u, w - L.pad * 2 - 56 * u);
+      ctx.font = `600 ${s}px ${PF}`; ctx.fillStyle = '#262626'; ctx.fillText(t, x0 + L.pad + 28 * u, y + L.oh / 2);
+      y += L.oh + L.gap;
+    });
+  }
+}
 function rrect(ctx, x, y, w, h, r) {
   r = Math.min(r, h / 2, w / 2); ctx.beginPath();
   ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
@@ -566,7 +705,7 @@ function drawStory(ctx, st, o) {
   ctx.fillStyle = '#2a2026'; ctx.fillRect(0, 0, W, H);
   const bgId = st.mode === 'pronta' ? st.bgImageId : o.photoId;
   const bg = img(bgId, o.redraw);
-  if (bg) { const r = coverRect(bg, st.mode === 'pronta' ? null : o.adj); ctx.drawImage(bg, r.x, r.y, r.w, r.h); }
+  if (bg) { const r = coverRect(bg, st.mode === 'pronta' ? null : o.adj); drawImg(ctx, bg, r.x, r.y, r.w, r.h, o); }
   else if (o.editor) {
     const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#4a2a3a'); g.addColorStop(1, '#1f1a2e');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -574,13 +713,15 @@ function drawStory(ctx, st, o) {
     ctx.fillText(st.mode === 'pronta' ? 'Envie a imagem fixa' : 'Foto da influencer', W / 2, H / 2 + 260);
   }
   const ref = o.showRef && st.refImageId ? img(st.refImageId, o.redraw) : null;
-  const drawRef = () => { if (!ref) return; ctx.globalAlpha = st.refOpacity; const r = coverRect(ref, null); ctx.drawImage(ref, r.x, r.y, r.w, r.h); ctx.globalAlpha = 1; };
+  const drawRef = () => { if (!ref) return; ctx.globalAlpha = st.refOpacity; const r = coverRect(ref, null); drawImg(ctx, ref, r.x, r.y, r.w, r.h, o); ctx.globalAlpha = 1; };
   if (!st.refOnTop) drawRef();
   for (const l of st.layers) {
     if (l.type === 'link') { if (o.guides) drawLinkMark(ctx, l); continue; }
+    if (l.type === 'poll' && l.guideOnly && !o.guides) continue;
     ctx.save(); ctx.translate(l.x, l.y); ctx.rotate((l.rot || 0) * Math.PI / 180); ctx.globalAlpha = l.opacity ?? 1;
-    if (l.type === 'image') { const i = img(l.imageId, o.redraw); if (i) ctx.drawImage(i, -l.w / 2, -l.h / 2, l.w, l.h); }
+    if (l.type === 'image') { const i = img(l.imageId, o.redraw); if (i) drawImg(ctx, i, -l.w / 2, -l.h / 2, l.w, l.h, o); }
     else if (l.type === 'frame') drawFrame(ctx, l, o);
+    else if (l.type === 'poll') { if (l.guideOnly) ctx.globalAlpha *= 0.75; drawPoll(ctx, l, o.vals, o.redraw); }
     else drawText(ctx, l, o.vals, o.redraw);
     ctx.restore();
   }
@@ -632,7 +773,7 @@ function clampFit(i, l, fit) {
 }
 function drawFrame(ctx, l, o) {
   const i = img(frameImgId(l, o), o.redraw), r = Math.min(l.radius || 0, l.w / 2, l.h / 2);
-  if (i) { ctx.save(); rrect(ctx, -l.w / 2, -l.h / 2, l.w, l.h, r); ctx.clip(); const q = frameRect(i, l, frameFit(l, o)); ctx.drawImage(i, q.x, q.y, q.w, q.h); ctx.restore(); }
+  if (i) { ctx.save(); rrect(ctx, -l.w / 2, -l.h / 2, l.w, l.h, r); ctx.clip(); const q = frameRect(i, l, frameFit(l, o)); drawImg(ctx, i, q.x, q.y, q.w, q.h, o); ctx.restore(); }
   else if (o.editor) {
     ctx.fillStyle = 'rgba(255,255,255,.16)'; rrect(ctx, -l.w / 2, -l.h / 2, l.w, l.h, r); ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 4; ctx.setLineDash([16, 10]); rrect(ctx, -l.w / 2, -l.h / 2, l.w, l.h, r); ctx.stroke(); ctx.setLineDash([]);
@@ -645,12 +786,13 @@ function storyImageIds(st, extra = []) {
 async function fontsFor(st, vals) {
   if (!document.fonts) return;
   await Promise.all(st.layers.filter(l => l.type === 'text').map(l => document.fonts.load(fontStr(l), fill(l.text, vals) || 'A').catch(() => {})));
+  if (st.layers.some(l => l.type === 'poll')) await Promise.all(['800', '600'].map(w => document.fonts.load(`${w} 40px Figtree`).catch(() => {})));
 }
 function thumb(canvas, st, tpl, extra = {}) {
   canvas.width = 216; canvas.height = 384;
   const ctx = canvas.getContext('2d'); const redraw = () => thumb(canvas, st, tpl, extra);
   ctx.setTransform(216 / W, 0, 0, 384 / H, 0, 0);
-  drawStory(ctx, st, Object.assign({ photoId: tpl.sampleImageId, vals: { nome: tpl.previewName }, editor: true, redraw }, extra));
+  drawStory(ctx, st, Object.assign({ photoId: st.sampleImageId || tpl.sampleImageId, vals: { nome: tpl.previewName }, editor: true, redraw }, extra));
 }
 
 /* ---------------- interface geral ---------------- */
@@ -709,7 +851,8 @@ const cv = $('#edCanvas'), cctx = cv.getContext('2d');
 const curStory = () => E.tpl.stories[E.si];
 const selLayer = () => E.sel && curStory().layers.find(l => l.id === E.sel);
 const vals = () => ({ nome: E.tpl.previewName || 'Ana', link: 'seulink.com' });
-const edO = () => ({ photoId: E.tpl.sampleImageId });
+const samplePhoto = (st = curStory()) => st.sampleImageId || E.tpl.sampleImageId; // cada story tem a sua foto de teste
+const edO = () => ({ photoId: samplePhoto() });
 
 async function openEditor(id) {
   E.tpl = await DB.get('templates', id); E.si = 0; E.sel = null; E.undo = []; E.redo = [];
@@ -722,7 +865,7 @@ function drawNow() {
   if (!E.tpl) return;
   const hs = W / (cv.clientWidth || 360);
   cctx.setTransform(1, 0, 0, 1, 0, 0);
-  drawStory(cctx, curStory(), { photoId: E.tpl.sampleImageId, vals: vals(), guides: E.showSafe, showRef: E.showRef, selId: E.crop ? null : E.sel, editor: true, redraw: draw, hs, snap: E.snap });
+  drawStory(cctx, curStory(), { photoId: samplePhoto(), vals: vals(), guides: E.showSafe, showRef: E.showRef, selId: E.crop ? null : E.sel, editor: true, redraw: draw, hs, snap: E.snap });
   const c = E.crop;
   if (c && c.a) {
     const x = Math.min(c.a.x, c.b.x), y = Math.min(c.a.y, c.b.y), w = Math.abs(c.b.x - c.a.x), h = Math.abs(c.b.y - c.a.y);
@@ -799,14 +942,15 @@ $('#addLink').onclick = () => {
   else { pushUndo(true); const l = linkLayer(); curStory().layers.push(l); E.sel = l.id; changed(); }
   renderPanel(); renderLayers(); draw(); afterAdd();
 };
-$('#inLayerImg').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+$('#addPoll').onclick = () => { pushUndo(true); const l = pollLayer(); curStory().layers.push(l); E.sel = l.id; changed(); renderPanel(); renderLayers(); afterAdd(); };
+$('#inLayerImg').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) addImageFile(f); };
+async function addImageFile(f) {
   const id = await saveImageFile(f), i = loaded.get(id);
   const ar = i.naturalWidth / i.naturalHeight, full = Math.abs(ar - 9 / 16) < 0.04; // print de story inteiro ocupa a tela toda
   const w = full ? W : Math.min(800, i.naturalWidth), h = full ? H : w * i.naturalHeight / i.naturalWidth;
   pushUndo(true); const l = { id: uid(), type: 'image', imageId: id, x: 540, y: 960, w, h, rot: 0, opacity: 1 };
   curStory().layers.push(l); E.sel = l.id; changed(); renderPanel(); renderLayers(); afterAdd();
-};
+}
 function toggle(btn, key) { E[key] = !E[key]; btn.classList.toggle('on', E[key]); btn.setAttribute('aria-pressed', String(E[key])); draw(); }
 $('#tgRef').onclick = e => toggle(e.currentTarget, 'showRef');
 $('#tgSafe').onclick = e => toggle(e.currentTarget, 'showSafe');
@@ -876,6 +1020,7 @@ cv.addEventListener('pointermove', e => {
     else {
       const k = Math.max(0.05, Math.hypot(p.x - l.x, p.y - l.y) / d.d0);
       if (l.type === 'image') { l.w = Math.max(20, o.w * k); l.h = Math.max(20, o.h * k); }
+      else if (l.type === 'poll') l.w = Math.round(clamp(o.w * k, 240, 1080));
       else { l.size = Math.round(clamp(o.size * k, l.protected ? 24 : 12, 400)); l.w = Math.max(80, Math.round(o.w * k)); }
     }
   } else if (d.mode === 'rotate') {
@@ -908,7 +1053,8 @@ function deleteLayer(l) {
 function layerName(l) {
   if (l.type === 'link') return ['LINK', 'Lugar do adesivo de link'];
   if (l.type === 'frame') return ['QUADRO', l.label || 'Quadro de foto'];
-  if (l.type === 'image') return [l.overlay ? 'SOBREP' : 'IMG', (l.overlay ? 'Sobreposição' : 'Imagem') + (l.locked ? ' 🔒' : '')];
+  if (l.type === 'poll') return ['ENQ', (l.question || '').split('\n')[0] || 'Enquete'];
+  if (l.type === 'image') return [l.overlay ? 'PRINT' : 'IMG', (l.overlay ? 'Print' : 'Imagem') + (l.locked ? ' 🔒' : '')];
   return [l.protected ? 'PUBLI' : 'TEXTO', (l.text || '').split('\n')[0] || '(vazio)'];
 }
 function renderLayers() {
@@ -941,32 +1087,35 @@ function renderPanel() {
   if (E.fitMode && (!l || l.type !== 'frame')) E.fitMode = false;
   const wire = () => p.querySelectorAll('details.more').forEach(d => d.addEventListener('toggle', () => { E.open[d.dataset.k] = d.open; }));
   if (!l) {
-    const ov = st.layers.find(x => x.overlay);
-    p.innerHTML = `<div class="ph"><span class="label">Story ${E.si + 1} de ${E.tpl.stories.length}</span>
-        <p class="small muted">Para editar um texto, imagem ou quadro, toque nele no story ou na lista de camadas.</p></div>
+    const ov = st.layers.find(x => x.overlay), pronta = st.mode === 'pronta', n = E.tpl.stories.length;
+    p.innerHTML = `<div class="ph ph-row"><span class="label">Story ${E.si + 1} de ${n}</span>
+        <div class="icons"><button class="btn sm" id="stLeft" title="Mover para trás" aria-label="Mover story para trás" ${E.si ? '' : 'disabled'}>←</button>
+        <button class="btn sm" id="stRight" title="Mover para frente" aria-label="Mover story para frente" ${E.si < n - 1 ? '' : 'disabled'}>→</button>
+        <button class="btn sm" id="stDup" title="Duplicar story" aria-label="Duplicar story">⧉</button>
+        <button class="btn sm danger" id="stDel" title="Excluir story" aria-label="Excluir story">🗑</button></div></div>
       ${sec('1 · Fundo', `<div class="seg">
-          <button id="mFoto" aria-pressed="${st.mode === 'foto'}">Foto da influencer</button>
-          <button id="mPronta" aria-pressed="${st.mode === 'pronta'}">Imagem fixa</button></div>
-        ${st.mode === 'pronta'
-          ? `<label class="btn filebtn">${st.bgImageId ? 'Trocar' : 'Enviar'} imagem fixa<input type="file" id="inBg" accept="image/*"></label>`
-          : `<label class="btn sm filebtn">${E.tpl.sampleImageId ? 'Trocar' : 'Escolher'} foto de teste<input type="file" id="inSample" accept="image/*"></label>`}`,
-        st.mode === 'pronta' ? 'Este story sai igual para todas as influencers.' : 'Na hora de gerar, entra a foto da influencer. A foto de teste serve só para você ver o modelo aqui.')}
-      ${sec('2 · Sobreposição (seu print)', ov
-          ? `<div class="grid2"><button class="btn sm" id="ovSel">Editar sobreposição</button><label class="btn sm filebtn">Trocar print<input type="file" id="inOv" accept="image/*" multiple></label></div>`
+          <button id="mFoto" aria-pressed="${!pronta}">Foto da influencer</button>
+          <button id="mPronta" aria-pressed="${pronta}">Imagem fixa</button></div>
+        ${pronta
+          ? `<label class="btn sm filebtn">${st.bgImageId ? 'Trocar' : 'Enviar'} imagem fixa<input type="file" id="inBg" accept="image/*"></label>`
+          : `<label class="btn sm filebtn">${samplePhoto(st) ? 'Trocar' : 'Escolher'} foto de teste deste story<input type="file" id="inSample" accept="image/*" multiple></label>`}`,
+        pronta ? 'Sai igual para todas as influencers.' : 'Só para visualizar aqui. Ao gerar, entra a foto da influencer.')}
+      ${sec('2 · Print por cima', ov
+          ? `<div class="grid2"><button class="btn sm" id="ovSel">Editar print</button><label class="btn sm filebtn">Trocar print<input type="file" id="inOv" accept="image/*" multiple></label></div>`
           : `<label class="btn primary filebtn">Enviar print<input type="file" id="inOv" accept="image/*" multiple></label>`,
-        'Fica travada por cima da foto. O fundo preto é apagado sozinho. Pode escolher vários prints: o 1º vai neste story, o 2º no próximo, e assim por diante.')}
-      ${sec('3 · Adicionar por cima', `<div class="grid2">
-          <button class="btn sm" data-add="addText">Texto</button><button class="btn sm" data-add="inLayerImg">Imagem</button>
-          <button class="btn sm" data-add="addFrame">Quadro de foto</button><button class="btn sm" data-add="addLink">Lugar do link</button></div>`,
-        'Quadro de foto: área em que a foto é trocada e recortada sozinha. Lugar do link: só um guia, não sai na imagem.')}
-      ${more('molde', 'Molde de referência (opcional)', `<p class="small muted">Uma imagem transparente só para você copiar as posições. Não sai na imagem final.</p>
+        'Vários de uma vez: um por story, a partir deste.')}
+      ${sec('3 · Adicionar', `<div class="grid3">
+          <button class="btn sm" data-add="addText">Texto</button>
+          <label class="btn sm filebtn">Imagem<input type="file" id="pAddImg" accept="image/*"></label>
+          <button class="btn sm" data-add="addPoll">Enquete</button>
+          <button class="btn sm" data-add="addFrame">Quadro</button>
+          <button class="btn sm" data-add="addLink">Link</button></div>`)}
+      ${more('opcoes', 'Mais opções', `<label class="field"><span>Nome de teste para {nome}</span><input type="text" id="pvName" value="${esc(E.tpl.previewName || '')}"></label>
+        <div class="field"><span>Molde de referência (não sai na imagem)</span>
         <div class="row"><label class="btn sm filebtn">${st.refImageId ? 'Trocar' : 'Enviar'} molde<input type="file" id="inRef" accept="image/*"></label>
-        ${st.refImageId ? '<button class="btn sm danger" id="rmRef">Remover</button>' : ''}</div>
-        ${st.refImageId ? `<label class="field"><span>Transparência</span><input type="range" id="refOp" min="0.1" max="0.9" step="0.05" value="${st.refOpacity}"></label>
-          <label class="check"><input type="checkbox" id="refTop" ${st.refOnTop ? 'checked' : ''}> Mostrar por cima das camadas</label>` : ''}`)}
-      ${more('teste', 'Nome de teste para {nome}', `<input type="text" id="pvName" value="${esc(E.tpl.previewName || '')}" aria-label="Nome de teste">`)}
-      ${sec('Este story', `<div class="grid2"><button class="btn sm" id="stLeft">← Mover</button><button class="btn sm" id="stRight">Mover →</button>
-        <button class="btn sm" id="stDup">Duplicar story</button><button class="btn sm danger" id="stDel">Excluir story</button></div>`)}`;
+        ${st.refImageId ? '<button class="btn sm danger" id="rmRef">Remover</button>' : ''}</div></div>
+        ${st.refImageId ? `<label class="field"><span>Transparência do molde</span><input type="range" id="refOp" min="0.1" max="0.9" step="0.05" value="${st.refOpacity}"></label>
+          <label class="check"><input type="checkbox" id="refTop" ${st.refOnTop ? 'checked' : ''}> Molde por cima das camadas</label>` : ''}`)}`;
     wire();
     $('#mFoto').onclick = () => { pushUndo(true); st.mode = 'foto'; changed(); renderEditor(); };
     $('#mPronta').onclick = () => { pushUndo(true); st.mode = 'pronta'; changed(); renderEditor(); };
@@ -974,7 +1123,19 @@ function renderPanel() {
     $('#inOv').onchange = async e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) await addOverlays(files); };
     if ($('#ovSel')) $('#ovSel').onclick = () => { E.sel = ov.id; renderPanel(); renderLayers(); draw(); };
     p.querySelectorAll('[data-add]').forEach(b => b.onclick = () => document.getElementById(b.dataset.add).click());
-    up('inBg', id => st.bgImageId = id); up('inSample', id => E.tpl.sampleImageId = id); up('inRef', id => { st.refImageId = id; E.showRef = true; $('#tgRef').classList.add('on'); });
+    $('#pAddImg').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) addImageFile(f); };
+    if ($('#inSample')) $('#inSample').onchange = async e => {
+      // foto de teste é só deste story; com várias, a 1ª vai neste, a 2ª no próximo story com foto...
+      const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
+      pushUndo(true); let k = E.si;
+      for (const f of files) {
+        while (k < E.tpl.stories.length && E.tpl.stories[k].mode === 'pronta') k++;
+        if (k >= E.tpl.stories.length) break;
+        E.tpl.stories[k++].sampleImageId = await saveImageFile(f);
+      }
+      changed(); renderEditor();
+    };
+    up('inBg', id => st.bgImageId = id); up('inRef', id => { st.refImageId = id; E.showRef = true; $('#tgRef').classList.add('on'); });
     if ($('#rmRef')) $('#rmRef').onclick = () => { pushUndo(true); st.refImageId = null; changed(); renderPanel(); };
     bind('refOp', t => st.refOpacity = +t.value); bind('refTop', t => st.refOnTop = t.checked, 'change');
     $('#pvName').oninput = e => { E.tpl.previewName = e.target.value; changed(); };
@@ -992,10 +1153,35 @@ function renderPanel() {
   const acts = `<div class="acts"><button class="btn sm" id="pDup">Duplicar</button><button class="btn sm" id="pCenter">Centralizar</button>
       <button class="btn sm danger" id="pDel" ${l.protected ? 'disabled' : ''}>Excluir</button><button class="btn sm primary" id="pDone">Pronto</button></div>`;
   if (l.type === 'link') {
-    p.innerHTML = head('Lugar do adesivo de link', 'Só aparece no editor e na prévia, para mostrar onde a influencer coloca o adesivo de link. Não sai na imagem.') + acts;
+    p.innerHTML = head('Lugar do adesivo de link', 'Só um guia para a influencer. Não sai na imagem.') + acts;
+  } else if (l.type === 'poll') {
+    const cls = l.style === 'classica', ops = l.options || (l.options = []);
+    const rows = (cls ? ops.slice(0, 2) : ops).map((o2, k) => `<div class="opt"><input type="text" data-o="${k}" value="${esc(o2)}" aria-label="Opção ${k + 1}">
+      ${!cls && ops.length > 2 ? `<button class="btn sm" data-rm="${k}" aria-label="Remover opção ${k + 1}">✕</button>` : ''}</div>`).join('');
+    p.innerHTML = head('Enquete')
+      + sec('Pergunta', `<textarea id="qQ" style="min-height:64px" aria-label="Pergunta">${esc(l.question || '')}</textarea>`, 'Pode deixar em branco. Use {nome} para o nome da influencer.')
+      + sec('Opções', `<div class="seg" id="qSt"><button data-s="lista" aria-pressed="${!cls}">Lista</button><button data-s="classica" aria-pressed="${cls}">Sim / Não</button></div>
+        ${rows}${!cls && ops.length < 4 ? '<button class="btn sm" id="qAdd">+ Opção</button>' : ''}`)
+      + more('poll-mais', 'Mais ajustes', `<label class="check"><input type="checkbox" id="qGuide" ${l.guideOnly ? 'checked' : ''}> Só marcar o lugar (não sai na imagem)</label>
+        <p class="small muted">Use se a influencer for colocar a enquete de verdade pelo Instagram.</p>
+        <label class="field"><span>Opacidade</span><input type="range" id="pOp" min="0.1" max="1" step="0.05" value="${l.opacity ?? 1}"></label>${rot}`)
+      + acts;
+    bind('qQ', t => { l.question = t.value; renderLayersSoon(); });
+    p.querySelectorAll('[data-o]').forEach(inp => inp.addEventListener('input', () => { pushUndo(); ops[+inp.dataset.o] = inp.value; changed(); }));
+    p.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { pushUndo(true); ops.splice(+b.dataset.rm, 1); changed(); renderPanel(); });
+    if ($('#qAdd')) $('#qAdd').onclick = () => { pushUndo(true); ops.push('Opção ' + (ops.length + 1)); changed(); renderPanel(); p.querySelector(`[data-o="${ops.length - 1}"]`)?.focus(); };
+    $('#qSt').querySelectorAll('button').forEach(b => b.onclick = () => {
+      if (l.style === b.dataset.s || (!l.style && b.dataset.s === 'lista')) return;
+      pushUndo(true); l.style = b.dataset.s;
+      if (l.style === 'classica') { if (ops.length < 2 || ops.every(o2 => /^Opção \d+$/.test(o2))) l.options = ['SIM', 'NÃO']; }
+      else if (ops.join('|') === 'SIM|NÃO') l.options = ['Opção 1', 'Opção 2'];
+      changed(); renderPanel();
+    });
+    bind('qGuide', t => l.guideOnly = t.checked, 'change');
+    bind('pOp', t => l.opacity = +t.value);
   } else if (l.type === 'frame') {
     const z = (l.fit || DEF_FIT).zoom;
-    p.innerHTML = head('Quadro de foto', 'A foto é recortada sozinha para preencher o quadro. Coloque o quadro em cima da foto antiga do print e ajuste o tamanho pelo ● do canto.')
+    p.innerHTML = head('Quadro de foto', 'Coloque em cima da foto antiga do print. A foto nova é recortada sozinha.')
       + sec('Foto do quadro', `<label class="btn sm filebtn">${l.imageId ? 'Trocar' : 'Escolher'} foto padrão<input type="file" id="fImg" accept="image/*"></label>
         <label class="check"><input type="checkbox" id="fInf" ${l.useInfluencer ? 'checked' : ''}> Usar a foto da influencer</label>
         <label class="check"><input type="checkbox" id="fSlot" ${l.slot ? 'checked' : ''}> Poder trocar a foto na hora de gerar</label>`)
@@ -1026,12 +1212,12 @@ function renderPanel() {
     $('#cCancel').onclick = () => { E.crop = null; renderPanel(); draw(); };
     return;
   } else if (l.type === 'image') {
-    p.innerHTML = head(l.overlay ? 'Sobreposição (print)' : 'Imagem', l.locked ? 'Travada: não sai do lugar quando você toca no story.' : '')
+    p.innerHTML = head(l.overlay ? 'Print' : 'Imagem', l.locked ? 'Travada: não sai do lugar quando você toca no story.' : '')
       + sec('Posição', `<button class="btn sm ${l.locked ? 'on' : ''}" id="pLock">${l.locked ? '🔒 Destravar para mover' : '🔓 Travar no lugar'}</button>
         ${l.overlay ? `<div class="grid2"><button class="btn sm" id="ovOrig">Tamanho original</button><button class="btn sm" id="ovFull">Tela cheia</button></div>` : ''}`)
       + sec('Editar', `<button class="btn sm" id="pCrop">✂️ Recortar pedaço (mover ou apagar)</button>
         <label class="btn sm filebtn">Trocar imagem<input type="file" id="pImg" accept="image/*"></label>`)
-      + more('fundo', 'Remover fundo liso', `<p class="small muted">Apaga a cor das bordas (ex.: o preto de um print). Mais para a direita apaga mais.</p>
+      + more('fundo', 'Remover fundo liso', `<p class="small muted">Apaga a cor das bordas (ex.: o preto do print). Mais à direita apaga mais.</p>
         <input type="range" id="pTol" min="5" max="90" step="1" value="${l.bgTol || 30}" aria-label="Intensidade">
         <div class="grid2"><button class="btn sm" id="pRmBg">${l.srcImageId ? 'Aplicar de novo' : 'Remover fundo'}</button>
         <button class="btn sm" id="pRestore" ${l.srcImageId ? '' : 'disabled'}>Voltar original</button></div>`)
@@ -1058,7 +1244,7 @@ function renderPanel() {
     const wopts = [[400, 'Normal'], [600, 'Médio'], [700, 'Negrito'], [800, 'Extra']].map(([w, n]) => `<option value="${w}" ${+l.weight === w ? 'selected' : ''}>${n}</option>`).join('');
     const sw = (id, cur) => `<div class="sw" id="${id}">${IG_COLORS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${cur === c}"></button>`).join('')}</div>`;
     p.innerHTML = head(l.protected ? 'Selo de publicidade' : 'Texto', l.protected ? 'Pode mudar o texto (ex.: Publi, #publi), a cor e o lugar, mas não excluir.' : '')
-      + sec('O que está escrito', `<textarea id="pText" aria-label="Texto">${esc(l.text)}</textarea>`, 'Escreva {nome} onde o nome da influencer deve aparecer. No story, puxe as bolinhas ↔ das laterais para mudar a largura.')
+      + sec('O que está escrito', `<textarea id="pText" aria-label="Texto">${esc(l.text)}</textarea>`, 'Use {nome} para o nome da influencer. As bolinhas ↔ mudam a largura.')
       + sec('Estilo Instagram', `<div class="igs" id="pIg">
         ${IG_STYLES.map(([n, s2], k) => `<button data-k="${k}" style="font-family:'${s2.font}';font-weight:${s2.weight};${s2.italic ? 'font-style:italic;' : ''}${s2.upper ? 'text-transform:uppercase;' : ''}">${n}</button>`).join('')}</div>`)
       + sec('Cores', `<div class="field"><span>Texto</span>${sw('pSw', l.color)}</div>
@@ -1141,7 +1327,7 @@ function renderPreviews() {
     card.innerHTML = `<div class="t"><span>${String(i + 1).padStart(2, '0')}</span><span class="tag">${isFoto ? 'Foto' : 'Imagem fixa'}</span></div>
       <canvas width="540" height="960"></canvas>
       ${isFoto ? `<label class="field"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="${a.zoom}"></label>
-      <div class="grid2"><button class="btn sm" data-a="c">Centralizar</button><label class="btn sm filebtn">Outra foto<input type="file" accept="image/*" data-bg></label></div>` : ''}
+      <div class="grid2"><button class="btn sm" data-a="c">Centralizar</button><label class="btn sm filebtn">Trocar foto<input type="file" accept="image/*" data-bg></label></div>` : ''}
       ${slots.map(l => `<div class="field slot"><span>${esc(l.label || 'Quadro')}</span>
         <div class="grid2"><label class="btn sm filebtn">Trocar foto<input type="file" accept="image/*" data-f="${l.id}"></label><button class="btn sm" data-r="${l.id}">Padrão</button></div>
         <input type="range" min="1" max="4" step="0.01" value="${a.frames[l.id]?.zoom ?? (l.fit || DEF_FIT).zoom}" data-z="${l.id}" aria-label="Zoom do quadro"></div>`).join('')}`;
@@ -1200,7 +1386,7 @@ $('#gFoto').onchange = async e => {
     fotoStories.forEach((s, i) => { const a = adjFor(s); a.ox = a.oy = 0; a.zoom = 1; a.photoId = ids.length > 1 ? ids[i % ids.length] : null; });
     stale();
     $('#gFotoInfo').textContent = ids.length > 1
-      ? `${ids.length} fotos: a 1ª vai no 1º story com foto, a 2ª no 2º, e assim por diante. Use "Outra foto" para trocar uma.`
+      ? `${ids.length} fotos: a 1ª vai no 1º story com foto, a 2ª no 2º, e assim por diante. Use "Trocar foto" no story para trocar só um.`
       : 'Foto aplicada em todos os stories. Ajuste cada um abaixo.';
     renderPreviews();
   } finally { $('#busy').hidden = true; }
@@ -1228,7 +1414,7 @@ async function addOverlays(files) {
       st.mode = 'foto';
     }
     E.sel = null; changed(); renderEditor();
-    toast(files.length > 1 ? `${files.length} sobreposições adicionadas` : 'Sobreposição adicionada');
+    toast(files.length > 1 ? `${files.length} prints adicionados` : 'Print adicionado');
   } finally { $('#busy').hidden = true; }
 }
 
@@ -1405,7 +1591,7 @@ $('#btnBackup').onclick = async () => {
   const tpls = await DB.all('templates'); if (!tpls.length) { toast('Não há modelos para exportar.'); return; }
   $('#busy').hidden = false;
   try {
-    const ids = new Set(); tpls.forEach(t => { t.sampleImageId && ids.add(t.sampleImageId); t.stories.forEach(s => { storyImageIds(s).forEach(i => ids.add(i)); s.refImageId && ids.add(s.refImageId); }); });
+    const ids = new Set(); tpls.forEach(t => { t.sampleImageId && ids.add(t.sampleImageId); t.stories.forEach(s => { storyImageIds(s).forEach(i => ids.add(i)); s.refImageId && ids.add(s.refImageId); s.sampleImageId && ids.add(s.sampleImageId); }); });
     const images = {}; for (const id of ids) { const r = await DB.get('images', id); if (r) images[id] = await blobToDataURL(r.blob); }
     const data = { app: 'gerador-stories', version: 1, exportedAt: new Date().toISOString(), templates: tpls, images };
     download(new Blob([JSON.stringify(data)], { type: 'application/json' }), `backup-modelos-${new Date().toISOString().slice(0, 10)}.json`);
