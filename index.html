@@ -108,6 +108,8 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .rc b{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc span{font-size:.78rem;color:var(--muted)}
 .card .acts4{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.card .acts4 .wide{grid-column:1 / -1}
+.card .tagx{align-self:flex-start;font-size:.75rem;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
 .tabs button .tsub{display:none}
 @media (max-width:720px){ .starts{grid-template-columns:1fr} .start{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:12px}
   .start span:last-child{flex-basis:100%} .shead input{max-width:none} }
@@ -288,8 +290,13 @@ details.more[open] summary::after{content:"▴"}
       <button class="start main" id="goGen"><span class="ic">✦</span><b>Gerar para uma influencer</b><span>Escolha um modelo, coloque a foto dela em cada story e baixe os stories prontos.</span></button>
       <button class="start" id="goSaved"><span class="ic">▣</span><b>Ver o que já fiz</b><span>Todos os stories que você já gerou ou baixou, guardados para baixar de novo.</span></button>
     </div>
+    <div id="teamBox" hidden>
+      <div class="shead"><h3>Modelos da equipe</h3><span class="small muted">Prontos para usar. Ao usar, uma cópia vai para os seus modelos.</span></div>
+      <div id="teamCards" class="cards"></div>
+    </div>
     <div class="shead"><h3>Seus modelos <span class="muted small" id="tplCount"></span></h3>
-      <input type="search" id="tplSearch" placeholder="Buscar modelo pelo nome" aria-label="Buscar modelo"></div>
+      <div class="row"><input type="search" id="tplSearch" placeholder="Buscar modelo pelo nome" aria-label="Buscar modelo">
+      <label class="btn sm filebtn" title="Abrir um modelo que alguém te mandou">Recebi um modelo<input type="file" id="inImport2" accept=".json,application/json"></label></div></div>
     <div id="tplCards" class="cards"></div>
     <div class="shead" id="recentHead" hidden><h3>Últimos stories prontos</h3><button class="btn sm" id="seeAll">Ver todos em Salvos</button></div>
     <div class="recent" id="recent"></div>
@@ -411,6 +418,7 @@ details.more[open] summary::after{content:"▴"}
   <h3>Dicas</h3>
   <ol>
     <li>Em <b>Salvos</b> ficam os seus modelos e todas as imagens que você já baixou ou gerou, para baixar de novo.</li>
+    <li><b>Passar um modelo para alguém:</b> no cartão do modelo, toque em <b>↗ Enviar</b>. A pessoa abre o app, toca em <b>Recebi um modelo</b> e escolhe o arquivo. Os <b>Modelos da equipe</b> aparecem para todo mundo que abre o site.</li>
     <li>Tudo fica salvo neste aparelho. Para levar a outro, use <b>Exportar backup</b> e <b>Importar backup</b>.</li>
     <li>Use o print original do celular. Arquivos que passaram pelo WhatsApp perdem qualidade (envie como <b>Documento</b>).</li>
   </ol>
@@ -895,12 +903,14 @@ async function renderTplList() {
     c.innerHTML = `<div class="thumbs"></div><div class="meta"><h3>${esc(t.name)}</h3>
       <span class="small muted">${t.stories.length} stories · editado ${new Date(t.updatedAt).toLocaleDateString('pt-BR')}</span></div>
       <div class="actions"><button class="btn primary" data-a="use" title="Pôr as fotos da influencer e baixar">Gerar</button><button class="btn" data-a="edit" title="Mudar prints, textos e enquetes">Editar</button></div>
-      <div class="acts4"><button class="btn sm" data-a="dl">⬇ Baixar</button><button class="btn sm" data-a="ren">Renomear</button>
-      <button class="btn sm" data-a="dup">Duplicar</button><button class="btn sm danger" data-a="del">Excluir</button></div>`;
+      <div class="acts4"><button class="btn sm" data-a="dl">⬇ Baixar</button><button class="btn sm" data-a="sh" title="Mandar este modelo para outra pessoa">↗ Enviar</button>
+      <button class="btn sm" data-a="ren">Renomear</button><button class="btn sm" data-a="dup">Duplicar</button>
+      <button class="btn sm danger wide" data-a="del">Excluir</button></div>`;
     t.stories.slice(0, 4).forEach(st => { const cv = document.createElement('canvas'); c.querySelector('.thumbs').appendChild(cv); thumb(cv, st, t); });
     c.querySelector('[data-a=use]').onclick = () => goGerar(t.id);
     c.querySelector('[data-a=edit]').onclick = () => openEditor(t.id);
     c.querySelector('[data-a=dl]').onclick = () => openDownload(t);
+    c.querySelector('[data-a=sh]').onclick = () => shareTemplate(t);
     c.querySelector('[data-a=ren]').onclick = async () => { const n = await askName('Renomear modelo', t.name, 'Salvar'); if (!n) return;
       t.name = n; t.updatedAt = Date.now(); await DB.put('templates', t); renderTplList(); toast('Nome alterado'); };
     c.querySelector('[data-a=dup]').onclick = async () => {
@@ -909,7 +919,7 @@ async function renderTplList() {
     c.querySelector('[data-a=del]').onclick = async () => { if (await ask(`Excluir o modelo "${t.name}"? Isso não pode ser desfeito.`)) { await DB.del('templates', t.id); renderTplList(); } };
     box.appendChild(c);
   }
-  renderRecent();
+  renderRecent(); renderTeam(all);
 }
 async function renderRecent() {
   const list = (await DB.all('history')).filter(h => (h.fileIds || []).length).sort((a, b) => b.date - a.date).slice(0, 6), box = $('#recent');
@@ -2005,25 +2015,92 @@ async function renderHist() {
 
 /* ---------------- backup ---------------- */
 const blobToDataURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+/* empacota modelos + imagens num arquivo .json (backup, enviar para alguém, modelos da equipe) */
+async function packTemplates(tpls) {
+  const ids = new Set(); tpls.forEach(t => { t.sampleImageId && ids.add(t.sampleImageId); t.stories.forEach(s => { storyImageIds(s).forEach(i => ids.add(i)); s.refImageId && ids.add(s.refImageId); s.sampleImageId && ids.add(s.sampleImageId); }); });
+  const images = {}; for (const id of ids) { const r = await DB.get('images', id); if (r) images[id] = await blobToDataURL(r.blob); }
+  return { app: 'gerador-stories', version: 1, exportedAt: new Date().toISOString(), templates: tpls, images };
+}
+async function importImages(images) {
+  for (const [id, url] of Object.entries(images || {})) {
+    if (await DB.get('images', id)) continue;
+    const blob = await (await fetch(url)).blob(); await DB.put('images', { id, blob }); loaded.delete(id); loading.delete(id);
+  }
+}
 $('#btnBackup').onclick = async () => {
   const tpls = await DB.all('templates'); if (!tpls.length) { toast('Não há modelos para exportar.'); return; }
   $('#busy').hidden = false;
   try {
-    const ids = new Set(); tpls.forEach(t => { t.sampleImageId && ids.add(t.sampleImageId); t.stories.forEach(s => { storyImageIds(s).forEach(i => ids.add(i)); s.refImageId && ids.add(s.refImageId); s.sampleImageId && ids.add(s.sampleImageId); }); });
-    const images = {}; for (const id of ids) { const r = await DB.get('images', id); if (r) images[id] = await blobToDataURL(r.blob); }
-    const data = { app: 'gerador-stories', version: 1, exportedAt: new Date().toISOString(), templates: tpls, images };
+    const data = await packTemplates(tpls);
     download(new Blob([JSON.stringify(data)], { type: 'application/json' }), `backup-modelos-${new Date().toISOString().slice(0, 10)}.json`);
   } finally { $('#busy').hidden = true; }
 };
-$('#inImport').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+async function importFile(f) {
   try {
     const data = JSON.parse(await f.text()); if (data.app !== 'gerador-stories') throw new Error('formato');
-    for (const [id, url] of Object.entries(data.images || {})) { const blob = await (await fetch(url)).blob(); await DB.put('images', { id, blob }); }
+    busyMsg('Importando…'); await importImages(data.images);
     for (const t of data.templates || []) await DB.put('templates', t);
-    toast(`${(data.templates || []).length} modelos importados`); renderTplList();
-  } catch (err) { toast('Arquivo inválido. Use um backup exportado por este app.'); }
-};
+    const n = (data.templates || []).length;
+    toast(n === 1 ? `Modelo "${data.templates[0].name}" adicionado ✓` : `${n} modelos importados ✓`); renderTplList();
+  } catch (err) { toast('Arquivo inválido. Use um arquivo de modelo exportado por este app.'); }
+  finally { busyMsg(null); }
+}
+$('#inImport').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importFile(f); };
+$('#inImport2').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importFile(f); };
+/* enviar um modelo para outra pessoa: vira um arquivo que ela abre em "Recebi um modelo" */
+async function shareTemplate(t) {
+  busyMsg('Preparando o modelo…');
+  let file;
+  try { const data = await packTemplates([t]); file = new File([JSON.stringify(data)], `modelo-${slug(t.name)}.json`, { type: 'application/json' }); }
+  finally { busyMsg(null); }
+  const can = canShareFiles([file]);
+  $('#dlT').textContent = 'Enviar “' + t.name + '”';
+  $('#dlBody').innerHTML = `<p class="small muted">Vira um arquivo com os prints, textos, enquetes e quadros (${(file.size / 1048576).toFixed(1)} MB). Quem receber abre o app, toca em <b>Recebi um modelo</b> no Início e escolhe o arquivo.</p>
+    <div class="grid2">${can ? '<button class="btn primary" id="shSend">Enviar (WhatsApp, e-mail…)</button>' : ''}<button class="btn ${can ? '' : 'primary'}" id="shSave">Baixar o arquivo</button></div>`;
+  $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
+  if ($('#shSend')) $('#shSend').onclick = async () => { try { await navigator.share({ files: [file], title: t.name }); } catch (e) { if (e.name !== 'AbortError') toast('Não abriu. Use Baixar o arquivo.'); } };
+  $('#shSave').onclick = () => download(file, file.name);
+}
+/* modelos da equipe: ficam no arquivo modelos-equipe.json junto do site e aparecem para todo mundo */
+let teamData;
+async function loadTeam() {
+  if (teamData !== undefined) return teamData;
+  teamData = null;
+  try {
+    const r = await fetch('modelos-equipe.json', { cache: 'no-cache' }); if (!r.ok) return null;
+    const data = await r.json(); if (data.app !== 'gerador-stories' || !(data.templates || []).length) return null;
+    // imagens em memória só para as miniaturas; vão para o aparelho quando a pessoa usa o modelo
+    await Promise.all(Object.entries(data.images || {}).map(([id, url]) => loaded.get(id) ? 0 : new Promise(res => {
+      const i = new Image(); i.onload = () => { loaded.set(id, i); res(); }; i.onerror = res; i.src = url; })));
+    teamData = data;
+  } catch (e) { teamData = null; }
+  return teamData;
+}
+async function useTeam(t, then) {
+  const local = (await DB.all('templates')).find(x => x.id === t.id || x.sharedFrom === t.id);
+  if (local) { then(local.id); return; }
+  busyMsg('Adicionando aos seus modelos…');
+  try {
+    await importImages(teamData.images);
+    const n = cloneTpl(t, t.name); n.sharedFrom = t.id; await DB.put('templates', n);
+    toast(`"${t.name}" foi para os seus modelos ✓`); then(n.id);
+  } finally { busyMsg(null); }
+}
+async function renderTeam(mine) {
+  const data = await loadTeam(), box = $('#teamCards');
+  const list = data ? data.templates.filter(t => !mine.some(m => m.id === t.id)) : [];   // quem criou já tem o original
+  $('#teamBox').hidden = !list.length; box.innerHTML = '';
+  for (const t of list) {
+    const has = mine.find(m => m.sharedFrom === t.id), c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = `<div class="thumbs"></div><div class="meta"><h3>${esc(t.name)}</h3><span class="small muted">${t.stories.length} stories</span></div>
+      ${has ? '<span class="tagx">Já está nos seus modelos</span>' : ''}
+      <div class="actions"><button class="btn primary" data-a="use">Gerar</button><button class="btn" data-a="edit">${has ? 'Editar' : 'Ver e editar'}</button></div>`;
+    t.stories.slice(0, 4).forEach(st => { const cv = document.createElement('canvas'); c.querySelector('.thumbs').appendChild(cv); thumb(cv, st, t); });
+    c.querySelector('[data-a=use]').onclick = () => useTeam(t, goGerar);
+    c.querySelector('[data-a=edit]').onclick = () => useTeam(t, openEditor);
+    box.appendChild(c);
+  }
+}
 
 /* ---------------- exemplo inicial ---------------- */
 async function seedExample() {

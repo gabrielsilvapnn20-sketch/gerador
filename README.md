@@ -9,6 +9,8 @@ Abra `index.html` por um endereço https (por exemplo, GitHub Pages). No iPhone,
 - **Modelos:** crie sequências com fundo de foto ou imagem pronta, camadas de texto e imagem, referência semitransparente, áreas seguras e lugar do adesivo de link.
 - **Gerar:** escolha o modelo, informe o nome (preenche `{nome}`), o link (`{link}`) e a foto. Ajuste cada story, prepare e compartilhe ou baixe (.zip).
 - **Histórico:** registra o que foi gerado, para quem e quando.
+- **Modelos da equipe:** coloque um arquivo `modelos-equipe.json` (o mesmo formato do backup) junto do `index.html`. Os modelos dele aparecem no Início para todo mundo que abre o site; ao usar, uma cópia vai para os modelos da pessoa.
+- **Enviar um modelo:** o botão **↗ Enviar** gera um arquivo `.json` do modelo; quem recebe abre em **Recebi um modelo**.
 - **Backup:** exporte/importe os modelos em `.json`. Os dados ficam no navegador (IndexedDB) de cada aparelho.
 
 ## Integração
