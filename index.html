@@ -109,6 +109,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .rc span{font-size:.78rem;color:var(--muted)}
 .card .acts4{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .card .acts4 .wide{grid-column:1 / -1}
+.cloudst{display:block}
 .card .tagx{align-self:flex-start;font-size:.75rem;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
 .tabs button .tsub{display:none}
 @media (max-width:720px){ .starts{grid-template-columns:1fr} .start{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:12px}
@@ -290,11 +291,7 @@ details.more[open] summary::after{content:"▴"}
       <button class="start main" id="goGen"><span class="ic">✦</span><b>Gerar para uma influencer</b><span>Escolha um modelo, coloque a foto dela em cada story e baixe os stories prontos.</span></button>
       <button class="start" id="goSaved"><span class="ic">▣</span><b>Ver o que já fiz</b><span>Todos os stories que você já gerou ou baixou, guardados para baixar de novo.</span></button>
     </div>
-    <div id="teamBox" hidden>
-      <div class="shead"><h3>Modelos da equipe</h3><span class="small muted">Prontos para usar. Ao usar, uma cópia vai para os seus modelos.</span></div>
-      <div id="teamCards" class="cards"></div>
-    </div>
-    <div class="shead"><h3>Seus modelos <span class="muted small" id="tplCount"></span></h3>
+    <div class="shead"><div><h3>Modelos <span class="muted small" id="tplCount"></span></h3><span class="small muted cloudst" id="cloudSt"></span></div>
       <div class="row"><input type="search" id="tplSearch" placeholder="Buscar modelo pelo nome" aria-label="Buscar modelo">
       <label class="btn sm filebtn" title="Abrir um modelo que alguém te mandou">Recebi um modelo<input type="file" id="inImport2" accept=".json,application/json"></label></div></div>
     <div id="tplCards" class="cards"></div>
@@ -418,7 +415,7 @@ details.more[open] summary::after{content:"▴"}
   <h3>Dicas</h3>
   <ol>
     <li>Em <b>Salvos</b> ficam os seus modelos e todas as imagens que você já baixou ou gerou, para baixar de novo.</li>
-    <li><b>Compartilhar:</b> no cartão do modelo, toque em <b>↗ Compartilhar</b> e em <b>☁ Publicar para a equipe</b>. O modelo fica salvo no site e aparece em <b>Modelos da equipe</b> para todo mundo. Para mandar só para uma pessoa, use <b>Enviar</b>: ela abre em <b>Recebi um modelo</b>.</li>
+    <li><b>Modelos da equipe:</b> todo modelo que alguém salva vai para todo mundo que usa o site. Excluir também exclui para todos. Para mandar para alguém de fora, use <b>↗ Enviar</b>: a pessoa abre em <b>Recebi um modelo</b>.</li>
     <li>Tudo fica salvo neste aparelho. Para levar a outro, use <b>Exportar backup</b> e <b>Importar backup</b>.</li>
     <li>Use o print original do celular. Arquivos que passaram pelo WhatsApp perdem qualidade (envie como <b>Documento</b>).</li>
   </ol>
@@ -500,8 +497,8 @@ const DB = {
   },
   get(s, id) { return this.req(s, 'readonly', (o, m) => m ? o.get(id) : o.get(id)); },
   all(s) { return this.req(s, 'readonly', (o, m) => m ? [...o.values()] : o.getAll()); },
-  put(s, v) { return this.req(s, 'readwrite', (o, m) => m ? o.set(v.id, v) : o.put(v)); },
-  del(s, id) { return this.req(s, 'readwrite', (o, m) => m ? o.delete(id) : o.delete(id)); }
+  put(s, v, quiet) { const r = this.req(s, 'readwrite', (o, m) => m ? o.set(v.id, v) : o.put(v)); if (s === 'templates' && !quiet) r.then(() => queuePush(v.id)); return r; },
+  del(s, id, quiet) { const r = this.req(s, 'readwrite', (o, m) => m ? o.delete(id) : o.delete(id)); if (s === 'templates' && !quiet) r.then(() => cloudDelete(id)); return r; }
 };
 
 /* ---------------- imagens ---------------- */
@@ -515,7 +512,7 @@ function loadImg(id) {
   if (!loading.has(id)) loading.set(id, (async () => {
     try {
       const r = await DB.get('images', id); let blob = r && r.blob;
-      if (!blob && cloudOK) { try { blob = await cloudGetImg(id); } catch (e) {} }   // modelo da equipe: imagem vem da nuvem
+      if (!blob && cloudOK) { try { blob = await cloudGetImg(id); await DB.put('images', { id, blob }); markUp(id); } catch (e) {} }   // imagem de modelo da equipe vem da nuvem
       const i = blob ? await blobToImage(blob) : null; loaded.set(id, i); return i;
     }
     catch (e) { loaded.set(id, null); return null; }
@@ -904,14 +901,13 @@ async function renderTplList() {
   if (!all.length) box.innerHTML = '<div class="empty">Você ainda não tem modelos. Toque em <b>Criar um modelo</b> para começar.</div>';
   else if (!list.length) box.innerHTML = '<div class="empty">Nenhum modelo com esse nome.</div>';
   else box.innerHTML = '';
-  const team = await loadTeam(), pubIds = new Set(team && team.cloud ? team.templates.filter(x => x.cloud).map(x => x.id) : []);
   for (const t of list) {
     const c = document.createElement('div'); c.className = 'card';
     c.innerHTML = `<div class="thumbs"></div><div class="meta"><h3>${esc(t.name)}</h3>
       <span class="small muted">${t.stories.length} stories · editado ${new Date(t.updatedAt).toLocaleDateString('pt-BR')}</span></div>
-      ${pubIds.has(t.id) ? '<span class="tagx">☁ Publicado na equipe</span>' : ''}
+
       <div class="actions"><button class="btn primary" data-a="use" title="Pôr as fotos da influencer e baixar">Gerar</button><button class="btn" data-a="edit" title="Mudar prints, textos e enquetes">Editar</button></div>
-      <div class="acts4"><button class="btn sm" data-a="dl">⬇ Baixar</button><button class="btn sm" data-a="sh" title="Publicar para a equipe ou mandar para alguém">↗ Compartilhar</button>
+      <div class="acts4"><button class="btn sm" data-a="dl">⬇ Baixar</button><button class="btn sm" data-a="sh" title="Mandar este modelo para alguém de fora">↗ Enviar</button>
       <button class="btn sm" data-a="ren">Renomear</button><button class="btn sm" data-a="dup">Duplicar</button>
       <button class="btn sm danger wide" data-a="del">Excluir</button></div>`;
     t.stories.slice(0, 4).forEach(st => { const cv = document.createElement('canvas'); c.querySelector('.thumbs').appendChild(cv); thumb(cv, st, t); });
@@ -924,10 +920,10 @@ async function renderTplList() {
     c.querySelector('[data-a=dup]').onclick = async () => {
       const n = cloneTpl(t, t.name + ' (cópia)'); await DB.put('templates', n); renderTplList(); toast('Modelo duplicado');
     };
-    c.querySelector('[data-a=del]').onclick = async () => { if (await ask(`Excluir o modelo "${t.name}"? Isso não pode ser desfeito.`)) { await DB.del('templates', t.id); renderTplList(); } };
+    c.querySelector('[data-a=del]').onclick = async () => { if (await ask(cloudOK ? `Excluir o modelo "${t.name}" para toda a equipe? Isso não pode ser desfeito.` : `Excluir o modelo "${t.name}"? Isso não pode ser desfeito.`)) { await DB.del('templates', t.id); renderTplList(); } };
     box.appendChild(c);
   }
-  renderRecent(); renderTeam(all);
+  renderRecent(); showCloud();
 }
 async function renderRecent() {
   const list = (await DB.all('history')).filter(h => (h.fileIds || []).length).sort((a, b) => b.date - a.date).slice(0, 6), box = $('#recent');
@@ -1030,8 +1026,8 @@ function remapIds(layers) {
   const map = {}; layers.forEach(l => { const n = uid(); map[l.id] = n; l.id = n; });
   layers.forEach(l => { if (l.anchor) l.anchor.id = map[l.anchor.id] || l.anchor.id; });
 }
-function changed() { keepAnchors(); E.tpl.updatedAt = Date.now(); $('#edSaved').textContent = ''; clearTimeout(saveT); saveT = setTimeout(saveNow, 600); refreshThumbsSoon(); draw(); }
-async function saveNow() { clearTimeout(saveT); if (!E.tpl) return; await DB.put('templates', E.tpl); $('#edSaved').textContent = '✓ Salvo'; }
+function changed() { keepAnchors(); delete E.tpl.example; E.tpl.updatedAt = Date.now(); $('#edSaved').textContent = ''; clearTimeout(saveT); saveT = setTimeout(saveNow, 600); refreshThumbsSoon(); draw(); }
+async function saveNow() { clearTimeout(saveT); if (!E.tpl) return; await DB.put('templates', E.tpl); $('#edSaved').textContent = cloudOK ? '☁ Salvando…' : '✓ Salvo'; }
 function pushUndo(force) {
   const now = Date.now(); if (!force && now - E.lastPush < 700) return; E.lastPush = now;
   E.undo.push(JSON.stringify(E.tpl.stories)); if (E.undo.length > 60) E.undo.shift(); E.redo = []; updUndo();
@@ -2089,18 +2085,13 @@ async function shareTemplate(t) {
   let file;
   try { const data = await packTemplates([t]); file = new File([JSON.stringify(data)], `modelo-${slug(t.name)}.json`, { type: 'application/json' }); }
   finally { busyMsg(null); }
-  const can = canShareFiles([file]), team = await loadTeam(), pub = !!(team && team.templates.some(x => x.cloud && x.id === t.id));
-  $('#dlT').textContent = 'Compartilhar “' + t.name + '”';
-  $('#dlBody').innerHTML = `${cloudOK ? `<div class="field"><span>Para todo mundo da equipe</span>
-      <p class="small muted">${pub ? 'Já está na equipe. Mudou alguma coisa? Atualize para todo mundo ver a versão nova.' : 'Fica salvo no site: todo mundo que abrir vê em <b>Modelos da equipe</b> e pode usar.'}</p>
-      <div class="grid2"><button class="btn primary" id="shPub">${pub ? '☁ Atualizar na equipe' : '☁ Publicar para a equipe'}</button>
-      ${pub ? '<button class="btn danger" id="shUnpub">Tirar da equipe</button>' : ''}</div></div>` : ''}
-    <div class="field"><span>Para uma pessoa</span>
+  const can = canShareFiles([file]);
+  $('#dlT').textContent = 'Enviar “' + t.name + '”';
+  $('#dlBody').innerHTML = `${cloudOK ? '<p class="note">Quem usa este site já vê este modelo: todos os modelos são da equipe. Use isto só para mandar para alguém de fora.</p>' : ''}
+    <div class="field"><span>Mandar como arquivo</span>
       <p class="small muted">Vira um arquivo (${(file.size / 1048576).toFixed(1)} MB). Quem receber abre o app, toca em <b>Recebi um modelo</b> no Início e escolhe o arquivo.</p>
       <div class="grid2">${can ? '<button class="btn" id="shSend">Enviar (WhatsApp, e-mail…)</button>' : ''}<button class="btn" id="shSave">Baixar o arquivo</button></div></div>`;
   $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
-  if ($('#shPub')) $('#shPub').onclick = () => { $('#dlModal').hidden = true; publishTemplate(t); };
-  if ($('#shUnpub')) $('#shUnpub').onclick = async () => { $('#dlModal').hidden = true; unpublish(t); };
   if ($('#shSend')) $('#shSend').onclick = async () => { try { await navigator.share({ files: [file], title: t.name }); } catch (e) { if (e.name !== 'AbortError') toast('Não abriu. Use Baixar o arquivo.'); } };
   $('#shSave').onclick = () => download(file, file.name);
 }
@@ -2133,92 +2124,86 @@ async function cloudPutImg(id, blob) {
 }
 const tplImageIds = t => { const ids = new Set(); t.sampleImageId && ids.add(t.sampleImageId);
   t.stories.forEach(s => { storyImageIds(s).forEach(i => ids.add(i)); s.refImageId && ids.add(s.refImageId); s.sampleImageId && ids.add(s.sampleImageId); }); return [...ids]; };
-async function publishTemplate(t) {
-  const ids = tplImageIds(t);
+/* imagens já enviadas (cada imagem tem id próprio e nunca muda, então basta enviar uma vez) */
+const upSet = (() => { try { return new Set(JSON.parse(localStorage.getItem('gs-up') || '[]')); } catch (e) { return new Set(); } })();
+function markUp(id) { upSet.add(id); try { localStorage.setItem('gs-up', JSON.stringify([...upSet])); } catch (e) {} }
+/* fila de envio: todo modelo salvo vai para a nuvem sozinho */
+const SYNC = { pend: new Set(), t: null, running: false, err: false };
+function queuePush(id) { if (!cloudOK) return; SYNC.pend.add(id); showCloud(); clearTimeout(SYNC.t); SYNC.t = setTimeout(runPush, 1200); }
+async function runPush() {
+  if (SYNC.running) return; SYNC.running = true; SYNC.err = false;
   try {
-    let k = 0;
-    for (const id of ids) {
-      busyMsg(`Enviando imagens para a equipe… ${++k} de ${ids.length}`);
-      if (await cloudHasImg(id)) continue;
-      const r = await DB.get('images', id); if (r) await cloudPutImg(id, r.blob);
+    while (SYNC.pend.size) {
+      const id = SYNC.pend.values().next().value; SYNC.pend.delete(id); showCloud();
+      const t = await DB.get('templates', id); if (!t || t.example) continue;
+      try { await pushTemplate(t); } catch (e) { console.error(e); SYNC.err = e.status === 401 ? 'senha' : true; SYNC.pend.add(id); break; }
     }
-    busyMsg('Publicando…');
-    const pub = JSON.parse(JSON.stringify(t)); delete pub.sharedFrom;
-    await cloudReq('put', {}, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(pub) });
-    teamData = undefined; toast(`"${t.name}" está na equipe: todo mundo já pode usar ✓`); renderTplList();
-  } catch (e) { console.error(e); toast(e.status === 401 ? 'Senha da equipe errada.' : 'Não consegui publicar. Confira a internet e tente de novo.'); }
-  finally { busyMsg(null); }
+  } finally { SYNC.running = false; showCloud(); if (SYNC.err && SYNC.err !== 'senha') { clearTimeout(SYNC.t); SYNC.t = setTimeout(runPush, 15000); } }
 }
-async function unpublish(t) {
-  if (!await ask(`Tirar "${t.name}" dos modelos da equipe? Quem já usou continua com a cópia.`, 'Tirar')) return;
-  try { busyMsg('Tirando da equipe…'); await cloudReq('del', { id: t.id }, { method: 'POST' }); teamData = undefined; toast('Tirado da equipe'); renderTplList(); }
-  catch (e) { toast(e.status === 401 ? 'Senha da equipe errada.' : 'Não consegui tirar. Tente de novo.'); }
-  finally { busyMsg(null); }
-}
-let teamData;
-async function loadTeam() {
-  if (teamData !== undefined) return teamData;
-  const list = [], images = {};
-  // 1) nuvem (modelos publicados)
-  try { const r = await cloudReq('list'); const d = await r.json(); if (!Array.isArray(d)) throw 0; cloudOK = true; d.forEach(t => list.push(Object.assign(t, { cloud: true }))); }
-  catch (e) { cloudOK = false; }
-  // 2) arquivo fixo junto do site (opcional)
-  try {
-    const r = await fetch('modelos-equipe.json', { cache: 'no-cache' });
-    if (r.ok) { const data = await r.json();
-      if (data.app === 'gerador-stories') { Object.assign(images, data.images || {}); (data.templates || []).forEach(t => { if (!list.some(x => x.id === t.id)) list.push(t); }); } }
-  } catch (e) {}
-  // imagens do arquivo fixo vão para a memória só para as miniaturas
-  await Promise.all(Object.entries(images).map(([id, url]) => loaded.get(id) ? 0 : new Promise(res => {
-    const i = new Image(); i.onload = () => { loaded.set(id, i); res(); }; i.onerror = res; i.src = url; })));
-  teamData = { templates: list, images, cloud: cloudOK };
-  return teamData;
-}
-async function useTeam(t, then) {
-  const local = (await DB.all('templates')).find(x => x.id === t.id || x.sharedFrom === t.id);
-  if (local) { then(local.id); return; }
-  busyMsg('Adicionando aos seus modelos…');
-  try {
-    for (const id of tplImageIds(t)) {
-      if (await DB.get('images', id)) continue;
-      let blob = null;
-      if (teamData.images[id]) blob = await (await fetch(teamData.images[id])).blob();
-      else if (t.cloud) { try { blob = await cloudGetImg(id); } catch (e) {} }
-      if (blob) { await DB.put('images', { id, blob }); loaded.delete(id); loading.delete(id); }
-    }
-    const n = cloneTpl(t, t.name); delete n.cloud; delete n.publishedAt; n.sharedFrom = t.id; await DB.put('templates', n);
-    toast(`"${t.name}" foi para os seus modelos ✓`); then(n.id);
-  } catch (e) { console.error(e); toast('Não consegui baixar o modelo. Confira a internet.'); }
-  finally { busyMsg(null); }
-}
-async function renderTeam(mine) {
-  const data = await loadTeam(), box = $('#teamCards');
-  const list = data ? data.templates.filter(t => !mine.some(m => m.id === t.id)) : [];   // quem publicou já tem o original
-  $('#teamBox').hidden = !list.length; box.innerHTML = '';
-  for (const t of list) {
-    const has = mine.find(m => m.sharedFrom === t.id), c = document.createElement('div'); c.className = 'card';
-    c.innerHTML = `<div class="thumbs"></div><div class="meta"><h3>${esc(t.name)}</h3><span class="small muted">${t.stories.length} stories${t.publishedAt ? ' · publicado ' + new Date(t.publishedAt).toLocaleDateString('pt-BR') : ''}</span></div>
-      ${has ? '<span class="tagx">Já está nos seus modelos</span>' : ''}
-      <div class="actions"><button class="btn primary" data-a="use">Gerar</button><button class="btn" data-a="edit">${has ? 'Editar' : 'Ver e editar'}</button></div>
-      ${t.cloud ? '<button class="btn sm danger" data-a="unpub">Tirar da equipe</button>' : ''}`;
-    t.stories.slice(0, 4).forEach(st => { const cv = document.createElement('canvas'); c.querySelector('.thumbs').appendChild(cv); thumb(cv, st, t); });
-    c.querySelector('[data-a=use]').onclick = () => useTeam(t, goGerar);
-    c.querySelector('[data-a=edit]').onclick = () => useTeam(t, openEditor);
-    if (t.cloud) c.querySelector('[data-a=unpub]').onclick = () => unpublish(t);
-    box.appendChild(c);
+async function pushTemplate(t) {
+  for (const id of tplImageIds(t)) {
+    if (upSet.has(id)) continue;
+    if (!(await cloudHasImg(id))) { const r = await DB.get('images', id); if (r) await cloudPutImg(id, r.blob); }
+    markUp(id);
   }
+  const r = await fetch(`${CLOUD}?a=put`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-team-key': teamKey() }, body: JSON.stringify(t) });
+  if (r.status === 409) {                       // alguém salvou uma versão mais nova: fica com a dela
+    const cur = (await r.json()).current;
+    if (!(E.tpl && E.tpl.id === cur.id && current === 'editor')) { await DB.put('templates', cur, true); if (current === 'modelos') renderTplList(); }
+    return;
+  }
+  if (r.status === 401) { const k = await askName('Senha da equipe', '', 'Continuar', 'Para salvar modelos para a equipe, digite a senha que a equipe usa.', 'Senha');
+    if (k) { try { localStorage.setItem('gs-key', k); } catch (e) {} return pushTemplate(t); } const e = new Error('senha'); e.status = 401; throw e; }
+  if (!r.ok) { const e = new Error('http ' + r.status); e.status = r.status; throw e; }
 }
+async function cloudDelete(id) {
+  if (!cloudOK) return;
+  SYNC.pend.delete(id);
+  try { await cloudReq('del', { id }, { method: 'POST' }); } catch (e) { console.error(e); toast('Não consegui excluir na nuvem. Confira a internet.'); }
+}
+/* ao abrir: traz os modelos de todo mundo e envia os que só existem neste aparelho */
+let lastSync = 0;
+async function cloudSync() {
+  try {
+    const r = await fetch(`${CLOUD}?a=list`, { cache: 'no-store' }); if (!r.ok) throw 0;
+    const d = await r.json(); if (!d || !Array.isArray(d.templates)) throw 0;
+    cloudOK = true; lastSync = Date.now();
+    const local = await DB.all('templates'), del = new Set(d.deleted || []), open = current === 'editor' && E.tpl ? E.tpl.id : null;
+    for (const l of local) if (del.has(l.id) && l.id !== open) await DB.del('templates', l.id, true);
+    for (const t of d.templates) { const l = local.find(x => x.id === t.id);
+      if (t.id !== open && (!l || (t.updatedAt || 0) > (l.updatedAt || 0))) await DB.put('templates', t, true); }
+    for (const l of local) {
+      if (!l.example && l.name === 'Exemplo · Indicação em 3 stories' && !d.templates.some(x => x.id === l.id)) { l.example = true; await DB.put('templates', l, true); }   // exemplo antigo do aparelho
+      if (del.has(l.id) || l.example) continue; const t = d.templates.find(x => x.id === l.id);
+      if (!t || (l.updatedAt || 0) > (t.updatedAt || 0)) queuePush(l.id); }
+    return true;
+  } catch (e) { cloudOK = false; return false; }
+  finally { showCloud(); }
+}
+function showCloud() {
+  const el = $('#cloudSt'); if (!el) return;
+  const busy = SYNC.pend.size || SYNC.running;
+  el.textContent = !cloudOK ? 'Salvos só neste aparelho (sem conexão com a nuvem da equipe).'
+    : SYNC.err === 'senha' ? '⚠ Falta a senha da equipe para salvar na nuvem. Salve de novo para digitar.'
+    : SYNC.err ? '⚠ Sem internet: o que mudou vai para a equipe quando voltar.'
+    : busy ? '☁ Enviando para a equipe…' : '☁ Todos os modelos são da equipe: o que você salva vai para todo mundo.';
+  if (current === 'editor' && cloudOK && E.tpl) $('#edSaved').textContent = busy ? '☁ Salvando…' : SYNC.err ? '⚠ Só neste aparelho' : '☁ Salvo para todos';
+}
+// voltar para o app (trocar de aba) traz o que os outros salvaram
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState === 'visible' && cloudOK && Date.now() - lastSync > 20000) { await cloudSync(); if (current === 'modelos') renderTplList(); }
+});
 
 /* ---------------- exemplo inicial ---------------- */
 async function seedExample() {
   let seeded = false; try { seeded = localStorage.getItem('gs-seeded') === '1'; } catch (e) {}
-  if (seeded || (await DB.all('templates')).length) return;
+  if (seeded || (await DB.all('templates')).length) return;   // quem já tem modelos (próprios ou da equipe) não recebe o exemplo
   const c = document.createElement('canvas'); c.width = 900; c.height = 1600; const x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, 900, 1600); g.addColorStop(0, '#c98aa6'); g.addColorStop(1, '#3b2a4a'); x.fillStyle = g; x.fillRect(0, 0, 900, 1600);
   x.fillStyle = 'rgba(255,255,255,.25)'; x.beginPath(); x.arc(450, 620, 210, 0, 7); x.fill(); x.beginPath(); x.ellipse(450, 1250, 380, 420, 0, 0, 7); x.fill();
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9)), sampleId = uid();
   await DB.put('images', { id: sampleId, blob });
-  const t = newTemplate('Exemplo · Indicação em 3 stories'); t.sampleImageId = sampleId; t.previewName = 'Ana';
+  const t = newTemplate('Exemplo · Indicação em 3 stories'); t.sampleImageId = sampleId; t.previewName = 'Ana'; t.example = true;   // só vai para a equipe se for editado
   t.stories = [newStory(), newStory(), newStory()];
   t.stories[0].layers.push(textLayer({ text: 'Oi, gente! Aqui é a {nome}', bg: 'pill', bgColor: '#ffffff', color: '#6d1233', font: 'Poppins', weight: 600, size: 58, y: 1180 }),
     textLayer({ text: 'Quero mostrar uma coisa que eu tô usando', y: 1330, size: 56 }));
@@ -2253,7 +2238,7 @@ function openHelp() { $('#help').hidden = false; $('.help-box').scrollTop = 0; $
 $('#btnHelp').onclick = openHelp;
 $('#helpOk').onclick = () => { $('#help').hidden = true; try { localStorage.setItem('gs-help', '1'); } catch (e) {} };
 $('#help').onclick = e => { if (e.target.id === 'help') $('#helpOk').click(); };
-(async () => { await DB.open(); await seedExample(); show('modelos');
+(async () => { await DB.open(); await cloudSync(); await seedExample(); show('modelos');
   let seen = false; try { seen = localStorage.getItem('gs-help') === '1'; } catch (e) {} if (!seen) openHelp(); document.fonts && document.fonts.ready.then(() => current === 'editor' && draw()); })();
 </script>
 </body>
