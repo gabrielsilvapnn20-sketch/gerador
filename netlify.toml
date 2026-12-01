@@ -1,0 +1,6 @@
+# Site estático (index.html na raiz) + função do banco de dados compartilhado (modelos da equipe)
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"

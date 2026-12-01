@@ -403,7 +403,7 @@ details.more[open] summary::after{content:"▴"}
     <li>Escolha o story (no celular, em <b>Stories</b>). Sem nada selecionado, o painel mostra 3 passos:
       <b>1 · Fundo</b> (foto da influencer ou imagem fixa), <b>2 · Print por cima</b> e <b>3 · Adicionar</b> (texto, imagem, enquete, quadro de foto, lugar do link).</li>
     <li>Cada story é independente: a foto de teste, o print e as camadas de um não mudam os outros.</li>
-    <li><b>Print:</b> escolha vários de uma vez e cada um vai para um story, na ordem. O fundo preto some sozinho e o print fica <b>travado</b>. Para mexer, toque no <b>🔒</b> em <b>Camadas</b>. Em <b>✂️ Recortar</b> você separa ou apaga um pedaço.</li>
+    <li><b>Print:</b> escolha vários de uma vez e cada um vai para um story, na ordem. Ele entra igual ao arquivo enviado e fica <b>travado</b>. Se quiser apagar o fundo preto, selecione o print e toque em <b>Sem fundo</b>. Para mexer, toque no <b>🔒</b> em <b>Camadas</b>. Em <b>✂️ Recortar</b> você separa ou apaga um pedaço.</li>
     <li><b>Enquete:</b> escreva a pergunta e as opções (lista ou Sim/Não). Ela pode sair na imagem ou só marcar o lugar onde a influencer põe a enquete de verdade.</li>
     <li><b>Quadro de foto:</b> toque em <b>Quadro</b> e em <b>Escolher a foto no print</b>. O app marca as fotos que achou dentro do print (ex.: a miniatura do "Respondeu ao seu story") e você toca na que quer: o quadro sai do tamanho dela, já que cada uma pode ter um tamanho. Para pôr em todas, use <b>Encaixar em todas as fotos</b>. Na hora de gerar, cada quadro tem <b>Trocar foto</b>.</li>
     <li>Escreva <b>{nome}</b> nos textos onde o nome da influencer deve aparecer. As faixas azuis são as partes que o Instagram cobre.</li>
@@ -418,7 +418,7 @@ details.more[open] summary::after{content:"▴"}
   <h3>Dicas</h3>
   <ol>
     <li>Em <b>Salvos</b> ficam os seus modelos e todas as imagens que você já baixou ou gerou, para baixar de novo.</li>
-    <li><b>Passar um modelo para alguém:</b> no cartão do modelo, toque em <b>↗ Enviar</b>. A pessoa abre o app, toca em <b>Recebi um modelo</b> e escolhe o arquivo. Os <b>Modelos da equipe</b> aparecem para todo mundo que abre o site.</li>
+    <li><b>Compartilhar:</b> no cartão do modelo, toque em <b>↗ Compartilhar</b> e em <b>☁ Publicar para a equipe</b>. O modelo fica salvo no site e aparece em <b>Modelos da equipe</b> para todo mundo. Para mandar só para uma pessoa, use <b>Enviar</b>: ela abre em <b>Recebi um modelo</b>.</li>
     <li>Tudo fica salvo neste aparelho. Para levar a outro, use <b>Exportar backup</b> e <b>Importar backup</b>.</li>
     <li>Use o print original do celular. Arquivos que passaram pelo WhatsApp perdem qualidade (envie como <b>Documento</b>).</li>
   </ol>
@@ -513,7 +513,11 @@ function loadImg(id) {
   if (!id) return Promise.resolve(null);
   if (loaded.has(id)) return Promise.resolve(loaded.get(id));
   if (!loading.has(id)) loading.set(id, (async () => {
-    try { const r = await DB.get('images', id); const i = r ? await blobToImage(r.blob) : null; loaded.set(id, i); return i; }
+    try {
+      const r = await DB.get('images', id); let blob = r && r.blob;
+      if (!blob && cloudOK) { try { blob = await cloudGetImg(id); } catch (e) {} }   // modelo da equipe: imagem vem da nuvem
+      const i = blob ? await blobToImage(blob) : null; loaded.set(id, i); return i;
+    }
     catch (e) { loaded.set(id, null); return null; }
     finally { const w = waiters[id]; delete waiters[id]; w && w.forEach(f => f()); }
   })());
@@ -787,7 +791,7 @@ function drawStory(ctx, st, o) {
     if (l.type === 'link') { if (o.guides) drawLinkMark(ctx, l); continue; }
     if (l.type === 'poll' && l.guideOnly && !o.guides) continue;
     ctx.save(); ctx.translate(l.x, l.y); ctx.rotate((l.rot || 0) * Math.PI / 180); ctx.globalAlpha = l.opacity ?? 1;
-    if (l.type === 'image') { const i = img(l.imageId, o.redraw); if (i) drawImg(ctx, i, -l.w / 2, -l.h / 2, l.w, l.h, o); }
+    if (l.type === 'image') { const i = img(l.imageId, o.redraw); if (i) drawPrint(ctx, l, i, o); }
     else if (l.type === 'frame') drawFrame(ctx, l, o);
     else if (l.type === 'poll') { if (l.guideOnly) ctx.globalAlpha *= 0.75; drawPoll(ctx, l, o.vals, o.redraw); }
     else drawText(ctx, l, o.vals, o.redraw);
@@ -801,6 +805,8 @@ function drawStory(ctx, st, o) {
     if (o.snap.y) { ctx.beginPath(); ctx.moveTo(0, 960); ctx.lineTo(W, 960); ctx.stroke(); } }
   ctx.restore();
 }
+/* o print sai exatamente como foi enviado (sem sombra nem cor por trás) */
+function drawPrint(ctx, l, i, o) { drawImg(ctx, i, -l.w / 2, -l.h / 2, l.w, l.h, o); }
 function drawSafe(ctx) {
   ctx.fillStyle = 'rgba(30,140,255,.18)'; ctx.fillRect(0, 0, W, SAFE_TOP); ctx.fillRect(0, H - SAFE_BOTTOM, W, SAFE_BOTTOM);
   ctx.strokeStyle = 'rgba(80,170,255,.9)'; ctx.lineWidth = 3; ctx.setLineDash([18, 12]);
@@ -898,12 +904,14 @@ async function renderTplList() {
   if (!all.length) box.innerHTML = '<div class="empty">Você ainda não tem modelos. Toque em <b>Criar um modelo</b> para começar.</div>';
   else if (!list.length) box.innerHTML = '<div class="empty">Nenhum modelo com esse nome.</div>';
   else box.innerHTML = '';
+  const team = await loadTeam(), pubIds = new Set(team && team.cloud ? team.templates.filter(x => x.cloud).map(x => x.id) : []);
   for (const t of list) {
     const c = document.createElement('div'); c.className = 'card';
     c.innerHTML = `<div class="thumbs"></div><div class="meta"><h3>${esc(t.name)}</h3>
       <span class="small muted">${t.stories.length} stories · editado ${new Date(t.updatedAt).toLocaleDateString('pt-BR')}</span></div>
+      ${pubIds.has(t.id) ? '<span class="tagx">☁ Publicado na equipe</span>' : ''}
       <div class="actions"><button class="btn primary" data-a="use" title="Pôr as fotos da influencer e baixar">Gerar</button><button class="btn" data-a="edit" title="Mudar prints, textos e enquetes">Editar</button></div>
-      <div class="acts4"><button class="btn sm" data-a="dl">⬇ Baixar</button><button class="btn sm" data-a="sh" title="Mandar este modelo para outra pessoa">↗ Enviar</button>
+      <div class="acts4"><button class="btn sm" data-a="dl">⬇ Baixar</button><button class="btn sm" data-a="sh" title="Publicar para a equipe ou mandar para alguém">↗ Compartilhar</button>
       <button class="btn sm" data-a="ren">Renomear</button><button class="btn sm" data-a="dup">Duplicar</button>
       <button class="btn sm danger wide" data-a="del">Excluir</button></div>`;
     t.stories.slice(0, 4).forEach(st => { const cv = document.createElement('canvas'); c.querySelector('.thumbs').appendChild(cv); thumb(cv, st, t); });
@@ -934,10 +942,10 @@ async function renderRecent() {
   }
 }
 /* pergunta um nome numa janela */
-function askName(title, value, okLabel) {
+function askName(title, value, okLabel, note = '', label = 'Nome') {
   return new Promise(res => {
     $('#dlT').textContent = title;
-    $('#dlBody').innerHTML = `<label class="field"><span>Nome</span><input type="text" id="anName" value="${esc(value)}"></label>
+    $('#dlBody').innerHTML = `${note ? `<p class="small muted">${note}</p>` : ''}<label class="field"><span>${label}</span><input type="text" id="anName" value="${esc(value)}"></label>
       <button class="btn primary" id="anOk">${okLabel}</button>`;
     $('#dlModal').hidden = false; const inp = $('#anName'); inp.focus(); inp.select();
     const done = v => { $('#dlModal').hidden = true; res(v); };
@@ -1002,7 +1010,27 @@ function refreshThumbsSoon() { clearTimeout(thumbT); thumbT = setTimeout(() => {
 
 /* salvar + desfazer */
 let saveT;
-function changed() { E.tpl.updatedAt = Date.now(); $('#edSaved').textContent = ''; clearTimeout(saveT); saveT = setTimeout(saveNow, 600); refreshThumbsSoon(); draw(); }
+/* quadro preso ao print: guarda a posição relativa e acompanha quando o print anda, cresce ou gira */
+function anchorOf(f, l) {
+  const q = toLocal({ x: f.x, y: f.y }, l);
+  return { id: l.id, u: q.x / l.w, v: q.y / l.h, sw: f.w / l.w, sh: f.h / l.h, sr: (f.radius || 0) / l.w, dr: (f.rot || 0) - (l.rot || 0) };
+}
+function placeAnchored(f, l) {
+  const a = f.anchor, an = (l.rot || 0) * Math.PI / 180, lx = a.u * l.w, ly = a.v * l.h;
+  f.x = l.x + lx * Math.cos(an) - ly * Math.sin(an); f.y = l.y + lx * Math.sin(an) + ly * Math.cos(an);
+  f.w = a.sw * l.w; f.h = a.sh * l.h; f.radius = Math.round(a.sr * l.w); f.rot = (l.rot || 0) + a.dr;
+}
+function keepAnchors() {
+  if (!E.tpl) return;
+  const st = curStory(), sel = selLayer(), parent = f => st.layers.find(x => x.id === f.anchor.id);
+  if (sel && sel.type === 'frame' && sel.anchor && parent(sel)) sel.anchor = anchorOf(sel, parent(sel));   // mexeu no quadro: atualiza o encaixe
+  for (const f of st.layers) if (f.type === 'frame' && f.anchor && f !== sel) { const l = parent(f); if (l) placeAnchored(f, l); }
+}
+function remapIds(layers) {
+  const map = {}; layers.forEach(l => { const n = uid(); map[l.id] = n; l.id = n; });
+  layers.forEach(l => { if (l.anchor) l.anchor.id = map[l.anchor.id] || l.anchor.id; });
+}
+function changed() { keepAnchors(); E.tpl.updatedAt = Date.now(); $('#edSaved').textContent = ''; clearTimeout(saveT); saveT = setTimeout(saveNow, 600); refreshThumbsSoon(); draw(); }
 async function saveNow() { clearTimeout(saveT); if (!E.tpl) return; await DB.put('templates', E.tpl); $('#edSaved').textContent = '✓ Salvo'; }
 function pushUndo(force) {
   const now = Date.now(); if (!force && now - E.lastPush < 700) return; E.lastPush = now;
@@ -1112,8 +1140,8 @@ function applyRect(l, r, frameId) {
   pushUndo(true);
   let f = frameId && st.layers.find(x => x.id === frameId);
   if (f) Object.assign(f, g); else { f = newFrame(g); st.layers.splice(st.layers.indexOf(l) + 1, 0, f); }
-  f.fit = { ...DEF_FIT }; E.sel = f.id; changed(); renderPanel(); renderLayers(); afterAdd();
-  toast('Quadro encaixado na foto ✓');
+  f.fit = { ...DEF_FIT }; f.anchor = anchorOf(f, l); E.sel = f.id; changed(); renderPanel(); renderLayers(); afterAdd();
+  toast('Quadro encaixado e preso ao print ✓');
 }
 function busyMsg(t) { const b = $('#busy'); b.textContent = t || 'Gerando…'; b.hidden = !t; }
 async function autoFrames() {
@@ -1127,7 +1155,7 @@ async function autoFrames() {
       for (const r of found) {
         const g = rectToFrame(l, r, i.naturalWidth, i.naturalHeight);
         if (olds.some(o => Math.abs(o.x - g.x) < 12 && Math.abs(o.y - g.y) < 12)) continue;   // já tem quadro ali
-        const f = newFrame(g); st.layers.splice(st.layers.indexOf(l) + 1 + n, 0, f); first ||= f; n++;
+        const f = newFrame(g); f.anchor = anchorOf(f, l); st.layers.splice(st.layers.indexOf(l) + 1 + n, 0, f); first ||= f; n++;
       }
     }
     if (!n) { E.undo.pop(); updUndo(); toast('Não achei fotos no print. Use "Tocar na foto do print".'); return; }
@@ -1347,7 +1375,7 @@ cv.addEventListener('pointermove', e => {
     r = ((r + 540) % 360) - 180; for (const s of [-180, -90, 0, 90, 180]) if (Math.abs(r - s) < 5) r = s;
     l.rot = Math.round(r);
   }
-  draw();
+  keepAnchors(); draw();
 });
 function endDrag() {
   if (E.crop) { if (E.crop.dragging) { E.crop.dragging = false; renderPanel(); } return; }
@@ -1459,7 +1487,7 @@ function renderPanel() {
     bind('refOp', t => st.refOpacity = +t.value); bind('refTop', t => st.refOnTop = t.checked, 'change');
     $('#pvName').oninput = e => { E.tpl.previewName = e.target.value; changed(); };
     $('#stLeft').onclick = () => moveStory(-1); $('#stRight').onclick = () => moveStory(1);
-    $('#stDup').onclick = () => { pushUndo(true); const c = JSON.parse(JSON.stringify(st)); c.id = uid(); c.layers.forEach(x => x.id = uid()); E.tpl.stories.splice(E.si + 1, 0, c); E.si++; changed(); renderEditor(); };
+    $('#stDup').onclick = () => { pushUndo(true); const c = JSON.parse(JSON.stringify(st)); c.id = uid(); remapIds(c.layers); E.tpl.stories.splice(E.si + 1, 0, c); E.si++; changed(); renderEditor(); };
     $('#stDel').onclick = async () => {
       if (E.tpl.stories.length <= 1) { toast('A sequência precisa de pelo menos 1 story.'); return; }
       if (!await ask(`Excluir o story ${E.si + 1}?`)) return;
@@ -1501,7 +1529,9 @@ function renderPanel() {
   } else if (l.type === 'frame') {
     const z = (l.fit || DEF_FIT).zoom;
     p.innerHTML = head('Quadro de foto', 'Fica em cima da foto antiga do print. A foto nova é recortada sozinha.')
-      + (printLayers().length ? sec('Encaixe', `<button class="btn sm" id="fRefit">👆 Encaixar de novo numa foto do print</button>`, 'Mudou o print de lugar? Toque aqui e depois na foto antiga.') : '')
+      + (printLayers().length ? sec('Encaixe', `${l.anchor && curStory().layers.some(x => x.id === l.anchor.id) ? `<p class="note">📌 Preso ao print: anda, cresce e gira junto com ele.</p>
+          <button class="btn sm" id="fUnpin">Soltar do print</button>` : ''}
+        <button class="btn sm" id="fRefit">👆 Encaixar numa foto do print</button>`) : '')
       + sec('Foto do quadro', `<label class="btn sm filebtn">${l.imageId ? 'Trocar' : 'Escolher'} foto padrão<input type="file" id="fImg" accept="image/*"></label>
         <label class="check"><input type="checkbox" id="fInf" ${l.useInfluencer ? 'checked' : ''}> Usar a foto da influencer</label>
         <label class="check"><input type="checkbox" id="fSlot" ${l.slot ? 'checked' : ''}> Poder trocar a foto na hora de gerar</label>`)
@@ -1518,6 +1548,7 @@ function renderPanel() {
     bind('fSlot', t => l.slot = t.checked, 'change');
     $('#fFit').onclick = () => { E.fitMode = !E.fitMode; renderPanel(); };
     if ($('#fRefit')) $('#fRefit').onclick = () => startPick(l.id);
+    if ($('#fUnpin')) $('#fUnpin').onclick = () => { pushUndo(true); delete l.anchor; changed(); renderPanel(); toast('Quadro solto: agora ele não acompanha o print'); };
     bind('fZoom', t => { l.fit ||= { ...DEF_FIT }; l.fit.zoom = +t.value; clampFit(fi(), l, l.fit); });
     bind('fRad', t => l.radius = +t.value);
     $('#fDef').onclick = () => { const d = { w: Math.round(l.w), h: Math.round(l.h), radius: l.radius || 0 }; E.tpl.frameDefault = d;
@@ -1536,9 +1567,11 @@ function renderPanel() {
     p.innerHTML = head(l.overlay ? 'Print' : 'Imagem', l.locked ? 'Travada: não sai do lugar quando você toca no story.' : '')
       + sec('Posição', `<button class="btn sm ${l.locked ? 'on' : ''}" id="pLock">${l.locked ? '🔒 Destravar para mover' : '🔓 Travar no lugar'}</button>
         ${l.overlay ? `<div class="grid2"><button class="btn sm" id="ovOrig">Tamanho original</button><button class="btn sm" id="ovFull">Tela cheia</button></div>` : ''}`)
+      + sec('Fundo do print', `<div class="seg" id="pBgMode"><button data-m="sem" aria-pressed="${!!l.srcImageId}">Sem fundo</button><button data-m="orig" aria-pressed="${!l.srcImageId}">Fundo original</button></div>
+`, 'Fundo original: o print sai igual ao que você enviou. Sem fundo: apaga a cor lisa das bordas (ex.: o preto).')
       + sec('Editar', `<button class="btn sm" id="pCrop">✂️ Recortar pedaço (mover ou apagar)</button>
         <label class="btn sm filebtn">Trocar imagem<input type="file" id="pImg" accept="image/*"></label>`)
-      + more('fundo', 'Remover fundo liso', `<p class="small muted">Apaga a cor das bordas (ex.: o preto do print). Mais à direita apaga mais.</p>
+      + more('fundo', 'Ajuste fino da remoção do fundo', `<p class="small muted">Apaga a cor das bordas (ex.: o preto do print). Mais à direita apaga mais.</p>
         <input type="range" id="pTol" min="5" max="90" step="1" value="${l.bgTol || 30}" aria-label="Intensidade">
         <div class="grid2"><button class="btn sm" id="pRmBg">${l.srcImageId ? 'Aplicar de novo' : 'Remover fundo'}</button>
         <button class="btn sm" id="pRestore" ${l.srcImageId ? '' : 'disabled'}>Voltar original</button></div>`)
@@ -1554,11 +1587,15 @@ function renderPanel() {
     $('#pRmBg').onclick = async () => {
       $('#busy').hidden = false;
       try { const src = l.srcImageId || l.imageId, id = await removeBorderBg(src, l.bgTol || 30);
-        if (id) { pushUndo(true); l.srcImageId = src; l.imageId = id; changed(); renderPanel(); toast('Fundo removido'); } }
+        if (id) { pushUndo(true); l.srcImageId = src; l.imageId = id; changed(); renderPanel(); renderLayers(); toast('Fundo removido'); } }
       finally { $('#busy').hidden = true; }
     };
     $('#pCrop').onclick = () => { E.crop = { layerId: l.id, a: null, b: null }; renderPanel(); draw(); };
-    $('#pRestore').onclick = () => { pushUndo(true); l.imageId = l.srcImageId; delete l.srcImageId; changed(); renderPanel(); };
+    $('#pBgMode').querySelectorAll('button').forEach(b => b.onclick = () => {
+      if (b.dataset.m === 'orig') { if (l.srcImageId) $('#pRestore').click(); else toast('Este print já está com o fundo original.'); }
+      else if (!l.srcImageId) $('#pRmBg').click();
+    });
+    $('#pRestore').onclick = () => { pushUndo(true); l.imageId = l.srcImageId; delete l.srcImageId; changed(); renderPanel(); toast('Fundo original de volta'); };
     bind('pOp', t => l.opacity = +t.value);
   } else {
     const fopts = FONTS.map(([f, n]) => `<option value="${f}" ${l.font === f ? 'selected' : ''}>${n}</option>`).join('');
@@ -1604,7 +1641,7 @@ function renderPanel() {
   bind('pRot', t => { l.rot = +t.value; t.previousElementSibling.textContent = `Girar (${t.value}°)`; });
   $('#pDup').onclick = () => {
     if (l.type === 'link') { toast('Cada story tem um só lugar de link.'); return; }
-    pushUndo(true); const c = JSON.parse(JSON.stringify(l)); c.id = uid(); c.x += 40; c.y += 40; delete c.protected; delete c.overlay;
+    pushUndo(true); const c = JSON.parse(JSON.stringify(l)); c.id = uid(); c.x += 40; c.y += 40; delete c.protected; delete c.overlay; delete c.anchor;
     curStory().layers.push(c); E.sel = c.id; changed(); renderPanel(); renderLayers();
   };
   $('#pCenter').onclick = () => { pushUndo(true); l.x = 540; changed(); };
@@ -1733,9 +1770,8 @@ async function addOverlays(files) {
       const idx = E.si + k; if (idx >= 8) break;
       while (E.tpl.stories.length <= idx) E.tpl.stories.push(newStory());
       const st = E.tpl.stories[idx], src = await saveImageFile(files[k]), i = loaded.get(src);
-      const id = hasTransparency(i) ? src : await removeBorderBg(src, 30);
-      const full = Math.abs(i.naturalWidth / i.naturalHeight - 9 / 16) < 0.04;
-      const layer = { id: uid(), type: 'image', overlay: true, locked: true, imageId: id, srcImageId: id !== src ? src : undefined, bgTol: 30,
+      // o print entra igual ao arquivo enviado; apagar o fundo é opcional (painel do print → "Sem fundo")
+      const layer = { id: uid(), type: 'image', overlay: true, locked: true, imageId: src, bgTol: 30,
         x: 540, y: 960, w: i.naturalWidth * Math.min(1, W / i.naturalWidth), h: i.naturalHeight * Math.min(1, W / i.naturalWidth), rot: 0, opacity: 1 }; // sem esticar
       const old = st.layers.findIndex(x => x.overlay);
       if (old >= 0) st.layers[old] = layer; else st.layers.unshift(layer);
@@ -1944,7 +1980,7 @@ function openDownload(tpl) {
 }
 function cloneTpl(t, name) {
   const n = JSON.parse(JSON.stringify(t)); n.id = uid(); n.name = name; n.createdAt = n.updatedAt = Date.now();
-  n.stories.forEach(s => { s.id = uid(); s.layers.forEach(l => l.id = uid()); }); return n;
+  n.stories.forEach(s => { s.id = uid(); remapIds(s.layers); }); return n;
 }
 /* salvar o modelo com nome: guarda prints, textos, enquetes e quadros; depois é só pôr a foto de fundo */
 $('#edSave').onclick = async () => {
@@ -2053,27 +2089,89 @@ async function shareTemplate(t) {
   let file;
   try { const data = await packTemplates([t]); file = new File([JSON.stringify(data)], `modelo-${slug(t.name)}.json`, { type: 'application/json' }); }
   finally { busyMsg(null); }
-  const can = canShareFiles([file]);
-  $('#dlT').textContent = 'Enviar “' + t.name + '”';
-  $('#dlBody').innerHTML = `<p class="small muted">Vira um arquivo com os prints, textos, enquetes e quadros (${(file.size / 1048576).toFixed(1)} MB). Quem receber abre o app, toca em <b>Recebi um modelo</b> no Início e escolhe o arquivo.</p>
-    <div class="grid2">${can ? '<button class="btn primary" id="shSend">Enviar (WhatsApp, e-mail…)</button>' : ''}<button class="btn ${can ? '' : 'primary'}" id="shSave">Baixar o arquivo</button></div>`;
+  const can = canShareFiles([file]), team = await loadTeam(), pub = !!(team && team.templates.some(x => x.cloud && x.id === t.id));
+  $('#dlT').textContent = 'Compartilhar “' + t.name + '”';
+  $('#dlBody').innerHTML = `${cloudOK ? `<div class="field"><span>Para todo mundo da equipe</span>
+      <p class="small muted">${pub ? 'Já está na equipe. Mudou alguma coisa? Atualize para todo mundo ver a versão nova.' : 'Fica salvo no site: todo mundo que abrir vê em <b>Modelos da equipe</b> e pode usar.'}</p>
+      <div class="grid2"><button class="btn primary" id="shPub">${pub ? '☁ Atualizar na equipe' : '☁ Publicar para a equipe'}</button>
+      ${pub ? '<button class="btn danger" id="shUnpub">Tirar da equipe</button>' : ''}</div></div>` : ''}
+    <div class="field"><span>Para uma pessoa</span>
+      <p class="small muted">Vira um arquivo (${(file.size / 1048576).toFixed(1)} MB). Quem receber abre o app, toca em <b>Recebi um modelo</b> no Início e escolhe o arquivo.</p>
+      <div class="grid2">${can ? '<button class="btn" id="shSend">Enviar (WhatsApp, e-mail…)</button>' : ''}<button class="btn" id="shSave">Baixar o arquivo</button></div></div>`;
   $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
+  if ($('#shPub')) $('#shPub').onclick = () => { $('#dlModal').hidden = true; publishTemplate(t); };
+  if ($('#shUnpub')) $('#shUnpub').onclick = async () => { $('#dlModal').hidden = true; unpublish(t); };
   if ($('#shSend')) $('#shSend').onclick = async () => { try { await navigator.share({ files: [file], title: t.name }); } catch (e) { if (e.name !== 'AbortError') toast('Não abriu. Use Baixar o arquivo.'); } };
   $('#shSave').onclick = () => download(file, file.name);
 }
-/* modelos da equipe: ficam no arquivo modelos-equipe.json junto do site e aparecem para todo mundo */
+/* ---------------- banco compartilhado da equipe ----------------
+   Os modelos publicados ficam no servidor do site (Netlify Blobs, função em netlify/functions/equipe.mjs)
+   e aparecem para todo mundo. Também lê o arquivo modelos-equipe.json, se existir junto do site. */
+const CLOUD = '/api/equipe', PART = 4 * 1024 * 1024;
+let cloudOK = null;
+const teamKey = () => { try { return localStorage.getItem('gs-key') || ''; } catch (e) { return ''; } };
+async function cloudReq(a, params = {}, opts = {}, retry = true) {
+  const r = await fetch(`${CLOUD}?${new URLSearchParams({ a, ...params })}`,
+    Object.assign({ cache: 'no-store' }, opts, { headers: Object.assign({ 'x-team-key': teamKey() }, opts.headers || {}) }));
+  if (r.status === 401 && retry) {
+    busyMsg(null);
+    const k = await askName('Senha da equipe', '', 'Continuar', 'Para publicar ou tirar modelos da equipe, digite a senha que a equipe usa.', 'Senha');
+    if (k) { try { localStorage.setItem('gs-key', k); } catch (e) {} return cloudReq(a, params, opts, false); }
+  }
+  if (!r.ok) { const e = new Error('http ' + r.status); e.status = r.status; throw e; }
+  return r;
+}
+async function cloudGetImg(id) {
+  const m = await (await cloudReq('imgmeta', { id })).json(), parts = [];
+  for (let n = 0; n < m.parts; n++) parts.push(await (await cloudReq('imgpart', { id, n })).arrayBuffer());
+  return new Blob(parts, { type: m.type });
+}
+async function cloudHasImg(id) { try { await cloudReq('imgmeta', { id }); return true; } catch (e) { if (e.status === 404) return false; throw e; } }
+async function cloudPutImg(id, blob) {
+  const total = Math.max(1, Math.ceil(blob.size / PART));
+  for (let n = 0; n < total; n++) await cloudReq('imgput', { id, n, total, type: blob.type || 'image/png' }, { method: 'POST', body: blob.slice(n * PART, (n + 1) * PART) });
+}
+const tplImageIds = t => { const ids = new Set(); t.sampleImageId && ids.add(t.sampleImageId);
+  t.stories.forEach(s => { storyImageIds(s).forEach(i => ids.add(i)); s.refImageId && ids.add(s.refImageId); s.sampleImageId && ids.add(s.sampleImageId); }); return [...ids]; };
+async function publishTemplate(t) {
+  const ids = tplImageIds(t);
+  try {
+    let k = 0;
+    for (const id of ids) {
+      busyMsg(`Enviando imagens para a equipe… ${++k} de ${ids.length}`);
+      if (await cloudHasImg(id)) continue;
+      const r = await DB.get('images', id); if (r) await cloudPutImg(id, r.blob);
+    }
+    busyMsg('Publicando…');
+    const pub = JSON.parse(JSON.stringify(t)); delete pub.sharedFrom;
+    await cloudReq('put', {}, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(pub) });
+    teamData = undefined; toast(`"${t.name}" está na equipe: todo mundo já pode usar ✓`); renderTplList();
+  } catch (e) { console.error(e); toast(e.status === 401 ? 'Senha da equipe errada.' : 'Não consegui publicar. Confira a internet e tente de novo.'); }
+  finally { busyMsg(null); }
+}
+async function unpublish(t) {
+  if (!await ask(`Tirar "${t.name}" dos modelos da equipe? Quem já usou continua com a cópia.`, 'Tirar')) return;
+  try { busyMsg('Tirando da equipe…'); await cloudReq('del', { id: t.id }, { method: 'POST' }); teamData = undefined; toast('Tirado da equipe'); renderTplList(); }
+  catch (e) { toast(e.status === 401 ? 'Senha da equipe errada.' : 'Não consegui tirar. Tente de novo.'); }
+  finally { busyMsg(null); }
+}
 let teamData;
 async function loadTeam() {
   if (teamData !== undefined) return teamData;
-  teamData = null;
+  const list = [], images = {};
+  // 1) nuvem (modelos publicados)
+  try { const r = await cloudReq('list'); const d = await r.json(); if (!Array.isArray(d)) throw 0; cloudOK = true; d.forEach(t => list.push(Object.assign(t, { cloud: true }))); }
+  catch (e) { cloudOK = false; }
+  // 2) arquivo fixo junto do site (opcional)
   try {
-    const r = await fetch('modelos-equipe.json', { cache: 'no-cache' }); if (!r.ok) return null;
-    const data = await r.json(); if (data.app !== 'gerador-stories' || !(data.templates || []).length) return null;
-    // imagens em memória só para as miniaturas; vão para o aparelho quando a pessoa usa o modelo
-    await Promise.all(Object.entries(data.images || {}).map(([id, url]) => loaded.get(id) ? 0 : new Promise(res => {
-      const i = new Image(); i.onload = () => { loaded.set(id, i); res(); }; i.onerror = res; i.src = url; })));
-    teamData = data;
-  } catch (e) { teamData = null; }
+    const r = await fetch('modelos-equipe.json', { cache: 'no-cache' });
+    if (r.ok) { const data = await r.json();
+      if (data.app === 'gerador-stories') { Object.assign(images, data.images || {}); (data.templates || []).forEach(t => { if (!list.some(x => x.id === t.id)) list.push(t); }); } }
+  } catch (e) {}
+  // imagens do arquivo fixo vão para a memória só para as miniaturas
+  await Promise.all(Object.entries(images).map(([id, url]) => loaded.get(id) ? 0 : new Promise(res => {
+    const i = new Image(); i.onload = () => { loaded.set(id, i); res(); }; i.onerror = res; i.src = url; })));
+  teamData = { templates: list, images, cloud: cloudOK };
   return teamData;
 }
 async function useTeam(t, then) {
@@ -2081,23 +2179,32 @@ async function useTeam(t, then) {
   if (local) { then(local.id); return; }
   busyMsg('Adicionando aos seus modelos…');
   try {
-    await importImages(teamData.images);
-    const n = cloneTpl(t, t.name); n.sharedFrom = t.id; await DB.put('templates', n);
+    for (const id of tplImageIds(t)) {
+      if (await DB.get('images', id)) continue;
+      let blob = null;
+      if (teamData.images[id]) blob = await (await fetch(teamData.images[id])).blob();
+      else if (t.cloud) { try { blob = await cloudGetImg(id); } catch (e) {} }
+      if (blob) { await DB.put('images', { id, blob }); loaded.delete(id); loading.delete(id); }
+    }
+    const n = cloneTpl(t, t.name); delete n.cloud; delete n.publishedAt; n.sharedFrom = t.id; await DB.put('templates', n);
     toast(`"${t.name}" foi para os seus modelos ✓`); then(n.id);
-  } finally { busyMsg(null); }
+  } catch (e) { console.error(e); toast('Não consegui baixar o modelo. Confira a internet.'); }
+  finally { busyMsg(null); }
 }
 async function renderTeam(mine) {
   const data = await loadTeam(), box = $('#teamCards');
-  const list = data ? data.templates.filter(t => !mine.some(m => m.id === t.id)) : [];   // quem criou já tem o original
+  const list = data ? data.templates.filter(t => !mine.some(m => m.id === t.id)) : [];   // quem publicou já tem o original
   $('#teamBox').hidden = !list.length; box.innerHTML = '';
   for (const t of list) {
     const has = mine.find(m => m.sharedFrom === t.id), c = document.createElement('div'); c.className = 'card';
-    c.innerHTML = `<div class="thumbs"></div><div class="meta"><h3>${esc(t.name)}</h3><span class="small muted">${t.stories.length} stories</span></div>
+    c.innerHTML = `<div class="thumbs"></div><div class="meta"><h3>${esc(t.name)}</h3><span class="small muted">${t.stories.length} stories${t.publishedAt ? ' · publicado ' + new Date(t.publishedAt).toLocaleDateString('pt-BR') : ''}</span></div>
       ${has ? '<span class="tagx">Já está nos seus modelos</span>' : ''}
-      <div class="actions"><button class="btn primary" data-a="use">Gerar</button><button class="btn" data-a="edit">${has ? 'Editar' : 'Ver e editar'}</button></div>`;
+      <div class="actions"><button class="btn primary" data-a="use">Gerar</button><button class="btn" data-a="edit">${has ? 'Editar' : 'Ver e editar'}</button></div>
+      ${t.cloud ? '<button class="btn sm danger" data-a="unpub">Tirar da equipe</button>' : ''}`;
     t.stories.slice(0, 4).forEach(st => { const cv = document.createElement('canvas'); c.querySelector('.thumbs').appendChild(cv); thumb(cv, st, t); });
     c.querySelector('[data-a=use]').onclick = () => useTeam(t, goGerar);
     c.querySelector('[data-a=edit]').onclick = () => useTeam(t, openEditor);
+    if (t.cloud) c.querySelector('[data-a=unpub]').onclick = () => unpublish(t);
     box.appendChild(c);
   }
 }
