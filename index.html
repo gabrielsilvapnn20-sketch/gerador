@@ -208,6 +208,12 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .gbar .tx span{font-size:.82rem;opacity:.72}
 .gbar .btn.primary{min-height:48px}
 .ghead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fe-stage{display:flex;justify-content:center;align-items:center;padding:16px;background:var(--surface-2);border-radius:16px}
+.fe-stage canvas{display:block;touch-action:none;cursor:grab;border-radius:6px}
+.fecands{display:flex;gap:8px;overflow-x:auto;padding:2px}
+.fecands button{flex:none;border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:3px;cursor:pointer;min-height:44px}
+.fecands button[aria-pressed="true"]{border-color:var(--accent)}
+.fecands canvas{display:block;height:72px;width:auto;border-radius:6px}
 .kindtag{position:absolute;left:10px;bottom:10px;font-size:.75rem;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--surface);color:var(--fg);border:1px solid var(--line)}
 .fchips{display:none}
 
@@ -585,7 +591,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
     <li>Toque em <b>Criar</b> e escolha <b>Sequência</b> (vários stories em ordem) ou <b>Story único</b>. Dê um nome e, se quiser, uma pasta.</li>
     <li>No editor, cada story tem 3 passos: <b>1. Fundo</b> (foto da influencer ou imagem fixa), <b>2. Print por cima</b> e <b>3. Adicionar</b> (texto, imagem, enquete, quadro de foto, lugar do link).</li>
     <li>O print entra igual ao arquivo enviado e fica travado. Para apagar o fundo preto, selecione o print e toque em <b>Sem fundo</b>. Em <b>Recortar</b> você separa ou apaga um pedaço.</li>
-    <li><b>Quadro de foto:</b> toque em <b>Quadro</b> e em <b>Escolher a foto no print</b>. O app marca as fotos que achou no print e o quadro sai do tamanho da que você tocar. Ele fica preso ao print.</li>
+    <li><b>Quadro de foto:</b> toque em <b>Quadro</b> e em <b>Escolher a foto no print</b>. O app marca as fotos que achou no print e o quadro sai do tamanho da que você tocar. Ele fica preso ao print. Depois, em <b>Encaixar uma imagem</b>, envie a foto nova (pode ser até um print): o app acha a parte certa dela e recorta no tamanho do quadro.</li>
     <li>Escreva <b>{nome}</b> nos textos onde entra o nome da influencer. As faixas azuis são as partes que o Instagram cobre.</li>
   </ol>
   <h3>Guardar e organizar</h3>
@@ -1512,6 +1518,73 @@ async function autoFrames() {
   } catch (e) { console.error(e); toast('Não consegui procurar as fotos. Use "Quadro solto".'); } finally { busyMsg(null); }
 }
 
+/* ---------- editor do quadro ----------
+   Você envia uma imagem e o app acha a parte certa dentro dela (ex.: a foto do produto num print),
+   com a mesma busca que encaixa o quadro no print, e já recorta no tamanho e formato do quadro. */
+function fitForRegion(i, l, r) {
+  if (!r) return { zoom: 1, ox: 0, oy: 0 };
+  const iw = i.naturalWidth, ih = i.naturalHeight, s0 = Math.max(l.w / iw, l.h / ih);
+  // entra um pouco para dentro da foto achada, para não aparecer fio do fundo nem a borda arredondada dela
+  const ins = Math.round(Math.min(r.x1 - r.x0, r.y1 - r.y0) * 0.02) + 1; r = { x0: r.x0 + ins, y0: r.y0 + ins, x1: r.x1 - ins, y1: r.y1 - ins };
+  const rw = r.x1 - r.x0 + 1, rh = r.y1 - r.y0 + 1, zoom = Math.max(1, Math.max(l.w / rw, l.h / rh) / s0), sz = s0 * zoom;
+  const cx = (r.x0 + r.x1 + 1) / 2, cy = (r.y0 + r.y1 + 1) / 2;
+  return clampFit(i, l, { zoom, ox: sz * (iw / 2 - cx), oy: sz * (ih / 2 - cy) });
+}
+async function frameCandidates(id, l) {
+  const i = await loadImg(id); if (!i) return [];
+  const ar = l.w / l.h, tot = i.naturalWidth * i.naturalHeight;
+  // a melhor primeiro: grande e com o formato parecido com o do quadro
+  return (await detectPhotos(id, true)).map(r => { const rw = r.x1 - r.x0 + 1, rh = r.y1 - r.y0 + 1;
+    return { r, sc: Math.sqrt(rw * rh / tot) - Math.abs(Math.log((rw / rh) / ar)) * 0.35 }; }).sort((a, b) => b.sc - a.sc).map(x => x.r);
+}
+async function openFrameEditor(o) {
+  const l = o.l; let id = o.imageId, i = null, fit = o.fit ? { ...o.fit } : null, cands = [], ci = -1;
+  $('#dlT').textContent = 'Encaixar no ' + (l.label || 'quadro').toLowerCase().replace(/^quadro/, 'quadro');
+  $('#dlBody').innerHTML = `<div class="fe-stage"><canvas id="feCv" aria-label="Como a imagem fica no quadro. Arraste para ajustar."></canvas></div>
+    <p class="small muted" id="feMsg"></p><div class="fecands" id="feCands"></div>
+    <label class="field"><span>Zoom</span><input type="range" id="feZoom" min="1" max="8" step="0.01" value="1"></label>
+    <div class="grid2"><label class="btn filebtn">Trocar imagem<input type="file" id="feFile" accept="image/*"></label><button class="btn" id="feAuto">Encaixar sozinho de novo</button></div>
+    <button class="btn primary" id="feOk">Usar no quadro</button>`;
+  $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
+  const cv = $('#feCv'), dpr = window.devicePixelRatio || 1, k = Math.min(Math.min(340, window.innerWidth - 90) / l.w, 360 / l.h);
+  cv.style.width = Math.round(l.w * k) + 'px'; cv.style.height = Math.round(l.h * k) + 'px'; cv.width = Math.round(l.w * k * dpr); cv.height = Math.round(l.h * k * dpr);
+  const r0 = Math.min(l.radius || 0, l.w / 2, l.h / 2);
+  const paint = () => {
+    const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height);
+    x.setTransform(k * dpr, 0, 0, k * dpr, cv.width / 2, cv.height / 2); x.imageSmoothingQuality = 'high';
+    x.save(); rrect(x, -l.w / 2, -l.h / 2, l.w, l.h, r0); x.clip(); x.fillStyle = '#2a2026'; x.fillRect(-l.w / 2, -l.h / 2, l.w, l.h);
+    if (i && fit) { const q = frameRect(i, l, fit); drawImg(x, i, q.x, q.y, q.w, q.h, { redraw: paint }); }
+    x.restore(); $('#feZoom').value = fit ? fit.zoom : 1;
+  };
+  const showCands = () => {
+    const box = $('#feCands'); box.innerHTML = '';
+    $('#feMsg').textContent = cands.length > 1 ? `Achei ${cands.length} partes nesta imagem. Toque na que deve entrar no quadro.`
+      : cands.length === 1 ? 'Achei a foto dentro da imagem e encaixei no tamanho do quadro. Arraste para ajustar, se quiser.'
+      : 'Usei a imagem inteira, recortada no formato do quadro. Arraste para ajustar, se quiser.';
+    if (cands.length < 2) return;
+    cands.forEach((r, n) => { const b = document.createElement('button'); b.setAttribute('aria-pressed', String(n === ci)); b.setAttribute('aria-label', 'Parte ' + (n + 1));
+      const c = document.createElement('canvas'), rw = r.x1 - r.x0 + 1, rh = r.y1 - r.y0 + 1; c.height = 144; c.width = Math.max(20, Math.round(144 * rw / rh));
+      c.getContext('2d').drawImage(i, r.x0, r.y0, rw, rh, 0, 0, c.width, c.height); b.appendChild(c);
+      b.onclick = () => { ci = n; fit = fitForRegion(i, l, r); showCands(); paint(); }; box.appendChild(b); });
+  };
+  const load = async (auto) => {
+    busyMsg('Procurando a parte certa da imagem…');
+    try { i = await loadImg(id); cands = i ? await frameCandidates(id, l) : []; } finally { busyMsg(null); }
+    if (!i) { toast('Não consegui abrir a imagem.'); return; }
+    if (auto || !fit) { ci = cands.length ? 0 : -1; fit = fitForRegion(i, l, cands[ci]); }
+    showCands(); paint();
+  };
+  let d = null;
+  cv.onpointerdown = e => { if (!fit) return; d = { x: e.clientX, y: e.clientY, ox: fit.ox, oy: fit.oy }; cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove = e => { if (!d) return; fit.ox = d.ox + (e.clientX - d.x) / k; fit.oy = d.oy + (e.clientY - d.y) / k; clampFit(i, l, fit); paint(); };
+  cv.onpointerup = cv.onpointercancel = () => { d = null; };
+  $('#feZoom').oninput = e => { if (!fit) return; fit.zoom = +e.target.value; clampFit(i, l, fit); paint(); };
+  $('#feAuto').onclick = () => load(true);
+  $('#feFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; id = await saveImageFile(f); fit = null; load(true); };
+  $('#feOk').onclick = () => { if (!i || !fit) return; $('#dlModal').hidden = true; o.onApply(id, { zoom: fit.zoom, ox: fit.ox, oy: fit.oy }); };
+  paint(); await load(!o.fit);
+}
+
 /* ---------- achar fotos dentro do print ----------
    A foto (ex.: miniatura do story respondido) é uma área "cheia de detalhes" cercada pelo fundo liso do print.
    Partindo de um ponto, cresce por tudo que não é fundo e pega o retângulo; o arredondado vem da diagonal dos cantos. */
@@ -1590,8 +1663,9 @@ async function detectPhotoAt(id, fx, fy) {
 }
 /* procura sozinho: áreas grandes, quase retangulares e cheias de cores (foto), não balão de texto */
 const photoCache = new Map();
-async function detectPhotos(id) {
-  if (photoCache.has(id)) return photoCache.get(id);
+async function detectPhotos(id, anyShape = false) {
+  const ck = id + (anyShape ? '|any' : '');
+  if (photoCache.has(ck)) return photoCache.get(ck);
   const d = await pixelsOf(id); if (!d) return [];
   const { w, h, px } = d;
   // fundo = cor mais comum entre os pixels não transparentes
@@ -1616,7 +1690,7 @@ async function detectPhotos(id) {
   for (const r of comps) {
     if (!r) continue;
     const rw = r.x1 - r.x0 + 1, rh = r.y1 - r.y0 + 1, fillR = r.cnt / (rw * rh), ar = rw / rh;
-    if (rw < w * 0.08 || rh < h * 0.04 || rw * rh > w * h * 0.5 || fillR < 0.45 || ar < 0.3 || ar > 1.3) continue;
+    if (rw < w * 0.08 || rh < h * 0.04 || rw * rh > w * h * 0.5 || fillR < 0.45 || (!anyShape && (ar < 0.3 || ar > 1.3)) || ar < 0.12 || ar > 8) continue;
     if (r.ids.size > 1) r.r = cornerR(d, r, lab);
     // foto tem muitas cores diferentes; balão com texto tem poucas
     const cols = new Set(); const sx = Math.max(1, Math.floor(rw / 40)), sy = Math.max(1, Math.floor(rh / 40));
@@ -1627,7 +1701,7 @@ async function detectPhotos(id) {
   // ordem de leitura: lado a lado = da esquerda para a direita; uma embaixo da outra = de cima para baixo
   const mid = r => (r.y0 + r.y1) / 2, side = (a, b) => Math.abs(mid(a) - mid(b)) < Math.min(a.y1 - a.y0, b.y1 - b.y0) / 2;
   const res = out.sort((a, b) => side(a, b) ? a.x0 - b.x0 : a.y0 - b.y0).map(r => toFull(d, r));
-  photoCache.set(id, res); return res;
+  photoCache.set(ck, res); return res;
 }
 
 $('#addLink').onclick = () => {
@@ -1898,18 +1972,22 @@ function renderPanel() {
       + (printLayers().length ? sec('Encaixe', `${l.anchor && curStory().layers.some(x => x.id === l.anchor.id) ? `<p class="note">📌 Preso ao print: anda, cresce e gira junto com ele.</p>
           <button class="btn sm" id="fUnpin">Soltar do print</button>` : ''}
         <button class="btn sm" id="fRefit">👆 Encaixar numa foto do print</button>`) : '')
-      + sec('Foto do quadro', `<label class="btn sm filebtn">${l.imageId ? 'Trocar' : 'Escolher'} foto padrão<input type="file" id="fImg" accept="image/*"></label>
+      + sec('Imagem do quadro', `<label class="btn sm primary filebtn">✨ ${l.imageId ? 'Encaixar outra imagem' : 'Encaixar uma imagem'}<input type="file" id="fImg" accept="image/*"></label>
+        ${l.imageId ? '<button class="btn sm" id="fEdit">Ajustar a imagem no quadro</button>' : ''}
         <label class="check"><input type="checkbox" id="fInf" ${l.useInfluencer ? 'checked' : ''}> Usar a foto da influencer</label>
-        <label class="check"><input type="checkbox" id="fSlot" ${l.slot ? 'checked' : ''}> Poder trocar a foto na hora de gerar</label>`)
+        <label class="check"><input type="checkbox" id="fSlot" ${l.slot ? 'checked' : ''}> Poder trocar a foto na hora de gerar</label>`,
+        'Envie qualquer imagem, até um print: o app acha a foto dentro dela e recorta no tamanho do quadro.')
       + sec('Enquadrar', `<button class="btn sm ${E.fitMode ? 'on' : ''}" id="fFit">${E.fitMode ? '✓ Arraste a foto. Toque aqui para sair' : 'Mover a foto dentro do quadro'}</button>
-        <label class="field"><span>Zoom da foto</span><input type="range" id="fZoom" min="1" max="4" step="0.01" value="${z}"></label>`)
+        <label class="field"><span>Zoom da foto</span><input type="range" id="fZoom" min="1" max="8" step="0.01" value="${z}"></label>`)
       + more('formato', 'Tamanho padrão, cantos e nome', `<label class="field"><span>Nome do quadro (aparece na tela Gerar)</span><input type="text" id="fLabel" value="${esc(l.label || '')}"></label>
         <button class="btn sm" id="fDef">Usar este tamanho nos próximos quadros</button>
         <label class="field"><span>Cantos arredondados</span><input type="range" id="fRad" min="0" max="200" step="1" value="${l.radius || 0}"></label>${rot}`)
       + acts;
     const fi = () => img(frameImgId(l, edO()));
     $('#fLabel').oninput = e => { l.label = e.target.value; changed(); renderLayersSoon(); };
-    $('#fImg').onchange = async e => { const f = e.target.files[0]; if (!f) return; pushUndo(true); l.imageId = await saveImageFile(f); l.fit = { ...DEF_FIT }; changed(); renderPanel(); };
+    const applyFrame = (id, fit) => { pushUndo(true); l.imageId = id; l.fit = fit; l.useInfluencer = false; changed(); renderPanel(); toast('Imagem encaixada no quadro'); };
+    $('#fImg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; openFrameEditor({ l, imageId: await saveImageFile(f), onApply: applyFrame }); };
+    if ($('#fEdit')) $('#fEdit').onclick = () => openFrameEditor({ l, imageId: l.imageId, fit: l.fit || DEF_FIT, onApply: applyFrame });
     bind('fInf', t => { l.useInfluencer = t.checked; l.fit = { ...DEF_FIT }; }, 'change');
     bind('fSlot', t => l.slot = t.checked, 'change');
     $('#fFit').onclick = () => { E.fitMode = !E.fitMode; renderPanel(); };
@@ -2061,15 +2139,19 @@ function renderPreviews() {
       ${isFoto ? `<label class="field"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="${a.zoom}" data-zoom></label>
       <button class="btn sm" data-a="c">Centralizar foto</button>` : ''}
       ${slots.map(l => `<div class="field slot"><span>${esc(l.label || 'Quadro')}</span>
-        <div class="grid2"><label class="btn sm filebtn">Trocar foto<input type="file" accept="image/*" data-f="${l.id}"></label><button class="btn sm" data-r="${l.id}">Padrão</button></div>
-        <input type="range" min="1" max="4" step="0.01" value="${a.frames[l.id]?.zoom ?? (l.fit || DEF_FIT).zoom}" data-z="${l.id}" aria-label="Zoom do quadro"></div>`).join('')}`;
+        <div class="grid2"><label class="btn sm filebtn">✨ Trocar foto<input type="file" accept="image/*" data-f="${l.id}"></label><button class="btn sm" data-e="${l.id}">Ajustar</button></div>
+        <button class="btn sm ghost" data-r="${l.id}">Voltar à foto do modelo</button>
+        <input type="range" min="1" max="8" step="0.01" value="${a.frames[l.id]?.zoom ?? (l.fit || DEF_FIT).zoom}" data-z="${l.id}" aria-label="Zoom do quadro"></div>`).join('')}`;
     const c = card.querySelector('canvas'); drawPreview(c, st);
     card.querySelector('[data-inc]').onchange = e => { e.target.checked ? G.skip.delete(st.id) : G.skip.add(st.id); card.classList.toggle('off', !e.target.checked); stale(); updPrep(); };
     const fo = () => ({ photoId: gPhoto(st), frames: a.frames });
     const frOf = l => a.frames[l.id] ||= {}, ensureFit = fr => { if (fr.zoom == null) Object.assign(fr, { zoom: 1, ox: 0, oy: 0 }); return fr; };
     slots.forEach(l => {
-      card.querySelector(`[data-f="${l.id}"]`).onchange = async e => { const f = e.target.files[0]; if (!f) return;
-        Object.assign(frOf(l), { imageId: await saveImageFile(f), zoom: 1, ox: 0, oy: 0 }); card.querySelector(`[data-z="${l.id}"]`).value = 1; stale(); drawPreview(c, st); };
+      const applyG = (id, fit) => { Object.assign(frOf(l), { imageId: id }, fit); card.querySelector(`[data-z="${l.id}"]`).value = fit.zoom; stale(); drawPreview(c, st); };
+      card.querySelector(`[data-f="${l.id}"]`).onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+        openFrameEditor({ l, imageId: await saveImageFile(f), onApply: applyG }); };
+      card.querySelector(`[data-e="${l.id}"]`).onclick = () => { const cur = frameImgId(l, fo()); if (!cur) { toast('Este quadro ainda não tem foto. Toque em Trocar foto.'); return; }
+        openFrameEditor({ l, imageId: cur, fit: frameFit(l, fo()), onApply: applyG }); };
       card.querySelector(`[data-r="${l.id}"]`).onclick = () => { delete a.frames[l.id]; card.querySelector(`[data-z="${l.id}"]`).value = (l.fit || DEF_FIT).zoom; stale(); drawPreview(c, st); };
       card.querySelector(`[data-z="${l.id}"]`).oninput = e => { const fr = frOf(l); if (fr.zoom == null) Object.assign(fr, { ...(l.fit || DEF_FIT) });
         fr.zoom = +e.target.value; clampFit(img(frameImgId(l, fo())), l, fr); stale(); drawPreview(c, st); };
