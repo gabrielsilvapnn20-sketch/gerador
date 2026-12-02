@@ -17,7 +17,7 @@
    No computador: menu lateral fixo. No celular: abas embaixo. O editor usa a tela toda. */
 :root{
   --bg:#f3f1f7; --surface:#ffffff; --surface-2:#ebe7f2; --surface-3:#ddd7e8;
-  --fg:#1e1830; --muted:#6c6680; --line:#e0dbe9; --line-2:#cbc4d9;
+  --fg:#1e1830; --muted:#6c6680; --line:#e0dbe9; --line-2:#cbc4d9; --field-line:#8b829e;
   --accent:#d81f63; --accent-fg:#ffffff; --accent-soft:#fbe3ec; --accent-ink:#a3134a;
   --seg-1:#ffb23e; --seg-2:#d81f63;
   --danger:#c42018; --ok:#127046;
@@ -29,12 +29,12 @@
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#14111c; --surface:#1d1828; --surface-2:#272135; --surface-3:#342c46;
-  --fg:#f2eef8; --muted:#a59cb8; --line:#2e2740; --line-2:#433a5a;
+  --fg:#f2eef8; --muted:#a59cb8; --line:#2e2740; --line-2:#433a5a; --field-line:#776d92;
   --accent:#ff4d8d; --accent-fg:#1a0b12; --accent-soft:#3a1a2b; --accent-ink:#ff86b1;
   --danger:#ff7a6b; --ok:#5ed39a; color-scheme:dark } }
 :root[data-theme="dark"]{
   --bg:#14111c; --surface:#1d1828; --surface-2:#272135; --surface-3:#342c46;
-  --fg:#f2eef8; --muted:#a59cb8; --line:#2e2740; --line-2:#433a5a;
+  --fg:#f2eef8; --muted:#a59cb8; --line:#2e2740; --line-2:#433a5a; --field-line:#776d92;
   --accent:#ff4d8d; --accent-fg:#1a0b12; --accent-soft:#3a1a2b; --accent-ink:#ff86b1;
   --danger:#ff7a6b; --ok:#5ed39a; color-scheme:dark }
 
@@ -98,10 +98,10 @@ main{margin-left:var(--rail);padding:34px clamp(16px,4vw,48px) 80px;max-width:ca
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .field>span{font-size:.85rem;font-weight:600;color:var(--muted)}
 input[type=text],input[type=url],input[type=number],input[type=search],select,textarea{width:100%;font:16px var(--f-body);color:var(--fg);background:var(--surface);
-  border:1px solid var(--line-2);border-radius:12px;padding:11px 14px;min-height:46px}
+  border:1px solid var(--field-line);border-radius:12px;padding:11px 14px;min-height:46px}
 input[type=search]{padding-left:40px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23888' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E") no-repeat 14px 50%}
 textarea{min-height:90px;resize:vertical}
-input[type=color]{width:52px;height:46px;border:1px solid var(--line-2);border-radius:10px;padding:3px;background:var(--surface)}
+input[type=color]{width:52px;height:46px;border:1px solid var(--field-line);border-radius:10px;padding:3px;background:var(--surface)}
 input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .check{display:flex;gap:10px;align-items:center;font-weight:500;min-height:40px}
 .check input{width:22px;height:22px;accent-color:var(--accent)}
@@ -190,6 +190,24 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .tile .acts{display:flex;gap:6px;border-top:0;padding-top:0}
 .tile .acts .btn{flex:1}
 .tile .acts .btn.icon{flex:none}
+.libsec{display:flex;flex-direction:column;gap:12px}
+.libsec+.libsec{margin-top:14px}
+.libsec>h3{display:flex;align-items:baseline;gap:8px;font:800 1.45rem/1 var(--f-display);letter-spacing:.01em}
+.libsec>h3 span{font:500 .85rem var(--f-body);color:var(--muted)}
+.grid.g-seq{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+.grid.g-seq .tile.seq{grid-column:auto}
+.tile.seq .fan canvas{max-width:132px}
+.tile .meta p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.grid.g-home{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.grid.g-home .tile.seq{grid-column:auto}
+.empty .row{justify-content:center}
+.gbar{position:sticky;bottom:16px;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  background:var(--fg);color:var(--bg);border-radius:var(--r-lg);padding:12px 12px 12px 20px;box-shadow:0 16px 36px -14px rgba(20,10,40,.55)}
+.gbar .tx{display:flex;flex-direction:column;min-width:0}
+.gbar .tx b{font-weight:700}
+.gbar .tx span{font-size:.82rem;opacity:.72}
+.gbar .btn.primary{min-height:48px}
+.ghead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .kindtag{position:absolute;left:10px;bottom:10px;font-size:.75rem;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--surface);color:var(--fg);border:1px solid var(--line)}
 .fchips{display:none}
 
@@ -209,7 +227,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .ed-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ed-head .grow{flex:1;min-width:160px}
 .ed-head #edName{font:800 1.5rem/1 var(--f-display);letter-spacing:.01em;border-color:transparent;background:transparent;padding-left:6px}
-.ed-head #edName:hover,.ed-head #edName:focus{border-color:var(--line-2);background:var(--surface)}
+.ed-head #edName:hover,.ed-head #edName:focus{border-color:var(--field-line);background:var(--surface)}
 .saved{font-size:.85rem;color:var(--ok);font-weight:600}
 body[data-view="editor"] main{margin-left:0;max-width:none;padding:18px clamp(12px,2vw,28px) 40px}
 body[data-view="editor"] .rail{display:none}
@@ -309,7 +327,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .help-box ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:12px}
 .help-box li::marker{font-weight:700;color:var(--accent)}
 .help-box h3{margin-top:4px}
-.help-box b{color:var(--accent-ink)}
+.help-box b{color:var(--fg);font-weight:700}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;max-width:calc(100% - 32px);box-shadow:0 12px 30px rgba(0,0,0,.25)}
 .busy{position:fixed;inset:0;background:rgba(14,8,28,.5);z-index:55;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:1.05rem;padding:20px;text-align:center;backdrop-filter:blur(2px)}
 
@@ -342,7 +360,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
   .folders{display:none}
   .fchips{display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
   .fchips::-webkit-scrollbar{display:none}
-  .fchips button{flex:none;border:1px solid var(--line-2);background:var(--surface);color:var(--fg);font:600 14px var(--f-body);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px;white-space:nowrap}
+  .fchips button{flex:none;max-width:220px;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--line-2);background:var(--surface);color:var(--fg);font:600 14px var(--f-body);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px;white-space:nowrap}
   .fchips button[aria-current="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
   .libhead{flex-direction:column;align-items:stretch;gap:12px}
   .libhead .row{min-width:0;justify-content:stretch;flex-wrap:nowrap}
@@ -352,6 +370,10 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}
   .tile.seq{grid-column:1 / -1}
   .tile .acts .btn.sm{padding:0 8px}
+  .grid.g-home{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gbar{bottom:calc(74px + env(safe-area-inset-bottom,0px));padding:10px 10px 10px 16px}
+  .gbar .btn.primary{flex:1 1 auto}
+  .ghead h1{font-size:2.4rem}
 
   body[data-view="editor"] main{padding-block:8px calc(80px + env(safe-area-inset-bottom,0px))}
   body[data-view="editor"] #v-editor{gap:8px}
@@ -389,6 +411,17 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
   .modal{align-items:flex-end;padding:0}
   .modal-box{border-radius:22px 22px 0 0;max-width:none;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}
 }
+@media (pointer:coarse), (max-width:820px){
+  .btn,.btn.sm{min-height:44px}
+  .btn.icon{width:44px;min-height:44px}
+  .ed-head .btn{min-width:44px}
+  .seg button,.fbtn,.sheetlist button{min-height:44px}
+  .lrow button{width:44px;height:44px}
+  .sw button{width:36px;height:36px}
+  .topbar .brand{min-height:44px}
+}
+@media (max-width:820px){ .fchips button{min-height:44px} }
+@media (max-width:600px){ .grid.g-seq{grid-template-columns:minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.hero .segs i::after{transform:none}}
 </style>
 </head>
@@ -422,7 +455,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
       <label class="create filebtn"><span class="shape img" aria-hidden="true"><i></i></span><b>Enviar imagens</b><span>Guarde prints e fotos na biblioteca para usar depois.</span><input type="file" id="homeUp" accept="image/*" multiple></label>
     </div>
     <div class="shead"><h2>Continuar de onde parou</h2><button class="btn sm" data-go="biblioteca">Abrir a biblioteca</button></div>
-    <div class="grid" id="homeRecent"></div>
+    <div class="grid g-home" id="homeRecent"></div>
     <div class="shead" id="recentHead" hidden><h2>Prontos recentes</h2><button class="btn sm" id="seeAll">Ver todos</button></div>
     <div class="recent" id="recent"></div>
   </section>
@@ -430,7 +463,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
   <!-- BIBLIOTECA -->
   <section id="v-biblioteca" class="view" hidden>
     <div class="libhead"><h1>Biblioteca</h1>
-      <div class="row"><input type="search" id="tplSearch" placeholder="Buscar por nome" aria-label="Buscar na biblioteca">
+      <div class="row"><input type="search" id="tplSearch" placeholder="Buscar" aria-label="Buscar na biblioteca">
         <label class="btn filebtn">Enviar imagens<input type="file" id="libUp" accept="image/*" multiple></label>
         <button class="btn primary" data-new><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Criar</button></div></div>
     <div class="lib">
@@ -440,7 +473,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
         <div class="libbar"><div class="libtitle"><h2 id="libTitle">Tudo</h2><span class="muted small" id="tplCount"></span></div>
           <div class="seg" id="libKinds"><button data-k="all" aria-pressed="true">Tudo</button><button data-k="seq" aria-pressed="false">Sequências</button><button data-k="one" aria-pressed="false">Stories</button><button data-k="img" aria-pressed="false">Imagens</button></div></div>
         <p class="small muted" id="cloudSt"></p>
-        <div class="grid" id="tplCards"></div>
+        <div id="tplCards"></div>
       </div>
     </div>
     <details class="more"><summary>Backup e arquivos</summary><div class="more-b">
@@ -481,7 +514,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
             <button class="btn sm on" id="tgSafe" aria-pressed="true">Áreas seguras</button></div></div>
         </div>
         <canvas id="edCanvas" width="1080" height="1920"></canvas>
-        <p class="small muted hint" style="text-align:center">Toque para selecionar · arraste para mover · ⤡ tamanho · ↻ girar · ✎ editar</p>
+        <p class="small muted hint" style="text-align:center">Toque para selecionar e arraste para mover. Use ⤡ para o tamanho, ↻ para girar e ✎ para editar.</p>
       </div>
       <div class="side">
         <div class="panel" id="propPanel"></div>
@@ -495,8 +528,8 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 
   <!-- GERAR -->
   <section id="v-gerar" class="view" hidden>
-    <div class="libhead"><h1>Gerar para uma influencer</h1>
-      <button class="btn" id="gBack">Abrir no editor</button></div>
+    <div class="ghead"><h1>Gerar para uma influencer</h1>
+      <button class="btn sm ghost" id="gBack">Abrir no editor</button></div>
     <div class="steps">
       <div class="panel">
         <span class="label">1. Projeto</span>
@@ -519,16 +552,17 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
     </div>
     <p class="small muted">Arraste a foto para posicionar. Use o controle de zoom abaixo de cada story.</p>
     <div class="previews" id="gPreviews"></div>
-    <div class="panel">
-      <span class="label">4. Gerar as imagens</span><p class="small muted">PNG em 1080 × 1920, o tamanho do story.</p>
+    <div class="panel" id="gResult" hidden>
+      <span class="label">Imagens prontas</span>
+      <p class="small muted" id="gPrepInfo">Também ficam em Prontos, para baixar de novo depois.</p>
       <div class="row">
-        <button class="btn primary" id="gPrep">Gerar e salvar imagens</button>
-        <button class="btn" id="gShare" hidden>Compartilhar</button>
+        <button class="btn primary" id="gShare" hidden>Compartilhar</button>
         <button class="btn" id="gZip" hidden>Baixar tudo (.zip)</button>
       </div>
-      <p class="small muted" id="gPrepInfo">As imagens ficam guardadas em Salvos para baixar de novo quando quiser.</p>
       <div class="outs" id="gOuts"></div>
     </div>
+    <div class="gbar"><div class="tx"><b id="gBarT">Falta o nome da influencer</b><span>PNG em 1080 × 1920, o tamanho do story</span></div>
+      <button class="btn primary" id="gPrep">Gerar e salvar imagens</button></div>
   </section>
 
   <!-- HISTÓRICO -->
@@ -549,7 +583,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
   <h3>Criar</h3>
   <ol>
     <li>Toque em <b>Criar</b> e escolha <b>Sequência</b> (vários stories em ordem) ou <b>Story único</b>. Dê um nome e, se quiser, uma pasta.</li>
-    <li>No editor, cada story tem 3 passos: <b>1 Fundo</b> (foto da influencer ou imagem fixa), <b>2 Print por cima</b> e <b>3 Adicionar</b> (texto, imagem, enquete, quadro de foto, lugar do link).</li>
+    <li>No editor, cada story tem 3 passos: <b>1. Fundo</b> (foto da influencer ou imagem fixa), <b>2. Print por cima</b> e <b>3. Adicionar</b> (texto, imagem, enquete, quadro de foto, lugar do link).</li>
     <li>O print entra igual ao arquivo enviado e fica travado. Para apagar o fundo preto, selecione o print e toque em <b>Sem fundo</b>. Em <b>Recortar</b> você separa ou apaga um pedaço.</li>
     <li><b>Quadro de foto:</b> toque em <b>Quadro</b> e em <b>Escolher a foto no print</b>. O app marca as fotos que achou no print e o quadro sai do tamanho da que você tocar. Ele fica preso ao print.</li>
     <li>Escreva <b>{nome}</b> nos textos onde entra o nome da influencer. As faixas azuis são as partes que o Instagram cobre.</li>
@@ -1060,18 +1094,19 @@ const ICON = {
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
 };
 const dateBR = t => new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
-const folderName = (fs, id) => (fs.find(f => f.id === id) || {}).name;
+// nome da pasta na descrição do cartão: só fora da própria pasta, e cortado se for longo
+const folderName = (fs, id) => { if (current === 'biblioteca' && LIB.folder !== 'all') return ''; const n = (fs.find(f => f.id === id) || {}).name || ''; return n.length > 26 ? n.slice(0, 25).trim() + '…' : n; };
 
 /* cartão de projeto: sequência mostra os stories lado a lado com a barrinha; story único fica em pé */
-function projectTile(t, fs) {
-  const seq = isSeq(t), el = document.createElement('div'); el.className = 'tile ' + (seq ? 'seq' : 'one');
+function projectTile(t, fs, compact) {
+  const seq = isSeq(t), el = document.createElement('div'); el.className = 'tile ' + (seq && !compact ? 'seq' : 'one');
   const fname = folderName(fs, t.folderId);
   el.innerHTML = `<div class="art" role="button" tabindex="0" aria-label="Abrir ${esc(t.name)} no editor">
-      ${seq ? `<div class="segs" aria-hidden="true">${t.stories.map(() => '<i></i>').join('')}</div>` : ''}<div class="fan"></div></div>
-    <div class="meta"><div class="tx"><h3>${esc(t.name)}</h3><p>${seq ? t.stories.length + ' stories' : 'Story único'}${fname ? ', em ' + esc(fname) : ''}. Editado ${dateBR(t.updatedAt)}</p></div></div>
+      ${seq || compact ? `<div class="segs" aria-hidden="true">${t.stories.map(() => '<i></i>').join('')}</div>` : ''}<div class="fan"></div></div>
+    <div class="meta"><div class="tx"><h3>${esc(t.name)}</h3><p>${seq ? t.stories.length + ' stories' : 'Story único'}, editado ${dateBR(t.updatedAt)}${fname ? `<br>Pasta ${esc(fname)}` : ''}</p></div></div>
     <div class="acts"><button class="btn sm primary" data-a="use">Gerar</button><button class="btn sm" data-a="edit">Editar</button>
       <button class="btn sm icon" data-a="more" aria-label="Mais ações para ${esc(t.name)}">${ICON.more}</button></div>`;
-  t.stories.slice(0, seq ? 4 : 1).forEach(st => { const cv = document.createElement('canvas'); el.querySelector('.fan').appendChild(cv); thumb(cv, st, t); });
+  t.stories.slice(0, seq && !compact ? 4 : 1).forEach(st => { const cv = document.createElement('canvas'); el.querySelector('.fan').appendChild(cv); thumb(cv, st, t); });
   const art = el.querySelector('.art'); art.onclick = () => openEditor(t.id); art.onkeydown = e => { if (e.key === 'Enter') openEditor(t.id); };
   el.querySelector('[data-a=use]').onclick = () => goGerar(t.id);
   el.querySelector('[data-a=edit]').onclick = () => openEditor(t.id);
@@ -1082,7 +1117,7 @@ function assetTile(a, fs) {
   const el = document.createElement('div'); el.className = 'tile img';
   const fname = folderName(fs, a.folderId);
   el.innerHTML = `<div class="art" role="button" tabindex="0" aria-label="Opções de ${esc(a.name)}"><img alt=""></div>
-    <div class="meta"><div class="tx"><h3>${esc(a.name)}</h3><p>Imagem${a.w ? ` ${a.w}×${a.h}` : ''}${fname ? ', em ' + esc(fname) : ''}</p></div></div>
+    <div class="meta"><div class="tx"><h3>${esc(a.name)}</h3><p>Imagem${a.w ? ` ${a.w} × ${a.h}` : ''}${fname ? `<br>Pasta ${esc(fname)}` : ''}</p></div></div>
     <div class="acts"><button class="btn sm primary" data-a="story">Criar story</button><button class="btn sm icon" data-a="more" aria-label="Mais ações para ${esc(a.name)}">${ICON.more}</button></div>`;
   loadImg(a.imageId).then(i => { if (i) el.querySelector('img').src = i.src; });
   el.querySelector('.art').onclick = () => assetActions(a);
@@ -1093,8 +1128,9 @@ function assetTile(a, fs) {
 async function renderHome() {
   const [ts, fs] = await Promise.all([allTemplates(), allFolders()]), box = $('#homeRecent');
   box.innerHTML = '';
-  if (!ts.length) box.innerHTML = '<div class="empty" style="grid-column:1/-1"><b>Nada por aqui ainda.</b><span>Crie uma sequência ou um story único para começar.</span></div>';
-  ts.slice(0, 5).forEach(t => box.appendChild(projectTile(t, fs)));
+  if (!ts.length) { box.innerHTML = '<div class="empty" style="grid-column:1/-1"><b>Nada por aqui ainda.</b><span>Crie uma sequência ou um story único para começar.</span><div class="row"><button class="btn primary" data-mk>Criar</button></div></div>';
+    box.querySelector('[data-mk]').onclick = () => createProject('seq'); }
+  ts.slice(0, 6).forEach(t => box.appendChild(projectTile(t, fs, true)));
   renderRecent(); showCloud();
 }
 async function renderLibrary() {
@@ -1106,14 +1142,14 @@ async function renderLibrary() {
     + as.filter(x => id === 'none' ? !x.folderId || !fs.some(f => f.id === x.folderId) : id === 'all' || x.folderId === id).length;
   // pastas (coluna no computador, botões no celular)
   const fl = $('#folderList'), fc = $('#folderChips');
-  const entries = [['all', 'Tudo', ICON.all], ['none', 'Sem pasta', ICON.loose], ...fs.map(f => [f.id, f.name, ICON.folder])];
+  const entries = [['all', 'Toda a biblioteca', ICON.all], ['none', 'Sem pasta', ICON.loose], ...fs.map(f => [f.id, f.name, ICON.folder])];
   fl.innerHTML = `<div class="fh"><span>Pastas</span><button class="btn sm ghost icon" id="fNew" aria-label="Nova pasta" title="Nova pasta">${ICON.plus}</button></div>`
     + entries.map(([id, n, ic], k) => `${k === 2 ? '<div class="fsep"></div>' : ''}<button class="fbtn" data-f="${id}" aria-current="${LIB.folder === id}">${ic}<span class="nm">${esc(n)}</span><span class="n">${cnt(id)}</span></button>`).join('');
   fc.innerHTML = entries.map(([id, n]) => `<button data-f="${id}" aria-current="${LIB.folder === id}">${esc(n)}</button>`).join('') + '<button id="fNew2">+ Pasta</button>';
   document.querySelectorAll('#folderList [data-f], #folderChips [data-f]').forEach(b => b.onclick = () => { LIB.folder = b.dataset.f; renderLibrary(); });
   $('#fNew').onclick = $('#fNew2').onclick = () => newFolder();
   const cur = fs.find(f => f.id === LIB.folder);
-  $('#libTitle').textContent = LIB.folder === 'all' ? 'Tudo' : LIB.folder === 'none' ? 'Sem pasta' : cur.name;
+  $('#libTitle').textContent = LIB.folder === 'all' ? 'Toda a biblioteca' : LIB.folder === 'none' ? 'Sem pasta' : cur.name;
   // título da pasta: renomear / excluir
   const old = $('#fMore'); if (old) old.remove();
   if (cur) { const b = document.createElement('button'); b.className = 'btn sm icon ghost'; b.id = 'fMore'; b.innerHTML = ICON.more; b.setAttribute('aria-label', 'Ações da pasta'); b.onclick = () => folderActions(cur); $('#libTitle').after(b); }
@@ -1125,11 +1161,23 @@ async function renderLibrary() {
   $('#tplCount').textContent = items.length ? `${items.length} ${items.length === 1 ? 'item' : 'itens'}` : '';
   const box = $('#tplCards'); box.innerHTML = '';
   if (!items.length) {
-    box.innerHTML = `<div class="empty" style="grid-column:1/-1">${q ? '<b>Nada com esse nome.</b><span>Confira a busca ou procure em Tudo.</span>'
-      : LIB.kind === 'img' ? '<b>Nenhuma imagem aqui.</b><span>Envie prints e fotos para usar nos stories.</span>'
-      : '<b>Esta pasta está vazia.</b><span>Crie um projeto aqui ou mova algo para cá pelo botão de mais ações.</span>'}</div>`;
+    const up = '<label class="btn filebtn">Enviar imagens<input type="file" accept="image/*" multiple data-up></label>', mk = '<button class="btn primary" data-mk>Criar</button>';
+    box.innerHTML = `<div class="empty">${q ? '<b>Nada com esse nome.</b><span>Confira a busca ou procure em toda a biblioteca.</span><div class="row"><button class="btn" data-clear>Limpar a busca</button></div>'
+      : LIB.kind === 'img' ? `<b>Nenhuma imagem aqui.</b><span>Envie prints e fotos para usar nos stories.</span><div class="row">${up}</div>`
+      : LIB.kind === 'all' ? `<b>${LIB.folder === 'all' ? 'A biblioteca está vazia.' : 'Esta pasta está vazia.'}</b><span>Crie uma sequência ou um story, ou envie imagens para guardar aqui.</span><div class="row">${mk}${up}</div>`
+      : `<b>Nenhum${LIB.kind === 'seq' ? 'a sequência' : ' story único'} aqui.</b><span>Crie um${LIB.kind === 'seq' ? 'a sequência' : ' story'} para começar.</span><div class="row">${mk}</div>`}</div>`;
+    const mkb = box.querySelector('[data-mk]'); if (mkb) mkb.onclick = () => createProject(LIB.kind === 'one' ? 'one' : 'seq');
+    const upi = box.querySelector('[data-up]'); if (upi) upi.onchange = async e => { const fl = [...e.target.files]; e.target.value = ''; await addAssets(fl); renderLibrary(); };
+    const cl = box.querySelector('[data-clear]'); if (cl) cl.onclick = () => { $('#tplSearch').value = ''; renderLibrary(); };
   }
-  items.forEach(x => box.appendChild(x.t ? projectTile(x.t, fs) : assetTile(x.a, fs)));
+  // blocos separados por tipo, cada um com a grade do seu formato
+  const groups = [['Sequências', items.filter(x => x.t && isSeq(x.t)), 'g-seq'], ['Stories', items.filter(x => x.t && !isSeq(x.t)), ''], ['Imagens', items.filter(x => x.a), '']].filter(g => g[1].length);
+  for (const [title, its, cls] of groups) {
+    const sec = document.createElement('section'); sec.className = 'libsec';
+    sec.innerHTML = `${groups.length > 1 ? `<h3>${title}<span>${its.length}</span></h3>` : ''}<div class="grid ${cls}"></div>`;
+    const g = sec.querySelector('.grid'); its.forEach(x => g.appendChild(x.t ? projectTile(x.t, fs) : assetTile(x.a, fs)));
+    box.appendChild(sec);
+  }
   showCloud();
 }
 const renderTplList = () => current === 'biblioteca' ? renderLibrary() : current === 'modelos' ? renderHome() : null;
@@ -1759,18 +1807,18 @@ function renderPanel() {
         <button class="btn sm" id="stRight" title="Mover para frente" aria-label="Mover story para frente" ${E.si < n - 1 ? '' : 'disabled'}>→</button>
         <button class="btn sm" id="stDup" title="Duplicar story" aria-label="Duplicar story">⧉</button>
         <button class="btn sm danger" id="stDel" title="Excluir story" aria-label="Excluir story">🗑</button></div></div>
-      ${sec('1 · Fundo', `<div class="seg">
+      ${sec('1. Fundo', `<div class="seg">
           <button id="mFoto" aria-pressed="${!pronta}">Foto da influencer</button>
           <button id="mPronta" aria-pressed="${pronta}">Imagem fixa</button></div>
         ${pronta
           ? `<label class="btn sm filebtn">${st.bgImageId ? 'Trocar' : 'Enviar'} imagem fixa<input type="file" id="inBg" accept="image/*"></label>`
           : `<label class="btn sm filebtn">${samplePhoto(st) ? 'Trocar' : 'Escolher'} foto de teste deste story<input type="file" id="inSample" accept="image/*" multiple></label>`}`,
         pronta ? 'Sai igual para todas as influencers.' : 'Só para visualizar aqui. Ao gerar, entra a foto da influencer.')}
-      ${sec('2 · Print por cima', ov
+      ${sec('2. Print por cima', ov
           ? `<div class="grid2"><button class="btn sm" id="ovSel">Editar print</button><label class="btn sm filebtn">Trocar print<input type="file" id="inOv" accept="image/*" multiple></label></div>`
           : `<label class="btn primary filebtn">Enviar print<input type="file" id="inOv" accept="image/*" multiple></label>`,
         'Vários de uma vez: um por story, a partir deste.')}
-      ${sec('3 · Adicionar', `<div class="grid3">
+      ${sec('3. Adicionar', `<div class="grid3">
           <button class="btn sm" data-add="addText">Texto</button>
           <button class="btn sm" data-add="addImg">Imagem</button>
           <button class="btn sm" data-add="addPoll">Enquete</button>
@@ -1853,7 +1901,7 @@ function renderPanel() {
       + sec('Foto do quadro', `<label class="btn sm filebtn">${l.imageId ? 'Trocar' : 'Escolher'} foto padrão<input type="file" id="fImg" accept="image/*"></label>
         <label class="check"><input type="checkbox" id="fInf" ${l.useInfluencer ? 'checked' : ''}> Usar a foto da influencer</label>
         <label class="check"><input type="checkbox" id="fSlot" ${l.slot ? 'checked' : ''}> Poder trocar a foto na hora de gerar</label>`)
-      + sec('Enquadrar', `<button class="btn sm ${E.fitMode ? 'on' : ''}" id="fFit">${E.fitMode ? '✓ Arraste a foto · toque para sair' : 'Mover a foto dentro do quadro'}</button>
+      + sec('Enquadrar', `<button class="btn sm ${E.fitMode ? 'on' : ''}" id="fFit">${E.fitMode ? '✓ Arraste a foto. Toque aqui para sair' : 'Mover a foto dentro do quadro'}</button>
         <label class="field"><span>Zoom da foto</span><input type="range" id="fZoom" min="1" max="4" step="0.01" value="${z}"></label>`)
       + more('formato', 'Tamanho padrão, cantos e nome', `<label class="field"><span>Nome do quadro (aparece na tela Gerar)</span><input type="text" id="fLabel" value="${esc(l.label || '')}"></label>
         <button class="btn sm" id="fDef">Usar este tamanho nos próximos quadros</button>
@@ -2059,9 +2107,14 @@ function stale() { if (G.files) { G.files = null; renderOuts(); } }
 function redrawPreviews() { document.querySelectorAll('#gPreviews canvas').forEach((c, i) => drawPreview(c, G.tpl.stories[i])); }
 $('#gTpl').onchange = e => { G.tplId = e.target.value; G.adj = {}; G.files = null; G.skip = new Set(); renderGerar(); };
 $('#gBack').onclick = () => G.tplId && openEditor(G.tplId);
-function updPrep() { if (G.files) return; const n = G.tpl ? gOnly().size : 0, all = G.tpl && n === G.tpl.stories.length;
-  $('#gPrep').textContent = all ? 'Gerar e salvar imagens' : `Gerar e salvar ${n} de ${G.tpl ? G.tpl.stories.length : 0} stories`; $('#gPrep').disabled = !n; }
-$('#gNome').oninput = e => { G.nome = e.target.value; stale(); redrawPreviews(); };
+function updPrep() {
+  const n = G.tpl ? gOnly().size : 0, tot = G.tpl ? G.tpl.stories.length : 0;
+  $('#gBarT').textContent = !G.tpl ? 'Escolha um projeto' : !n ? 'Marque pelo menos 1 story' : !G.nome.trim() ? 'Falta o nome da influencer'
+    : `${n === tot ? (n === 1 ? 'O story' : `Os ${n} stories`) : `${n} de ${tot} stories`} para ${G.nome.trim()}`;
+  if (G.files) return;
+  $('#gPrep').textContent = n === tot ? 'Gerar e salvar imagens' : `Gerar ${n} de ${tot}`; $('#gPrep').disabled = !n;
+}
+$('#gNome').oninput = e => { G.nome = e.target.value; stale(); redrawPreviews(); updPrep(); };
 $('#gLink').oninput = e => { G.link = e.target.value.trim(); stale(); redrawPreviews(); };
 $('#gGuide').onchange = redrawPreviews;
 $('#gFoto').onchange = async e => {
@@ -2223,16 +2276,16 @@ $('#gPrep').onclick = async () => {
     const h = await saveEntry({ kind: 'influencer', templateId: G.tpl.id, templateName: G.tpl.name, nome: G.nome.trim(), link: G.link,
       photoId: G.photoId, adj: JSON.parse(JSON.stringify(G.adj)), extra: G.extra || null }, G.files);
     if (typeof GeradorStories.onExport === 'function') { try { GeradorStories.onExport(h, G.files); } catch (e) { console.error(e); } }
-    renderOuts(); toast('Imagens prontas e guardadas em Salvos');
+    renderOuts(); toast('Imagens prontas e guardadas em Prontos'); $('#gResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e) { console.error(e); toast('Não consegui gerar as imagens. Tente uma foto menor.'); }
   finally { $('#busy').hidden = true; }
 };
 function canShareFiles(files) { try { return !!(navigator.canShare && navigator.canShare({ files })); } catch (e) { return false; } }
 function renderOuts() {
   const box = $('#gOuts'); box.innerHTML = ''; document.querySelectorAll('#gOuts img').forEach(i => URL.revokeObjectURL(i.src));
-  const has = !!G.files; $('#gZip').hidden = !has;
-  $('#gPrep').textContent = has ? 'Gerar de novo' : 'Gerar e salvar imagens'; if (!has) updPrep();
-  $('#gPrepInfo').textContent = has ? 'Prontas e guardadas em Salvos. Compartilhe ou baixe abaixo.' : 'As imagens ficam guardadas em Salvos para baixar de novo quando quiser.';
+  const has = !!G.files; $('#gZip').hidden = !has; $('#gResult').hidden = !has;
+  $('#gPrep').textContent = has ? 'Gerar de novo' : 'Gerar e salvar imagens'; updPrep();
+  if (has) $('#gZip').classList.toggle('primary', !canShareFiles(G.files.map(f => new File([f.blob], f.name, { type: 'image/png' }))));
   const files = has ? G.files.map(f => new File([f.blob], f.name, { type: 'image/png' })) : [];
   $('#gShare').hidden = !(has && canShareFiles(files));
   if (!has) return;
@@ -2330,7 +2383,8 @@ const when = t => { const d = new Date(t); return `${d.toLocaleDateString('pt-BR
 async function renderHist() {
   const box = $('#histList'), tpls = await allTemplates(); box.innerHTML = '';
   const list = (await DB.all('history')).sort((a, b) => b.date - a.date);
-  if (!list.length) { box.innerHTML = '<div class="empty"><b>Nada pronto ainda.</b><span>Tudo o que você baixar no editor ou gerar para uma influencer fica guardado aqui.</span></div>'; return; }
+  if (!list.length) { box.innerHTML = '<div class="empty"><b>Nada pronto ainda.</b><span>Tudo o que você baixar no editor ou gerar para uma influencer fica guardado aqui.</span><div class="row"><button class="btn primary" data-g>Gerar para uma influencer</button></div></div>';
+    box.querySelector('[data-g]').onclick = () => show('gerar'); return; }
   for (const h of list) {
     const t = tpls.find(x => x.id === h.templateId), r = document.createElement('div'); r.className = 'hrow';
     const kind = h.kind === 'modelo' ? 'Baixado do editor' : h.kind === 'camadas' ? 'Só camadas (transparente)' : 'Influencer';
@@ -2507,7 +2561,7 @@ function showCloud() {
     : SYNC.err === 'senha' ? 'Falta a senha da equipe para salvar na nuvem. Salve de novo para digitar.'
     : SYNC.err ? 'Sem internet. O que mudou vai para a equipe quando a conexão voltar.'
     : busy ? 'Enviando para a equipe…' : 'Tudo o que você salva vai para a biblioteca da equipe.';
-  if ($('#cloudSt')) $('#cloudSt').textContent = msg;
+  if ($('#cloudSt')) { $('#cloudSt').textContent = msg; $('#cloudSt').hidden = cloudOK && !SYNC.err; }   // só aparece quando há algo a resolver
   if ($('#cloudPill')) $('#cloudPill').innerHTML = `<b>${!cloudOK ? 'Só neste aparelho' : SYNC.err ? 'Aguardando conexão' : busy ? 'Enviando…' : 'Biblioteca da equipe'}</b><br>${esc(msg)}`;
   if (current === 'editor' && cloudOK && E.tpl) $('#edSaved').textContent = busy ? 'Salvando…' : SYNC.err ? 'Só neste aparelho' : 'Salvo para a equipe';
 }
