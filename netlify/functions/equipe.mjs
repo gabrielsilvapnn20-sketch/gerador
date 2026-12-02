@@ -1,9 +1,10 @@
 /* Banco de dados geral do Gerador de Stories (Netlify Functions + Netlify Blobs).
    Todo modelo salvo no app vem para cá e aparece para todo mundo que abre o site.
 
-   GET  /api/equipe?a=list                       → { templates: [...], deleted: [ids] }
-   POST /api/equipe?a=put           (JSON)       → salva um modelo (409 + {current} se o do servidor for mais novo)
-   POST /api/equipe?a=del&id=ID                  → exclui um modelo para todos
+   Guarda três tipos (c): template (projetos: sequências e stories), folder (pastas) e asset (imagens da biblioteca).
+   GET  /api/equipe?a=list                       → { templates, deleted, folders, deletedFolders, assets, deletedAssets }
+   POST /api/equipe?a=put&c=TIPO    (JSON)       → salva um item (409 + {current} se o do servidor for mais novo)
+   POST /api/equipe?a=del&c=TIPO&id=ID           → exclui um item para todos
    GET  /api/equipe?a=imgmeta&id=ID              → {parts, type} da imagem (404 se não existe)
    GET  /api/equipe?a=imgpart&id=ID&n=N          → pedaço N da imagem
    POST /api/equipe?a=imgput&id=ID&n=N&total=T&type=MIME (binário) → envia um pedaço da imagem
@@ -18,33 +19,45 @@ import { getStore } from '@netlify/blobs';
 const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const okId = id => /^[A-Za-z0-9_-]{1,64}$/.test(id || '');
 const MAX_PART = 4.5 * 1024 * 1024;
+// prefixo do item e do "excluído" de cada tipo (template mantém t-/d- das versões anteriores)
+const COL = { template: ['t-', 'd-'], folder: ['f-', 'xf-'], asset: ['a-', 'xa-'] };
+const valid = {
+  template: t => okId(t.id) && Array.isArray(t.stories) && typeof t.name === 'string',
+  folder: f => okId(f.id) && typeof f.name === 'string' && f.name.length <= 120,
+  asset: a => okId(a.id) && okId(a.imageId) && typeof a.name === 'string'
+};
 
 export default async (req) => {
-  const url = new URL(req.url), q = url.searchParams, a = q.get('a'), id = q.get('id');
+  const url = new URL(req.url), q = url.searchParams, a = q.get('a'), id = q.get('id'), c = q.get('c') || 'template';
+  if (!COL[c]) return json({ error: 'tipo' }, 400);
+  const [P, X] = COL[c];
   const modelos = getStore({ name: 'modelos', consistency: 'strong' }), imagens = getStore({ name: 'imagens', consistency: 'strong' });
   const write = req.method === 'POST';
   if (write && process.env.TEAM_KEY && req.headers.get('x-team-key') !== process.env.TEAM_KEY) return json({ error: 'senha' }, 401);
   try {
     if (a === 'list' && !write) {
-      const [{ blobs: ts }, { blobs: ds }] = await Promise.all([modelos.list({ prefix: 't-' }), modelos.list({ prefix: 'd-' })]);
-      const templates = (await Promise.all(ts.map(b => modelos.get(b.key, { type: 'json' })))).filter(Boolean);
-      return json({ templates, deleted: ds.map(b => b.key.slice(2)) });
+      const get = async (p, x) => {
+        const [{ blobs: is }, { blobs: ds }] = await Promise.all([modelos.list({ prefix: p }), modelos.list({ prefix: x })]);
+        return [(await Promise.all(is.map(b => modelos.get(b.key, { type: 'json' })))).filter(Boolean), ds.map(b => b.key.slice(x.length))];
+      };
+      const [[templates, deleted], [folders, deletedFolders], [assets, deletedAssets]] = await Promise.all([get(...COL.template), get(...COL.folder), get(...COL.asset)]);
+      return json({ templates, deleted, folders, deletedFolders, assets, deletedAssets });
     }
 
     if (a === 'put' && write) {
       const t = await req.json();
-      if (!t || !okId(t.id) || !Array.isArray(t.stories) || typeof t.name !== 'string') return json({ error: 'modelo inválido' }, 400);
-      const cur = await modelos.get('t-' + t.id, { type: 'json' });
+      if (!t || !valid[c](t)) return json({ error: 'item inválido' }, 400);
+      const cur = await modelos.get(P + t.id, { type: 'json' });
       if (cur && (cur.updatedAt || 0) > (t.updatedAt || 0)) return json({ error: 'tem versão mais nova', current: cur }, 409);
-      await modelos.setJSON('t-' + t.id, t);
-      await modelos.delete('d-' + t.id);
+      await modelos.setJSON(P + t.id, t);
+      await modelos.delete(X + t.id);
       return json({ ok: true });
     }
 
     if (a === 'del' && write) {
       if (!okId(id)) return json({ error: 'id' }, 400);
-      await modelos.delete('t-' + id);
-      await modelos.setJSON('d-' + id, { at: Date.now() });
+      await modelos.delete(P + id);
+      await modelos.setJSON(X + id, { at: Date.now() });
       return json({ ok: true });
     }
 

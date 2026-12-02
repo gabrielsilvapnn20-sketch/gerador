@@ -1,17 +1,17 @@
-# Gerador de Stories
+# Estúdio de Stories
 
 App web (um arquivo HTML, sem instalação) para montar sequências de stories do Instagram a partir de modelos com camadas e gerar as imagens em 1080x1920 PNG para cada influencer.
 
 ## Como usar
 
-Abra `index.html` por um endereço https (por exemplo, GitHub Pages). No iPhone, abra no Safari e use Compartilhar → "Adicionar à Tela de Início".
+Abra `index.html` por um endereço https (por exemplo, Netlify). No iPhone, abra no Safari e use Compartilhar → "Adicionar à Tela de Início".
 
-- **Modelos:** crie sequências com fundo de foto ou imagem pronta, camadas de texto e imagem, referência semitransparente, áreas seguras e lugar do adesivo de link.
-- **Gerar:** escolha o modelo, informe o nome (preenche `{nome}`), o link (`{link}`) e a foto. Ajuste cada story, prepare e compartilhe ou baixe (.zip).
-- **Histórico:** registra o que foi gerado, para quem e quando.
-- **Banco de dados geral (nuvem):** todo modelo salvo vai sozinho para o Netlify Blobs (função `netlify/functions/equipe.mjs`, rota `/api/equipe`) e aparece para todo mundo que abre o site; excluir exclui para todos. Precisa do site ligado ao GitHub no Netlify (a função não sobe por arrastar a pasta); sem a nuvem, o app salva só no aparelho. Senha opcional: crie a variável de ambiente `TEAM_KEY` no Netlify para exigir senha ao salvar ou excluir.
-- **Enviar um modelo para alguém de fora:** o botão **↗ Enviar** gera um arquivo `.json` do modelo; quem recebe abre em **Recebi um modelo**.
-- **Backup:** exporte/importe os modelos em `.json`. Os dados ficam no navegador (IndexedDB) de cada aparelho.
+- **Criar:** sequência (vários stories em ordem) ou story único, com prints, textos, enquetes, quadros de foto e lugar do link.
+- **Biblioteca:** sequências, stories e imagens soltas, organizados em pastas. Cada item pode ser movido, renomeado, duplicado, baixado ou excluído. Uma imagem vira story novo com um toque, e o botão Imagem do editor usa as imagens da biblioteca.
+- **Gerar:** escolha o projeto, o nome da influencer (preenche `{nome}`), o link (`{link}`) e a foto de cada story. Gera PNG em 1080×1920.
+- **Prontos:** o que foi gerado ou baixado fica guardado no aparelho para baixar de novo.
+- **Banco de dados geral (nuvem):** projetos, pastas e imagens da biblioteca vão sozinhos para o Netlify Blobs (função `netlify/functions/equipe.mjs`, rota `/api/equipe`) e aparecem para todo mundo que abre o site; excluir exclui para todos. Precisa do site ligado ao GitHub no Netlify (a função não sobe por arrastar a pasta); sem a nuvem, o app salva só no aparelho. Senha opcional: crie a variável de ambiente `TEAM_KEY` no Netlify para exigir senha ao salvar ou excluir.
+- **Arquivos:** em Biblioteca → Backup e arquivos dá para exportar/importar tudo em `.json` e abrir um projeto recebido como arquivo.
 
 ## Integração
 

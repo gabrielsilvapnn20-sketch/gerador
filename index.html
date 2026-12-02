@@ -5,319 +5,466 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stories">
-<title>Gerador de Stories</title>
+<title>Estúdio de Stories</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700;800&family=Montserrat:wght@400;700;800&family=Poppins:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Playfair+Display:wght@400;700&family=Bebas+Neue&family=Pacifico&family=Oswald:wght@500;600;700&family=Courier+Prime:wght@400;700&family=Yellowtail&family=Anton&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Schibsted+Grotesk:wght@400;500;600;700&family=Figtree:wght@400;500;600;700;800&family=Montserrat:wght@400;700;800&family=Poppins:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Playfair+Display:wght@400;700&family=Bebas+Neue&family=Pacifico&family=Oswald:wght@500;600;700&family=Courier+Prime:wght@400;700&family=Yellowtail&family=Anton&display=swap">
 <script src="jszip.min.js"></script>
 <style>
-/* Layout: app de trabalho — barra fixa com abas; editor em 3 colunas no computador, empilhado no celular */
+/* Estúdio de stories
+   Marca registrada: a barrinha segmentada de progresso dos stories (um segmento por story).
+   Títulos em Big Shoulders Display (estreita e alta, como o 9:16); interface em Schibsted Grotesk.
+   No computador: menu lateral fixo. No celular: abas embaixo. O editor usa a tela toda. */
 :root{
-  --bg:#f6f1f3; --surface:#ffffff; --surface-2:#efe5ea; --fg:#24131b; --muted:#76606b;
-  --line:#e0d1d8; --accent:#8a1a45; --accent-fg:#ffffff; --accent-soft:#f5dbe5;
-  --danger:#b42318; --ok:#17734a;
-  --f-display:"Bricolage Grotesque", "Figtree", system-ui, sans-serif;
-  --f-body:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --r:14px;
+  --bg:#f3f1f7; --surface:#ffffff; --surface-2:#ebe7f2; --surface-3:#ddd7e8;
+  --fg:#1e1830; --muted:#6c6680; --line:#e0dbe9; --line-2:#cbc4d9;
+  --accent:#d81f63; --accent-fg:#ffffff; --accent-soft:#fbe3ec; --accent-ink:#a3134a;
+  --seg-1:#ffb23e; --seg-2:#d81f63;
+  --danger:#c42018; --ok:#127046;
+  --f-display:"Big Shoulders Display", "Schibsted Grotesk", system-ui, sans-serif;
+  --f-body:"Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r-lg:18px; --r:14px; --r-sm:10px;
+  --rail:236px;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#150b10; --surface:#20131a; --surface-2:#2b1a22; --fg:#f6ecf0; --muted:#b59ba7;
-  --line:#3b2630; --accent:#e46a9c; --accent-fg:#1a0a10; --accent-soft:#3e1a29;
+  --bg:#14111c; --surface:#1d1828; --surface-2:#272135; --surface-3:#342c46;
+  --fg:#f2eef8; --muted:#a59cb8; --line:#2e2740; --line-2:#433a5a;
+  --accent:#ff4d8d; --accent-fg:#1a0b12; --accent-soft:#3a1a2b; --accent-ink:#ff86b1;
   --danger:#ff7a6b; --ok:#5ed39a; color-scheme:dark } }
 :root[data-theme="dark"]{
-  --bg:#150b10; --surface:#20131a; --surface-2:#2b1a22; --fg:#f6ecf0; --muted:#b59ba7;
-  --line:#3b2630; --accent:#e46a9c; --accent-fg:#1a0a10; --accent-soft:#3e1a29;
+  --bg:#14111c; --surface:#1d1828; --surface-2:#272135; --surface-3:#342c46;
+  --fg:#f2eef8; --muted:#a59cb8; --line:#2e2740; --line-2:#433a5a;
+  --accent:#ff4d8d; --accent-fg:#1a0b12; --accent-soft:#3a1a2b; --accent-ink:#ff86b1;
   --danger:#ff7a6b; --ok:#5ed39a; color-scheme:dark }
 
 [hidden]{display:none!important}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--fg);font:16px/1.45 var(--f-body);-webkit-text-size-adjust:100%;
-  padding-bottom:env(safe-area-inset-bottom,0px)}
-.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
-h2{font-size:1.5rem} h3{font-size:1.1rem}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--f-body);-webkit-text-size-adjust:100%;font-feature-settings:"ss01"}
+h1,h2,h3{margin:0;text-wrap:balance}
+h1,.display{font:800 clamp(2.4rem,5vw,3.6rem)/.95 var(--f-display);letter-spacing:.005em}
+h2{font:800 1.9rem/1 var(--f-display);letter-spacing:.01em}
+h3{font:700 1.05rem/1.25 var(--f-body);letter-spacing:-.01em}
 p{margin:0}
 .muted{color:var(--muted)}
 .small{font-size:.875rem}
-.label{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.label{font-size:.85rem;color:var(--muted);font-weight:600}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
-/* topo */
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:30}
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:12px;min-height:60px;flex-wrap:wrap;padding-block:6px}
-.brand{font-family:var(--f-display);font-weight:800;font-size:1.15rem;margin-right:auto;display:flex;align-items:center;gap:8px}
-.brand i{display:inline-block;width:14px;height:24px;border-radius:4px;background:var(--accent)}
-.tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:999px}
-.tabs button{border:0;background:transparent;color:var(--fg);font:600 15px var(--f-body);padding:10px 16px;border-radius:999px;cursor:pointer;min-height:42px}
-.tabs button[aria-current="true"]{background:var(--accent);color:var(--accent-fg)}
+/* ---------- estrutura ---------- */
+.shell{min-height:100vh;min-height:100dvh}
+.rail{position:fixed;inset:0 auto 0 0;width:var(--rail);background:var(--surface);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;gap:6px;padding:22px 14px calc(18px + env(safe-area-inset-bottom,0px));z-index:30}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px;font:800 1.55rem/1 var(--f-display);letter-spacing:.01em;color:var(--fg);text-decoration:none}
+.brand .mark{display:grid;grid-template-columns:repeat(3,5px);gap:3px;align-items:end}
+.brand .mark i{display:block;width:5px;border-radius:3px;background:var(--accent)}
+.brand .mark i:nth-child(1){height:14px;background:var(--seg-1)} .brand .mark i:nth-child(2){height:20px} .brand .mark i:nth-child(3){height:26px;background:var(--fg)}
+.navl{display:flex;flex-direction:column;gap:2px}
+.navl button{display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--muted);font:600 15px var(--f-body);text-align:left;
+  padding:11px 12px;border-radius:12px;cursor:pointer;position:relative;min-height:46px}
+.navl button svg{width:20px;height:20px;flex:none}
+.navl button:hover{color:var(--fg);background:var(--surface-2)}
+.navl button[aria-current="true"]{color:var(--fg);background:var(--surface-2)}
+.navl button[aria-current="true"]::before{content:"";position:absolute;left:-14px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--accent)}
+.rail .newbtn{margin:6px 0 14px}
+.rail .foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:0 4px}
+.cloudpill{font-size:.8rem;color:var(--muted);line-height:1.35;padding:10px 12px;border-radius:12px;background:var(--surface-2)}
+.cloudpill b{color:var(--fg);font-weight:600}
+.topbar{display:none}
+main{margin-left:var(--rail);padding:34px clamp(16px,4vw,48px) 80px;max-width:calc(1320px + var(--rail))}
+.view{display:flex;flex-direction:column;gap:22px}
+.tabbar{display:none}
 
-main{padding-block:20px 60px}
-.view{display:flex;flex-direction:column;gap:18px}
-
-/* botões e campos */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;
-  border:1px solid var(--line);background:var(--surface);color:var(--fg);font:600 16px var(--f-body);cursor:pointer;text-decoration:none;white-space:nowrap}
-.btn:hover{border-color:var(--accent)}
+/* ---------- botões e campos ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;
+  border:1px solid var(--line-2);background:var(--surface);color:var(--fg);font:600 15px var(--f-body);cursor:pointer;text-decoration:none;white-space:nowrap;
+  transition:background-color .15s,border-color .15s,color .15s}
+.btn svg{width:18px;height:18px;flex:none}
+.btn:hover{border-color:var(--fg)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.primary:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
+.btn.ink{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--surface-2)}
 .btn.danger{color:var(--danger)}
 .btn.danger.solid{background:var(--danger);border-color:var(--danger);color:#fff}
-.btn.sm{min-height:40px;padding:0 12px;font-size:14px;border-radius:10px}
-.btn.on{background:var(--accent-soft);border-color:var(--accent)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px;border-radius:10px}
+.btn.icon{width:40px;min-height:40px;padding:0}
+.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.full{width:100%}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .field>span{font-size:.85rem;font-weight:600;color:var(--muted)}
-input[type=text],input[type=url],input[type=number],select,textarea{width:100%;font:16px var(--f-body);color:var(--fg);background:var(--surface);
-  border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+input[type=text],input[type=url],input[type=number],input[type=search],select,textarea{width:100%;font:16px var(--f-body);color:var(--fg);background:var(--surface);
+  border:1px solid var(--line-2);border-radius:12px;padding:11px 14px;min-height:46px}
+input[type=search]{padding-left:40px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23888' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E") no-repeat 14px 50%}
 textarea{min-height:90px;resize:vertical}
-input[type=color]{width:52px;height:46px;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--surface)}
+input[type=color]{width:52px;height:46px;border:1px solid var(--line-2);border-radius:10px;padding:3px;background:var(--surface)}
 input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .check{display:flex;gap:10px;align-items:center;font-weight:500;min-height:40px}
 .check input{width:22px;height:22px;accent-color:var(--accent)}
 .seg{display:flex;background:var(--surface-2);border-radius:12px;padding:4px;gap:4px}
-.seg button{flex:1;border:0;background:transparent;color:var(--fg);font:600 15px var(--f-body);padding:10px;border-radius:9px;min-height:42px;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font:600 14px var(--f-body);padding:9px 10px;border-radius:9px;min-height:40px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(20,10,40,.12)}
 .filebtn{position:relative;overflow:hidden}
 .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .note{font-size:.875rem;color:var(--muted);background:var(--surface-2);padding:10px 12px;border-radius:10px}
+.empty{padding:34px 20px;text-align:center;border:1.5px dashed var(--line-2);border-radius:var(--r-lg);color:var(--muted);display:flex;flex-direction:column;gap:12px;align-items:center}
 
-/* início */
-.hello p{max-width:60ch}
-.starts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.start{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--fg);
-  border-radius:var(--r);padding:18px;cursor:pointer;font:inherit;min-height:150px}
-.start:hover{border-color:var(--accent)}
-.start .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:22px;font-weight:800}
-.start b{font:800 1.1rem var(--f-display)}
-.start span:last-child{color:var(--muted);font-size:.92rem}
-.start.main{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
-.start.main .ic{background:rgba(255,255,255,.2);color:var(--accent-fg)}
-.start.main span:last-child{color:inherit;opacity:.85}
-.shead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px}
-.shead input{max-width:280px}
-.recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,150px));gap:12px}
-.rc{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px;cursor:pointer;text-align:left;color:var(--fg);font:inherit}
-.rc:hover{border-color:var(--accent)}
-.rc img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:var(--surface-2)}
+/* a barrinha dos stories: um segmento por story */
+.segs{display:flex;gap:3px}
+.segs i{flex:1;height:3px;border-radius:2px;background:var(--surface-3)}
+.segs i:first-child{background:var(--fg)}
+
+/* ---------- início ---------- */
+.hero{display:flex;flex-direction:column;gap:14px;padding:8px 0 6px;max-width:60rem}
+.hero .segs{max-width:22rem}
+.hero .segs i{height:4px;background:var(--surface-3);position:relative;overflow:hidden}
+.hero .segs i::after{content:"";position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left;animation:fillseg .7s ease-out forwards}
+.hero .segs i:nth-child(1)::after{animation-delay:.1s;background:var(--seg-1)} .hero .segs i:nth-child(2)::after{animation-delay:.75s} .hero .segs i:nth-child(3)::after{animation-delay:1.4s;background:var(--fg)}
+@keyframes fillseg{to{transform:scaleX(1)}}
+.hero h1{font-size:clamp(2.8rem,7vw,5.2rem);max-width:12ch}
+.hero p{font-size:1.08rem;color:var(--muted);max-width:52ch}
+.creates{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:12px}
+.create{display:flex;flex-direction:column;gap:10px;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--fg);
+  border-radius:var(--r-lg);padding:18px;cursor:pointer;font:inherit;min-height:168px;transition:border-color .15s,transform .15s}
+.create:hover{border-color:var(--fg)}
+.create b{font:800 1.55rem/1 var(--f-display);letter-spacing:.01em}
+.create span{color:var(--muted);font-size:.9rem;line-height:1.4}
+.create .shape{display:flex;gap:4px;height:46px;align-items:flex-end;margin-bottom:auto}
+.create .shape i{display:block;width:26px;height:46px;border-radius:6px;border:2px solid currentColor;opacity:.9}
+.create .shape i+i{opacity:.55} .create .shape i+i+i{opacity:.3}
+.create .shape.img i{width:46px;height:34px;border-radius:8px}
+.create.main{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.create.main span{color:inherit;opacity:.72}
+.create.main .shape i{border-color:var(--accent)}
+.shead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px}
+.shead h2{font-size:1.7rem}
+.recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,140px));gap:12px}
+.rc{display:flex;flex-direction:column;gap:6px;border:0;background:none;cursor:pointer;text-align:left;color:var(--fg);font:inherit;padding:0}
+.rc img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+.rc:hover img{border-color:var(--fg)}
 .rc b{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc span{font-size:.78rem;color:var(--muted)}
-.card .acts4{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.card .acts4 .wide{grid-column:1 / -1}
-.cloudst{display:block}
-.card .tagx{align-self:flex-start;font-size:.75rem;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
-.tabs button .tsub{display:none}
-@media (max-width:720px){ .starts{grid-template-columns:1fr} .start{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:12px}
-  .start span:last-child{flex-basis:100%} .shead input{max-width:none} }
-/* lista de modelos */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:12px}
-.card .thumbs{display:flex;gap:6px}
-.card .thumbs canvas{width:calc((100% - 18px)/4);aspect-ratio:9/16;border-radius:6px;background:var(--surface-2);max-width:100%}
-.card .meta{display:flex;flex-direction:column;gap:2px}
-.card .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.empty{padding:28px;text-align:center;border:2px dashed var(--line);border-radius:var(--r);color:var(--muted)}
 
-/* editor */
+/* ---------- biblioteca ---------- */
+.libhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.libhead .row{flex:1;justify-content:flex-end;min-width:280px}
+.libhead input[type=search]{max-width:300px}
+.lib{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:start}
+.folders{display:flex;flex-direction:column;gap:2px;position:sticky;top:24px}
+.folders .fh{display:flex;align-items:center;justify-content:space-between;padding:4px 10px 8px;font-weight:700;font-size:.9rem}
+.fbtn{display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--fg);font:500 15px var(--f-body);text-align:left;padding:9px 10px;border-radius:10px;cursor:pointer;min-height:42px;width:100%}
+.fbtn svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.fbtn .n{margin-left:auto;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.fbtn .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbtn:hover{background:var(--surface-2)}
+.fbtn[aria-current="true"]{background:var(--fg);color:var(--bg)}
+.fbtn[aria-current="true"] svg,.fbtn[aria-current="true"] .n{color:inherit;opacity:.8}
+.fsep{height:1px;background:var(--line);margin:8px 10px}
+.libmain{display:flex;flex-direction:column;gap:18px;min-width:0}
+.libbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.libbar .seg{flex:none}
+.libtitle{display:flex;align-items:center;gap:10px}
+.libtitle h2{font-size:2.1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:22px 16px;grid-auto-flow:dense;align-items:start}
+.tile{display:flex;flex-direction:column;gap:10px;min-width:0}
+.tile.seq{grid-column:span 2}
+.tile .art{position:relative;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-lg);padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:10px;transition:border-color .15s}
+.tile .art:hover{border-color:var(--fg)}
+.tile .fan{display:flex;gap:6px}
+.tile .fan canvas{flex:1;min-width:0;aspect-ratio:9/16;border-radius:9px;background:var(--surface-2);display:block}
+.tile.one .art{padding:10px}
+.tile.one .fan canvas{border-radius:10px}
+.tile.img .art{padding:0;overflow:hidden;background:repeating-conic-gradient(var(--surface-2) 0 25%,var(--surface) 0 50%) 0 0/18px 18px}
+.tile.img img{display:block;width:100%;max-height:340px;object-fit:contain}
+.tile .meta{display:flex;align-items:flex-start;gap:6px}
+.tile .meta .tx{flex:1;min-width:0}
+.tile .meta h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .meta p{font-size:.82rem;color:var(--muted)}
+.tile .acts{display:flex;gap:6px;border-top:0;padding-top:0}
+.tile .acts .btn{flex:1}
+.tile .acts .btn.icon{flex:none}
+.kindtag{position:absolute;left:10px;bottom:10px;font-size:.75rem;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--surface);color:var(--fg);border:1px solid var(--line)}
+.fchips{display:none}
+
+/* ---------- folha de ações ---------- */
+.sheetlist{display:flex;flex-direction:column;gap:2px;margin:0 -6px}
+.sheetlist button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;border:0;background:none;color:var(--fg);font:600 15px var(--f-body);text-align:left;padding:12px;border-radius:12px;cursor:pointer;min-height:50px;width:100%}
+.sheetlist button small{display:block;font-weight:400;color:var(--muted);font-size:.84rem}
+.sheetlist button:hover{background:var(--surface-2)}
+.sheetlist button.danger{color:var(--danger)}
+.sheetlist button[aria-current="true"]{background:var(--accent-soft)}
+.pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:46vh;overflow-y:auto}
+.pickgrid button{border:1px solid var(--line);background:repeating-conic-gradient(var(--surface-2) 0 25%,var(--surface) 0 50%) 0 0/14px 14px;border-radius:10px;padding:0;cursor:pointer;overflow:hidden;aspect-ratio:3/4}
+.pickgrid button:hover{border-color:var(--fg)}
+.pickgrid img{width:100%;height:100%;object-fit:contain;display:block}
+
+/* ---------- editor ---------- */
 .ed-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ed-head .grow{flex:1;min-width:160px}
+.ed-head #edName{font:800 1.5rem/1 var(--f-display);letter-spacing:.01em;border-color:transparent;background:transparent;padding-left:6px}
+.ed-head #edName:hover,.ed-head #edName:focus{border-color:var(--line-2);background:var(--surface)}
 .saved{font-size:.85rem;color:var(--ok);font-weight:600}
-.editor{display:grid;grid-template-columns:240px minmax(0,1fr) 340px;gap:16px;align-items:start}
+body[data-view="editor"] main{margin-left:0;max-width:none;padding:18px clamp(12px,2vw,28px) 40px}
+body[data-view="editor"] .rail{display:none}
+.editor{display:grid;grid-template-columns:220px minmax(0,1fr) 350px;gap:18px;align-items:start}
 .strip{display:flex;flex-direction:column;gap:10px}
-.strip-list{display:flex;flex-direction:column;gap:10px}
-.sthumb{position:relative;border:2px solid transparent;border-radius:10px;padding:0;background:none;cursor:pointer;display:flex;gap:10px;align-items:center;text-align:left;color:var(--fg);font:inherit}
-.sthumb canvas{width:72px;aspect-ratio:9/16;border-radius:7px;background:var(--surface-2);display:block}
-.sthumb[aria-current="true"]{border-color:var(--accent)}
+.strip-list{display:flex;flex-direction:column;gap:8px}
+.sthumb{position:relative;border:1.5px solid transparent;border-radius:12px;padding:4px;background:none;cursor:pointer;display:flex;gap:12px;align-items:center;text-align:left;color:var(--fg);font:inherit}
+.sthumb:hover{background:var(--surface-2)}
+.sthumb canvas{width:64px;aspect-ratio:9/16;border-radius:8px;background:var(--surface-2);display:block}
+.sthumb[aria-current="true"]{border-color:var(--accent);background:var(--surface)}
 .sthumb .n{font-weight:700}
 .stage{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-#edCanvas{width:min(100%, calc((100vh - 260px) * 9 / 16));width:min(100%, calc((100dvh - 260px) * 9 / 16));min-width:240px;max-width:100%;aspect-ratio:9/16;
-  border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);touch-action:none;background:#222;display:block}
+#edCanvas{width:min(100%, calc((100vh - 210px) * 9 / 16));width:min(100%, calc((100dvh - 210px) * 9 / 16));min-width:240px;max-width:100%;aspect-ratio:9/16;
+  border-radius:16px;box-shadow:0 1px 0 var(--line),0 18px 40px -18px rgba(30,20,60,.45);touch-action:none;background:#222;display:block}
 .side{display:flex;flex-direction:column;gap:14px;min-width:0}
 .layers{display:flex;flex-direction:column;gap:6px}
-.lrow{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 10px;background:var(--surface)}
+.lrow{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:4px 4px 4px 10px;background:var(--surface)}
 .lrow[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .lrow .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;padding:8px 0;font-weight:500}
-.lrow .ico{font-size:.7rem;font-weight:800;letter-spacing:.06em;color:var(--muted);width:42px}
-.lrow button{border:0;background:transparent;color:var(--fg);width:38px;height:38px;border-radius:8px;cursor:pointer;font-size:16px}
+.lrow .ico{font-size:.72rem;font-weight:700;color:var(--muted);width:52px}
+.lrow button{border:0;background:transparent;color:var(--fg);width:38px;height:38px;border-radius:8px;cursor:pointer;font-size:15px}
 .lrow button:hover{background:var(--surface-2)}
 .toolbar{display:flex;gap:10px 18px;flex-wrap:wrap;justify-content:center}
 .tgroup{display:flex;flex-direction:column;gap:4px;align-items:center}
 .tgroup .row{gap:6px;justify-content:center}
-#propPanel{gap:0;padding-top:12px}
+#propPanel{gap:0;padding-top:14px}
 #propPanel>*+*{margin-top:12px}
 .ph{display:flex;flex-direction:column;gap:8px}
 .ph .back{align-self:flex-start}
+.ph .label{font:800 1.35rem/1 var(--f-display);color:var(--fg);letter-spacing:.01em}
 .sec{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
-.sec h4{margin:0;font:700 1rem var(--f-display)}
+.sec h4{margin:0;font:700 .98rem var(--f-body)}
 details.more{border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--surface)}
 details.more summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer;list-style:none;gap:8px}
 details.more summary::-webkit-details-marker{display:none}
-details.more summary::after{content:"▾";margin-left:auto;color:var(--muted)}
-details.more[open] summary::after{content:"▴"}
+details.more summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 4px 4px auto;transition:transform .15s}
+details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .more-b{display:flex;flex-direction:column;gap:12px;padding-bottom:14px}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
 .igs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .igs button{min-height:44px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);border-radius:10px;font-size:16px;cursor:pointer;padding:4px 6px}
-.igs button:hover{border-color:var(--accent)}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.igs button:hover{border-color:var(--fg)}
 .ph-row{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .icons{display:flex;gap:6px}
-.icons .btn{min-width:44px;padding:0 10px}
+.icons .btn{min-width:42px;padding:0 10px}
 .opt{display:flex;gap:6px;align-items:center}
 .opt input{flex:1}
 .opt button{flex:none;width:44px;padding:0}
 @media (min-width:721px){ #tAdd{display:none} }
 .sw{display:flex;flex-wrap:wrap;gap:8px}
-.sw button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw button{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
 .sw button[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:2px}
 
-/* gerar */
+/* ---------- gerar ---------- */
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
-.previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-.pv{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:10px}
-.pv canvas{width:100%;aspect-ratio:9/16;border-radius:10px;background:#222;touch-action:none;cursor:grab;display:block;max-width:100%}
+.steps .label{font:800 1.3rem/1 var(--f-display);color:var(--fg);letter-spacing:.01em}
+.previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.pv{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px;display:flex;flex-direction:column;gap:10px}
+.pv canvas{width:100%;aspect-ratio:9/16;border-radius:12px;background:#222;touch-action:none;cursor:grab;display:block;max-width:100%}
 .pv .t{display:flex;justify-content:space-between;align-items:center;font-weight:700}
-.tag{font-size:.75rem;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
-.outs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
-.out{display:flex;flex-direction:column;gap:6px}
-.out img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:var(--surface-2)}
-.out span{font-size:.8rem;color:var(--muted);word-break:break-all}
-
-/* histórico */
-.hist{display:flex;flex-direction:column;gap:10px}
-.hrow .thumbs{display:flex;gap:4px;width:max-content}
-.hrow .thumbs>*{flex:none;width:64px;height:auto}
-.hrow img.th{width:64px;aspect-ratio:9/16;object-fit:cover;border-radius:6px;background:var(--surface-2);display:block}
 .pv .t label{display:flex;align-items:center;gap:8px;cursor:pointer}
 .pv .t input{width:22px;height:22px;accent-color:var(--accent)}
 .pv.off canvas{opacity:.35}
+.tag{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.outs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.out{display:flex;flex-direction:column;gap:6px}
+.out img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:10px;background:var(--surface-2)}
+.out span{font-size:.8rem;color:var(--muted);word-break:break-all}
+
+/* ---------- prontos ---------- */
+.hist{display:flex;flex-direction:column;gap:10px}
+.hrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 16px}
+.hrow .thumbs{display:flex;gap:4px;width:max-content}
+.hrow .thumbs>*{flex:none;width:58px;height:auto}
+.hrow img.th,.hrow canvas{width:58px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:var(--surface-2);display:block}
+.hrow .who{font-weight:700}
+.hrow .when{font-variant-numeric:tabular-nums}
+
+/* ---------- janelas e avisos ---------- */
 .stpick{display:flex;flex-wrap:wrap;gap:4px 16px}
-.pickbar{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:45;background:var(--accent);color:var(--accent-fg);
-  padding:8px 8px 8px 16px;border-radius:999px;display:flex;gap:10px;align-items:center;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:calc(100% - 24px)}
-.pickbar .btn{min-height:38px;background:var(--surface);color:var(--fg);border-color:transparent}
+.pickbar{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:45;background:var(--fg);color:var(--bg);
+  padding:8px 8px 8px 16px;border-radius:999px;display:flex;gap:10px;align-items:center;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100% - 24px)}
+.pickbar .btn{min-height:38px;background:var(--bg);color:var(--fg);border-color:transparent}
 .dl-choice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;white-space:normal;padding:12px 16px;height:auto}
-.dl-choice small{font-weight:500;color:var(--muted);font-size:.85rem}
+.dl-choice small{font-weight:400;color:var(--muted);font-size:.85rem}
 .btn.primary.dl-choice small{color:inherit;opacity:.85}
 .dl-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px;max-height:44vh;overflow-y:auto}
 .dl-files .out img{border:1px solid var(--line)}
 .dl-files .out img.tr{background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/16px 16px}
-.dl-box{max-width:560px;max-height:min(90vh,90dvh);overflow-y:auto}
-.hrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
-.hrow canvas{width:64px;aspect-ratio:9/16;border-radius:6px;background:var(--surface-2)}
-.hrow .who{font-weight:700}
-.hrow .when{font-variant-numeric:tabular-nums}
-
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
-.modal-box{background:var(--surface);border-radius:16px;padding:20px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:16px}
+.modal{position:fixed;inset:0;background:rgba(14,8,28,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px;backdrop-filter:blur(3px)}
+.modal-box{background:var(--surface);border-radius:22px;padding:22px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:16px;
+  max-height:min(90vh,90dvh);overflow-y:auto;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+.modal-box h2{font-size:1.9rem}
 .modal-box .row{justify-content:flex-end}
-.help-box{max-width:640px;max-height:min(86vh,86dvh);overflow-y:auto}
+.dl-box{max-width:560px}
+.help-box{max-width:640px;max-height:min(86vh,86dvh)}
 .help-box ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:12px}
-.help-box li::marker{font-weight:800;color:var(--accent)}
+.help-box li::marker{font-weight:700;color:var(--accent)}
 .help-box h3{margin-top:4px}
-.help-box b{color:var(--accent)}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:60;max-width:calc(100% - 32px)}
-.busy{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:55;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1.1rem}
+.help-box b{color:var(--accent-ink)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;max-width:calc(100% - 32px);box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.busy{position:fixed;inset:0;background:rgba(14,8,28,.5);z-index:55;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:1.05rem;padding:20px;text-align:center;backdrop-filter:blur(2px)}
 
-@media (max-width:1100px){ .editor{grid-template-columns:200px minmax(0,1fr)} .editor .side{grid-column:1 / -1} }
+@media (max-width:1180px){ .editor{grid-template-columns:200px minmax(0,1fr)} .editor .side{grid-column:1 / -1} .creates{grid-template-columns:1fr 1fr} }
 #propPanel.flash{box-shadow:0 0 0 3px var(--accent)}
 .ednav{display:none}
-@media (max-width:720px){
-  body[data-view="editor"] .top{display:none}
-  body[data-view="editor"]::before{background:var(--bg)}
+
+/* ---------- celular ---------- */
+@media (max-width:820px){
+  .rail{display:none}
+  .topbar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:30;background:var(--bg);
+    padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+  .topbar .brand{padding:0;font-size:1.35rem;margin-right:auto}
+  main{margin-left:0;padding:8px max(16px,env(safe-area-inset-right,0px)) calc(96px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);
+    padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+  .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--muted);font:600 11.5px var(--f-body);min-height:54px;border-radius:12px;cursor:pointer;justify-content:center;position:relative}
+  .tabbar svg{width:22px;height:22px}
+  .tabbar button[aria-current="true"]{color:var(--fg)}
+  .tabbar button[aria-current="true"]::before{content:"";position:absolute;top:-7px;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+  body[data-view="editor"] .topbar,body[data-view="editor"] .tabbar{display:none}
+  .hero h1{font-size:clamp(2.6rem,12vw,3.4rem)}
+  .creates{grid-template-columns:1fr 1fr;gap:10px}
+  .create{min-height:0;padding:14px;gap:8px}
+  .create b{font-size:1.3rem}
+  .create span{font-size:.82rem}
+  .create .shape{height:34px} .create .shape i{width:19px;height:34px} .create .shape.img i{width:34px;height:26px}
+  .create.main{grid-column:1 / -1}
+  .lib{grid-template-columns:minmax(0,1fr);gap:14px}
+  .folders{display:none}
+  .fchips{display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
+  .fchips::-webkit-scrollbar{display:none}
+  .fchips button{flex:none;border:1px solid var(--line-2);background:var(--surface);color:var(--fg);font:600 14px var(--f-body);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px;white-space:nowrap}
+  .fchips button[aria-current="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+  .libhead{flex-direction:column;align-items:stretch;gap:12px}
+  .libhead .row{min-width:0;justify-content:stretch;flex-wrap:nowrap}
+  .libhead input[type=search]{max-width:none;flex:1}
+  .libhead [data-new]{display:none}
+  .libbar .seg{width:100%;overflow-x:auto}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}
+  .tile.seq{grid-column:1 / -1}
+  .tile .acts .btn.sm{padding:0 8px}
+
   body[data-view="editor"] main{padding-block:8px calc(80px + env(safe-area-inset-bottom,0px))}
   body[data-view="editor"] #v-editor{gap:8px}
   .ed-head{flex-wrap:nowrap;gap:6px}
   .ed-head .btn{padding:0 12px}
   .ed-head .grow{min-width:0}
+  .ed-head #edName{font-size:1.2rem}
   .ed-head .lbl,#edSaved,#edUndo,#edRedo,.stage .hint{display:none}
   .editor .strip,.editor .toolbar,#propPanel,#layersPanel{display:none}
   body[data-sheet="stories"] .editor .strip,body[data-sheet="add"] .editor .toolbar,
   body[data-sheet="edit"] #propPanel,body[data-sheet="layers"] #layersPanel{
     display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));
     max-height:44vh;max-height:44dvh;overflow-y:auto;z-index:35;background:var(--surface);margin:0;
-    border:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.22);
+    border:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:0 -12px 30px rgba(0,0,0,.22);
     padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
   body[data-sheet="add"] .editor .toolbar{gap:14px;align-items:stretch}
   body[data-sheet="add"] .tgroup{align-items:stretch}
   body[data-sheet="add"] .tgroup .row{display:grid;grid-template-columns:1fr 1fr}
-  .ednav{display:none}
   body[data-view="editor"] .ednav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:36;background:var(--surface);border-top:1px solid var(--line);
     padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));gap:4px}
   .ednav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;color:var(--fg);
     font:600 12px var(--f-body);min-height:52px;border-radius:12px;cursor:pointer;padding:0}
-  .ednav button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+  .ednav button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink)}
   .ednav button:disabled{opacity:.4}
   .ednav .ic{font-size:20px;line-height:1}
   body[data-view="editor"] #edCanvas{width:min(100%, calc((100vh - 150px) * 9 / 16));width:min(100%, calc((100dvh - 150px - var(--sheet,0px)) * 9 / 16));min-width:0}
   body[data-sheet="stories"],body[data-sheet="add"],body[data-sheet="edit"],body[data-sheet="layers"]{--sheet:44dvh}
-
-  .top .wrap{gap:8px} .tabs{width:100%} .tabs button{flex:1;padding:10px 6px}
   .editor{grid-template-columns:minmax(0,1fr)}
   .strip{order:2} .stage{order:1} .side{order:3}
   .strip-list{flex-direction:row;overflow-x:auto;padding-bottom:4px}
   .sthumb{flex-direction:column;gap:4px;flex:none}
-  .sthumb canvas{width:62px}
-  #edCanvas{width:min(100%, calc((100dvh - 200px) * 9 / 16))}
+  .sthumb canvas{width:58px}
   .hrow{grid-template-columns:auto minmax(0,1fr)} .hrow .row{grid-column:1 / -1}
-  .hrow canvas,.hrow img.th{width:52px} .hrow .thumbs>:nth-child(n+2){display:none}
+  .hrow .thumbs>:nth-child(n+2){display:none}
+  .modal{align-items:flex-end;padding:0}
+  .modal-box{border-radius:22px 22px 0 0;max-width:none;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.hero .segs i::after{transform:none}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <div class="brand"><i aria-hidden="true"></i>Gerador de Stories</div>
-  <button class="btn sm" id="btnHelp">Como usar</button>
-  <nav class="tabs" aria-label="Seções">
-    <button data-view="modelos" aria-current="true" title="Seus modelos e atalhos">Início</button>
-    <button data-view="gerar" title="Colocar as fotos da influencer num modelo e baixar">Gerar</button>
-    <button data-view="historico" title="Imagens já prontas, para baixar de novo">Salvos</button>
+<aside class="rail" aria-label="Menu">
+  <a class="brand" href="#" data-go="modelos"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Estúdio de Stories</a>
+  <button class="btn primary newbtn" data-new><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Criar</button>
+  <nav class="navl tabs" aria-label="Seções">
+    <button data-view="modelos" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>Início</button>
+    <button data-view="biblioteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="16" rx="1.5"/><path d="m17.5 5.5 3 14"/></svg>Biblioteca</button>
+    <button data-view="gerar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 17c.8-2 2-3 3.5-3s2.7 1 3.5 3"/></svg>Gerar</button>
+    <button data-view="historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v6h16v-6"/><path d="M12 3v11"/><path d="m8 10 4 4 4-4"/></svg>Prontos</button>
   </nav>
-</div></header>
+  <div class="foot"><p class="cloudpill" id="cloudPill"></p><button class="btn sm ghost" id="btnHelp">Como usar</button></div>
+</aside>
+<header class="topbar"><a class="brand" href="#" data-go="modelos"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Estúdio</a>
+  <button class="btn sm ghost" id="btnHelp2">Como usar</button><button class="btn sm primary" data-new><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Criar</button></header>
 
-<main class="wrap">
-  <!-- MODELOS -->
+<main>
+  <!-- INÍCIO -->
   <section id="v-modelos" class="view">
-    <div class="hello"><h2>O que você quer fazer?</h2>
-      <p class="muted">Primeiro você monta um <b>modelo</b> (os prints, textos e enquetes de cada story). Depois usa esse modelo para <b>gerar</b> os stories de cada influencer, só trocando a foto.</p></div>
-    <div class="starts">
-      <button class="start" id="btnNovo"><span class="ic">＋</span><b>Criar um modelo</b><span>Monte a sequência de stories com prints, textos, enquetes e quadros de foto. Fica salvo para usar sempre.</span></button>
-      <button class="start main" id="goGen"><span class="ic">✦</span><b>Gerar para uma influencer</b><span>Escolha um modelo, coloque a foto dela em cada story e baixe os stories prontos.</span></button>
-      <button class="start" id="goSaved"><span class="ic">▣</span><b>Ver o que já fiz</b><span>Todos os stories que você já gerou ou baixou, guardados para baixar de novo.</span></button>
+    <div class="hero">
+      <div class="segs" aria-hidden="true"><i></i><i></i><i></i></div>
+      <h1>O que vamos criar hoje?</h1>
+      <p>Monte sequências e stories, guarde tudo na biblioteca da equipe e gere para cada influencer trocando só a foto.</p>
     </div>
-    <div class="shead"><div><h3>Modelos <span class="muted small" id="tplCount"></span></h3><span class="small muted cloudst" id="cloudSt"></span></div>
-      <div class="row"><input type="search" id="tplSearch" placeholder="Buscar modelo pelo nome" aria-label="Buscar modelo">
-      <label class="btn sm filebtn" title="Abrir um modelo que alguém te mandou">Recebi um modelo<input type="file" id="inImport2" accept=".json,application/json"></label></div></div>
-    <div id="tplCards" class="cards"></div>
-    <div class="shead" id="recentHead" hidden><h3>Últimos stories prontos</h3><button class="btn sm" id="seeAll">Ver todos em Salvos</button></div>
+    <div class="creates">
+      <button class="create main" id="goGen"><span class="shape" aria-hidden="true"><i></i><i></i><i></i></span><b>Gerar para uma influencer</b><span>Escolha um projeto, coloque as fotos dela e baixe os stories prontos.</span></button>
+      <button class="create" data-new="seq"><span class="shape" aria-hidden="true"><i></i><i></i><i></i></span><b>Sequência</b><span>Vários stories em ordem, com prints, textos e enquetes.</span></button>
+      <button class="create" data-new="one"><span class="shape" aria-hidden="true"><i></i></span><b>Story único</b><span>Um story só: um aviso, um print, uma imagem.</span></button>
+      <label class="create filebtn"><span class="shape img" aria-hidden="true"><i></i></span><b>Enviar imagens</b><span>Guarde prints e fotos na biblioteca para usar depois.</span><input type="file" id="homeUp" accept="image/*" multiple></label>
+    </div>
+    <div class="shead"><h2>Continuar de onde parou</h2><button class="btn sm" data-go="biblioteca">Abrir a biblioteca</button></div>
+    <div class="grid" id="homeRecent"></div>
+    <div class="shead" id="recentHead" hidden><h2>Prontos recentes</h2><button class="btn sm" id="seeAll">Ver todos</button></div>
     <div class="recent" id="recent"></div>
-    <details class="more" style="margin-top:10px"><summary>Backup: levar os modelos para outro aparelho</summary><div class="more-b">
-      <p class="small muted">Os modelos ficam guardados só neste aparelho e navegador. Para usar em outro (ex.: do computador para o celular), exporte aqui e importe lá.</p>
+  </section>
+
+  <!-- BIBLIOTECA -->
+  <section id="v-biblioteca" class="view" hidden>
+    <div class="libhead"><h1>Biblioteca</h1>
+      <div class="row"><input type="search" id="tplSearch" placeholder="Buscar por nome" aria-label="Buscar na biblioteca">
+        <label class="btn filebtn">Enviar imagens<input type="file" id="libUp" accept="image/*" multiple></label>
+        <button class="btn primary" data-new><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Criar</button></div></div>
+    <div class="lib">
+      <nav class="folders" id="folderList" aria-label="Pastas"></nav>
+      <div class="libmain">
+        <div class="fchips" id="folderChips"></div>
+        <div class="libbar"><div class="libtitle"><h2 id="libTitle">Tudo</h2><span class="muted small" id="tplCount"></span></div>
+          <div class="seg" id="libKinds"><button data-k="all" aria-pressed="true">Tudo</button><button data-k="seq" aria-pressed="false">Sequências</button><button data-k="one" aria-pressed="false">Stories</button><button data-k="img" aria-pressed="false">Imagens</button></div></div>
+        <p class="small muted" id="cloudSt"></p>
+        <div class="grid" id="tplCards"></div>
+      </div>
+    </div>
+    <details class="more"><summary>Backup e arquivos</summary><div class="more-b">
+      <p class="small muted">Para levar tudo para outro aparelho sem a nuvem, ou abrir um projeto que alguém te mandou como arquivo.</p>
       <div class="row"><button class="btn" id="btnBackup">Exportar backup</button>
-      <label class="btn filebtn">Importar backup<input type="file" id="inImport" accept=".json,application/json"></label></div></div></details>
+      <label class="btn filebtn">Importar backup<input type="file" id="inImport" accept=".json,application/json"></label>
+      <label class="btn filebtn">Recebi um projeto<input type="file" id="inImport2" accept=".json,application/json"></label></div></div></details>
   </section>
 
   <!-- EDITOR -->
   <section id="v-editor" class="view" hidden>
     <div class="ed-head">
-      <button class="btn" id="edBack" aria-label="Voltar para o início">←<span class="lbl"> Início</span></button>
+      <button class="btn" id="edBack" aria-label="Voltar para a biblioteca">←<span class="lbl">Biblioteca</span></button>
       <div class="grow"><input type="text" id="edName" aria-label="Nome do modelo"></div>
       <span class="saved" id="edSaved"></span>
       <button class="btn sm" id="edUndo" title="Desfazer">↶ Desfazer</button>
       <button class="btn sm" id="edRedo" title="Refazer">↷ Refazer</button>
-      <button class="btn" id="edSave" title="Salvar modelo">💾<span class="lbl"> Salvar</span></button>
-      <button class="btn" id="edDl" title="Baixar os stories">⬇<span class="lbl"> Baixar</span></button>
-      <button class="btn primary" id="edUse" title="Gerar para uma influencer">Gerar<span class="lbl"> p/ influencer</span> →</button>
+      <button class="btn" id="edSave" title="Salvar modelo">💾<span class="lbl">Salvar</span></button>
+      <button class="btn" id="edDl" title="Baixar os stories">⬇<span class="lbl">Baixar</span></button>
+      <button class="btn primary" id="edUse" title="Gerar para uma influencer">Gerar<span class="lbl">para influencer</span></button>
     </div>
     <div class="editor">
       <div class="strip">
-        <span class="label">Stories da sequência</span>
+        <span class="label">Stories</span>
         <div class="strip-list" id="strip"></div>
         <button class="btn sm" id="addStory">+ Story</button>
       </div>
@@ -325,7 +472,7 @@ details.more[open] summary::after{content:"▴"}
         <div class="toolbar">
           <div class="tgroup" id="tAdd"><span class="label">Adicionar</span><div class="row">
             <button class="btn sm" id="addText">Texto</button>
-            <label class="btn sm filebtn">Imagem<input type="file" id="inLayerImg" accept="image/*"></label>
+            <button class="btn sm" id="addImg">Imagem</button><input type="file" id="inLayerImg" accept="image/*" hidden>
             <button class="btn sm" id="addPoll">Enquete</button>
             <button class="btn sm" id="addFrame">Quadro de foto</button>
             <button class="btn sm" id="addLink">Lugar do link</button></div></div>
@@ -348,20 +495,20 @@ details.more[open] summary::after{content:"▴"}
 
   <!-- GERAR -->
   <section id="v-gerar" class="view" hidden>
-    <div class="row" style="justify-content:space-between"><h2>Gerar para uma influencer</h2>
-      <button class="btn" id="gBack">← Voltar ao editor</button></div>
+    <div class="libhead"><h1>Gerar para uma influencer</h1>
+      <button class="btn" id="gBack">Abrir no editor</button></div>
     <div class="steps">
       <div class="panel">
-        <span class="label">1 · Modelo</span>
-        <label class="field"><span>Sequência</span><select id="gTpl"></select></label>
+        <span class="label">1. Projeto</span>
+        <label class="field"><span>Sequência ou story</span><select id="gTpl"></select></label>
       </div>
       <div class="panel">
-        <span class="label">2 · Influencer</span>
+        <span class="label">2. Influencer</span>
         <label class="field"><span>Nome (preenche {nome} nos textos e nos arquivos)</span><input type="text" id="gNome" placeholder="Ex.: Ana Souza" autocomplete="off"></label>
         <label class="field"><span>Link (opcional, preenche {link})</span><input type="url" id="gLink" placeholder="https://..." autocomplete="off"></label>
       </div>
       <div class="panel">
-        <span class="label">3 · Foto</span>
+        <span class="label">3. Fotos</span>
         <label class="btn filebtn full">Escolher várias fotos de uma vez<input type="file" id="gFoto" accept="image/*" multiple></label>
         <p class="small muted" id="gFotoInfo">Opcional. Cada story abaixo tem o seu botão de foto. Aqui você escolhe várias de uma vez: uma por story, na ordem.</p>
       </div>
@@ -373,7 +520,7 @@ details.more[open] summary::after{content:"▴"}
     <p class="small muted">Arraste a foto para posicionar. Use o controle de zoom abaixo de cada story.</p>
     <div class="previews" id="gPreviews"></div>
     <div class="panel">
-      <span class="label">4 · Exportar (1080 × 1920 PNG)</span>
+      <span class="label">4. Gerar as imagens</span><p class="small muted">PNG em 1080 × 1920, o tamanho do story.</p>
       <div class="row">
         <button class="btn primary" id="gPrep">Gerar e salvar imagens</button>
         <button class="btn" id="gShare" hidden>Compartilhar</button>
@@ -386,39 +533,41 @@ details.more[open] summary::after{content:"▴"}
 
   <!-- HISTÓRICO -->
   <section id="v-historico" class="view" hidden>
-    <div class="hello"><h2>Salvos</h2><p class="muted">Seus modelos e todos os stories que você já gerou ou baixou. Toque em <b>Ver e baixar</b> para baixar de novo.</p></div>
-    <div class="seg" id="svTabs" style="max-width:520px"><button data-t="modelos" aria-pressed="true">Modelos</button><button data-t="imagens" aria-pressed="false">Imagens prontas</button></div>
+    <div class="hero" style="gap:8px"><h1>Prontos</h1><p>Os stories que você já gerou ou baixou ficam aqui, neste aparelho, para baixar de novo.</p></div>
     <div class="hist" id="histList"></div>
   </section>
 </main>
+<nav class="tabbar" aria-label="Seções">
+  <button data-view="modelos" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>Início</button>
+  <button data-view="biblioteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="16" rx="1.5"/><path d="m17.5 5.5 3 14"/></svg>Biblioteca</button>
+  <button data-view="gerar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 17c.8-2 2-3 3.5-3s2.7 1 3.5 3"/></svg>Gerar</button>
+  <button data-view="historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v6h16v-6"/><path d="M12 3v11"/><path d="m8 10 4 4 4-4"/></svg>Prontos</button>
+</nav>
 
 <div class="modal" id="help" hidden><div class="modal-box help-box" role="dialog" aria-modal="true" aria-labelledby="helpT">
   <h2 id="helpT">Como usar</h2>
-  <h3>Parte 1 · Montar o modelo (uma vez só)</h3>
+  <h3>Criar</h3>
   <ol>
-    <li>Em <b>Início</b>, toque em <b>Criar um modelo</b> e dê um nome a ele.</li>
-    <li>Escolha o story (no celular, em <b>Stories</b>). Sem nada selecionado, o painel mostra 3 passos:
-      <b>1 · Fundo</b> (foto da influencer ou imagem fixa), <b>2 · Print por cima</b> e <b>3 · Adicionar</b> (texto, imagem, enquete, quadro de foto, lugar do link).</li>
-    <li>Cada story é independente: a foto de teste, o print e as camadas de um não mudam os outros.</li>
-    <li><b>Print:</b> escolha vários de uma vez e cada um vai para um story, na ordem. Ele entra igual ao arquivo enviado e fica <b>travado</b>. Se quiser apagar o fundo preto, selecione o print e toque em <b>Sem fundo</b>. Para mexer, toque no <b>🔒</b> em <b>Camadas</b>. Em <b>✂️ Recortar</b> você separa ou apaga um pedaço.</li>
-    <li><b>Enquete:</b> escreva a pergunta e as opções (lista ou Sim/Não). Ela pode sair na imagem ou só marcar o lugar onde a influencer põe a enquete de verdade.</li>
-    <li><b>Quadro de foto:</b> toque em <b>Quadro</b> e em <b>Escolher a foto no print</b>. O app marca as fotos que achou dentro do print (ex.: a miniatura do "Respondeu ao seu story") e você toca na que quer: o quadro sai do tamanho dela, já que cada uma pode ter um tamanho. Para pôr em todas, use <b>Encaixar em todas as fotos</b>. Na hora de gerar, cada quadro tem <b>Trocar foto</b>.</li>
-    <li>Escreva <b>{nome}</b> nos textos onde o nome da influencer deve aparecer. As faixas azuis são as partes que o Instagram cobre.</li>
-    <li>O modelo salva sozinho a cada mudança. Em <b>💾 Salvar</b> você dá o nome ou cria um <b>novo modelo</b> a partir deste. Depois, para usar, é só pôr a foto de fundo de cada story. Para baixar direto do editor, toque em <b>⬇ Baixar</b>: com a foto de teste ou só as camadas (fundo transparente), e marcar quais stories quer.</li>
+    <li>Toque em <b>Criar</b> e escolha <b>Sequência</b> (vários stories em ordem) ou <b>Story único</b>. Dê um nome e, se quiser, uma pasta.</li>
+    <li>No editor, cada story tem 3 passos: <b>1 Fundo</b> (foto da influencer ou imagem fixa), <b>2 Print por cima</b> e <b>3 Adicionar</b> (texto, imagem, enquete, quadro de foto, lugar do link).</li>
+    <li>O print entra igual ao arquivo enviado e fica travado. Para apagar o fundo preto, selecione o print e toque em <b>Sem fundo</b>. Em <b>Recortar</b> você separa ou apaga um pedaço.</li>
+    <li><b>Quadro de foto:</b> toque em <b>Quadro</b> e em <b>Escolher a foto no print</b>. O app marca as fotos que achou no print e o quadro sai do tamanho da que você tocar. Ele fica preso ao print.</li>
+    <li>Escreva <b>{nome}</b> nos textos onde entra o nome da influencer. As faixas azuis são as partes que o Instagram cobre.</li>
   </ol>
-  <h3>Parte 2 · Gerar para uma influencer</h3>
+  <h3>Guardar e organizar</h3>
   <ol>
-    <li>Toque em <b>Gerar p/ influencer</b> (ou na aba <b>Gerar</b>) e escreva o <b>nome</b>.</li>
-    <li>Em cada story, toque em <b>📷 Escolher foto deste story</b>. Se o story já tem foto no modelo, ela é usada até você trocar. Para escolher todas de uma vez, use <b>Escolher várias fotos de uma vez</b>.</li>
-    <li>Arraste a foto para enquadrar e use o <b>Zoom</b>. Depois toque em <b>Gerar e salvar imagens</b> e <b>Compartilhar</b> ou <b>Baixar (.zip)</b>.</li>
+    <li>Tudo salva sozinho. Em <b>Salvar</b> você muda o nome e a pasta, ou cria um <b>novo</b> a partir deste.</li>
+    <li>Na <b>Biblioteca</b> ficam as sequências, os stories e as imagens, separados em pastas. O botão de mais ações de cada item move, renomeia, duplica, baixa ou exclui.</li>
+    <li><b>Enviar imagens</b> guarda prints e fotos na biblioteca. Depois é só usar em <b>Imagem</b> no editor ou tocar em <b>Criar story</b> na própria imagem.</li>
+    <li>A biblioteca é da equipe: o que alguém salva aparece para todo mundo. Excluir também exclui para todos.</li>
   </ol>
-  <h3>Dicas</h3>
+  <h3>Gerar para uma influencer</h3>
   <ol>
-    <li>Em <b>Salvos</b> ficam os seus modelos e todas as imagens que você já baixou ou gerou, para baixar de novo.</li>
-    <li><b>Modelos da equipe:</b> todo modelo que alguém salva vai para todo mundo que usa o site. Excluir também exclui para todos. Para mandar para alguém de fora, use <b>↗ Enviar</b>: a pessoa abre em <b>Recebi um modelo</b>.</li>
-    <li>Tudo fica salvo neste aparelho. Para levar a outro, use <b>Exportar backup</b> e <b>Importar backup</b>.</li>
-    <li>Use o print original do celular. Arquivos que passaram pelo WhatsApp perdem qualidade (envie como <b>Documento</b>).</li>
+    <li>Toque em <b>Gerar</b>, escolha o projeto e escreva o nome dela.</li>
+    <li>Em cada story, toque em <b>Escolher foto deste story</b>, arraste para enquadrar e use o zoom.</li>
+    <li>Toque em <b>Gerar e salvar imagens</b>. Os stories ficam em <b>Prontos</b> para compartilhar ou baixar.</li>
   </ol>
+  <p class="small muted">Dica: use o print original do celular. Arquivos que passaram pelo WhatsApp perdem qualidade (envie como Documento).</p>
   <div class="row"><button class="btn primary" id="helpOk">Entendi</button></div>
 </div></div>
 <div class="modal" id="dlModal" hidden><div class="modal-box dl-box" role="dialog" aria-modal="true" aria-labelledby="dlT">
@@ -473,18 +622,20 @@ const slug = s => (s || 'influencer').normalize('NFD').replace(/[̀-ͯ]/g, '').t
 const fill = (t, v) => String(t || '').replace(/\{nome\}/gi, v.nome || '{nome}').replace(/\{link\}/gi, v.link || '{link}');
 
 /* ---------------- banco local (IndexedDB, com memória de reserva) ---------------- */
+/* o que vai para a nuvem da equipe: projetos, pastas e imagens da biblioteca */
+const COLS = { templates: { c: 'template', list: 'templates', del: 'deleted' }, folders: { c: 'folder', list: 'folders', del: 'deletedFolders' }, assets: { c: 'asset', list: 'assets', del: 'deletedAssets' } };
 const DB = {
   db: null, mem: null,
   async open() {
     try {
       await new Promise((res, rej) => {
-        const r = indexedDB.open('gerador-stories', 1);
-        r.onupgradeneeded = () => { const d = r.result; for (const s of ['templates', 'images', 'history']) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id' }); };
+        const r = indexedDB.open('gerador-stories', 2);
+        r.onupgradeneeded = () => { const d = r.result; for (const s of ['templates', 'images', 'history', 'folders', 'assets']) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id' }); };
         r.onsuccess = () => { this.db = r.result; res(); };
         r.onerror = () => rej(r.error);
       });
     } catch (e) {
-      this.mem = { templates: new Map(), images: new Map(), history: new Map() };
+      this.mem = { templates: new Map(), images: new Map(), history: new Map(), folders: new Map(), assets: new Map() };
       toast('Armazenamento local indisponível: nada será salvo ao fechar.');
     }
   },
@@ -497,8 +648,8 @@ const DB = {
   },
   get(s, id) { return this.req(s, 'readonly', (o, m) => m ? o.get(id) : o.get(id)); },
   all(s) { return this.req(s, 'readonly', (o, m) => m ? [...o.values()] : o.getAll()); },
-  put(s, v, quiet) { const r = this.req(s, 'readwrite', (o, m) => m ? o.set(v.id, v) : o.put(v)); if (s === 'templates' && !quiet) r.then(() => queuePush(v.id)); return r; },
-  del(s, id, quiet) { const r = this.req(s, 'readwrite', (o, m) => m ? o.delete(id) : o.delete(id)); if (s === 'templates' && !quiet) r.then(() => cloudDelete(id)); return r; }
+  put(s, v, quiet) { const r = this.req(s, 'readwrite', (o, m) => m ? o.set(v.id, v) : o.put(v)); if (COLS[s] && !quiet) r.then(() => queuePush(s, v.id)); return r; },
+  del(s, id, quiet) { const r = this.req(s, 'readwrite', (o, m) => m ? o.delete(id) : o.delete(id)); if (COLS[s] && !quiet) r.then(() => cloudDelete(s, id)); return r; }
 };
 
 /* ---------------- imagens ---------------- */
@@ -643,9 +794,9 @@ function linkLayer() { return { id: uid(), type: 'link', x: 540, y: 1480, w: 560
 function newStory(mode = 'foto') {
   return { id: uid(), mode, bgImageId: null, refImageId: null, refOpacity: 0.5, refOnTop: false, layers: [publiLayer()] };
 }
-function newTemplate(name = 'Nova sequência') {
+function newTemplate(name = 'Nova sequência', n = 2) {
   const t = Date.now();
-  return { id: uid(), name, createdAt: t, updatedAt: t, sampleImageId: null, previewName: 'Ana', stories: [newStory(), newStory()] };
+  return { id: uid(), name, createdAt: t, updatedAt: t, sampleImageId: null, previewName: 'Ana', folderId: null, stories: Array.from({ length: n }, () => newStory()) };
 }
 
 /* ---------------- desenho ---------------- */
@@ -879,59 +1030,218 @@ function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 8000);
 }
 let current = 'modelos';
+const VIEWS = ['modelos', 'biblioteca', 'editor', 'gerar', 'historico'];
 function show(v) {
   current = v; document.body.dataset.view = v; if (v !== 'editor') { setSheet(''); if (typeof endPick === 'function' && E.pick) endPick(); }
-  for (const s of ['modelos', 'editor', 'gerar', 'historico']) $('#v-' + s).hidden = s !== v;
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', String(b.dataset.view === v || (v === 'editor' && b.dataset.view === 'modelos'))));
-  if (v === 'modelos') renderTplList();
+  for (const s of VIEWS) $('#v-' + s).hidden = s !== v;
+  document.querySelectorAll('.navl [data-view], .tabbar [data-view]').forEach(b => b.setAttribute('aria-current', String(b.dataset.view === v)));
+  if (v === 'modelos') renderHome();
+  if (v === 'biblioteca') renderLibrary();
   if (v === 'gerar') renderGerar();
   if (v === 'historico') renderHist();
   window.scrollTo(0, 0);
 }
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = async () => { if (current === 'editor') await saveNow(); show(b.dataset.view); });
+const go = async v => { if (current === 'editor') await saveNow(); show(v); };
+document.querySelectorAll('.navl [data-view], .tabbar [data-view]').forEach(b => b.onclick = () => go(b.dataset.view));
+document.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.go); });
 
-/* ---------------- lista de modelos ---------------- */
+/* ---------------- biblioteca: projetos (sequências e stories), imagens e pastas ---------------- */
 async function allTemplates() { return (await DB.all('templates')).sort((a, b) => b.updatedAt - a.updatedAt); }
+async function allAssets() { return (await DB.all('assets')).sort((a, b) => b.updatedAt - a.updatedAt); }
+async function allFolders() { return (await DB.all('folders')).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')); }
 const goGerar = id => { G.tplId = id; G.adj = {}; G.files = null; G.skip = new Set(); show('gerar'); };
-async function renderTplList() {
-  const all = await allTemplates(), q = ($('#tplSearch').value || '').trim().toLowerCase(), box = $('#tplCards');
-  const list = q ? all.filter(t => t.name.toLowerCase().includes(q)) : all;
-  $('#tplCount').textContent = all.length ? `(${all.length})` : '';
-  $('#tplSearch').hidden = all.length < 4;
-  if (!all.length) box.innerHTML = '<div class="empty">Você ainda não tem modelos. Toque em <b>Criar um modelo</b> para começar.</div>';
-  else if (!list.length) box.innerHTML = '<div class="empty">Nenhum modelo com esse nome.</div>';
-  else box.innerHTML = '';
-  for (const t of list) {
-    const c = document.createElement('div'); c.className = 'card';
-    c.innerHTML = `<div class="thumbs"></div><div class="meta"><h3>${esc(t.name)}</h3>
-      <span class="small muted">${t.stories.length} stories · editado ${new Date(t.updatedAt).toLocaleDateString('pt-BR')}</span></div>
+const LIB = { folder: 'all', kind: 'all' };
+const isSeq = t => t.stories.length > 1;
+const ICON = {
+  folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4l2 2.5h9A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>',
+  all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
+  loose: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+};
+const dateBR = t => new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
+const folderName = (fs, id) => (fs.find(f => f.id === id) || {}).name;
 
-      <div class="actions"><button class="btn primary" data-a="use" title="Pôr as fotos da influencer e baixar">Gerar</button><button class="btn" data-a="edit" title="Mudar prints, textos e enquetes">Editar</button></div>
-      <div class="acts4"><button class="btn sm" data-a="dl">⬇ Baixar</button><button class="btn sm" data-a="sh" title="Mandar este modelo para alguém de fora">↗ Enviar</button>
-      <button class="btn sm" data-a="ren">Renomear</button><button class="btn sm" data-a="dup">Duplicar</button>
-      <button class="btn sm danger wide" data-a="del">Excluir</button></div>`;
-    t.stories.slice(0, 4).forEach(st => { const cv = document.createElement('canvas'); c.querySelector('.thumbs').appendChild(cv); thumb(cv, st, t); });
-    c.querySelector('[data-a=use]').onclick = () => goGerar(t.id);
-    c.querySelector('[data-a=edit]').onclick = () => openEditor(t.id);
-    c.querySelector('[data-a=dl]').onclick = () => openDownload(t);
-    c.querySelector('[data-a=sh]').onclick = () => shareTemplate(t);
-    c.querySelector('[data-a=ren]').onclick = async () => { const n = await askName('Renomear modelo', t.name, 'Salvar'); if (!n) return;
-      t.name = n; t.updatedAt = Date.now(); await DB.put('templates', t); renderTplList(); toast('Nome alterado'); };
-    c.querySelector('[data-a=dup]').onclick = async () => {
-      const n = cloneTpl(t, t.name + ' (cópia)'); await DB.put('templates', n); renderTplList(); toast('Modelo duplicado');
-    };
-    c.querySelector('[data-a=del]').onclick = async () => { if (await ask(cloudOK ? `Excluir o modelo "${t.name}" para toda a equipe? Isso não pode ser desfeito.` : `Excluir o modelo "${t.name}"? Isso não pode ser desfeito.`)) { await DB.del('templates', t.id); renderTplList(); } };
-    box.appendChild(c);
-  }
+/* cartão de projeto: sequência mostra os stories lado a lado com a barrinha; story único fica em pé */
+function projectTile(t, fs) {
+  const seq = isSeq(t), el = document.createElement('div'); el.className = 'tile ' + (seq ? 'seq' : 'one');
+  const fname = folderName(fs, t.folderId);
+  el.innerHTML = `<div class="art" role="button" tabindex="0" aria-label="Abrir ${esc(t.name)} no editor">
+      ${seq ? `<div class="segs" aria-hidden="true">${t.stories.map(() => '<i></i>').join('')}</div>` : ''}<div class="fan"></div></div>
+    <div class="meta"><div class="tx"><h3>${esc(t.name)}</h3><p>${seq ? t.stories.length + ' stories' : 'Story único'}${fname ? ', em ' + esc(fname) : ''}. Editado ${dateBR(t.updatedAt)}</p></div></div>
+    <div class="acts"><button class="btn sm primary" data-a="use">Gerar</button><button class="btn sm" data-a="edit">Editar</button>
+      <button class="btn sm icon" data-a="more" aria-label="Mais ações para ${esc(t.name)}">${ICON.more}</button></div>`;
+  t.stories.slice(0, seq ? 4 : 1).forEach(st => { const cv = document.createElement('canvas'); el.querySelector('.fan').appendChild(cv); thumb(cv, st, t); });
+  const art = el.querySelector('.art'); art.onclick = () => openEditor(t.id); art.onkeydown = e => { if (e.key === 'Enter') openEditor(t.id); };
+  el.querySelector('[data-a=use]').onclick = () => goGerar(t.id);
+  el.querySelector('[data-a=edit]').onclick = () => openEditor(t.id);
+  el.querySelector('[data-a=more]').onclick = () => projectActions(t);
+  return el;
+}
+function assetTile(a, fs) {
+  const el = document.createElement('div'); el.className = 'tile img';
+  const fname = folderName(fs, a.folderId);
+  el.innerHTML = `<div class="art" role="button" tabindex="0" aria-label="Opções de ${esc(a.name)}"><img alt=""></div>
+    <div class="meta"><div class="tx"><h3>${esc(a.name)}</h3><p>Imagem${a.w ? ` ${a.w}×${a.h}` : ''}${fname ? ', em ' + esc(fname) : ''}</p></div></div>
+    <div class="acts"><button class="btn sm primary" data-a="story">Criar story</button><button class="btn sm icon" data-a="more" aria-label="Mais ações para ${esc(a.name)}">${ICON.more}</button></div>`;
+  loadImg(a.imageId).then(i => { if (i) el.querySelector('img').src = i.src; });
+  el.querySelector('.art').onclick = () => assetActions(a);
+  el.querySelector('[data-a=story]').onclick = () => storyFromAsset(a);
+  el.querySelector('[data-a=more]').onclick = () => assetActions(a);
+  return el;
+}
+async function renderHome() {
+  const [ts, fs] = await Promise.all([allTemplates(), allFolders()]), box = $('#homeRecent');
+  box.innerHTML = '';
+  if (!ts.length) box.innerHTML = '<div class="empty" style="grid-column:1/-1"><b>Nada por aqui ainda.</b><span>Crie uma sequência ou um story único para começar.</span></div>';
+  ts.slice(0, 5).forEach(t => box.appendChild(projectTile(t, fs)));
   renderRecent(); showCloud();
 }
+async function renderLibrary() {
+  const [ts, as, fs] = await Promise.all([allTemplates(), allAssets(), allFolders()]);
+  if (LIB.folder !== 'all' && LIB.folder !== 'none' && !fs.some(f => f.id === LIB.folder)) LIB.folder = 'all';
+  const q = ($('#tplSearch').value || '').trim().toLowerCase();
+  const inF = x => LIB.folder === 'all' || (LIB.folder === 'none' ? !x.folderId || !fs.some(f => f.id === x.folderId) : x.folderId === LIB.folder);
+  const cnt = id => ts.filter(x => id === 'none' ? !x.folderId || !fs.some(f => f.id === x.folderId) : id === 'all' || x.folderId === id).length
+    + as.filter(x => id === 'none' ? !x.folderId || !fs.some(f => f.id === x.folderId) : id === 'all' || x.folderId === id).length;
+  // pastas (coluna no computador, botões no celular)
+  const fl = $('#folderList'), fc = $('#folderChips');
+  const entries = [['all', 'Tudo', ICON.all], ['none', 'Sem pasta', ICON.loose], ...fs.map(f => [f.id, f.name, ICON.folder])];
+  fl.innerHTML = `<div class="fh"><span>Pastas</span><button class="btn sm ghost icon" id="fNew" aria-label="Nova pasta" title="Nova pasta">${ICON.plus}</button></div>`
+    + entries.map(([id, n, ic], k) => `${k === 2 ? '<div class="fsep"></div>' : ''}<button class="fbtn" data-f="${id}" aria-current="${LIB.folder === id}">${ic}<span class="nm">${esc(n)}</span><span class="n">${cnt(id)}</span></button>`).join('');
+  fc.innerHTML = entries.map(([id, n]) => `<button data-f="${id}" aria-current="${LIB.folder === id}">${esc(n)}</button>`).join('') + '<button id="fNew2">+ Pasta</button>';
+  document.querySelectorAll('#folderList [data-f], #folderChips [data-f]').forEach(b => b.onclick = () => { LIB.folder = b.dataset.f; renderLibrary(); });
+  $('#fNew').onclick = $('#fNew2').onclick = () => newFolder();
+  const cur = fs.find(f => f.id === LIB.folder);
+  $('#libTitle').textContent = LIB.folder === 'all' ? 'Tudo' : LIB.folder === 'none' ? 'Sem pasta' : cur.name;
+  // título da pasta: renomear / excluir
+  const old = $('#fMore'); if (old) old.remove();
+  if (cur) { const b = document.createElement('button'); b.className = 'btn sm icon ghost'; b.id = 'fMore'; b.innerHTML = ICON.more; b.setAttribute('aria-label', 'Ações da pasta'); b.onclick = () => folderActions(cur); $('#libTitle').after(b); }
+  $('#libKinds').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.k === LIB.kind)); b.onclick = () => { LIB.kind = b.dataset.k; renderLibrary(); }; });
+  let items = [];
+  if (LIB.kind !== 'img') items.push(...ts.filter(t => (LIB.kind === 'all' || (LIB.kind === 'seq') === isSeq(t))).map(t => ({ t, at: t.updatedAt })));
+  if (LIB.kind === 'all' || LIB.kind === 'img') items.push(...as.map(a => ({ a, at: a.updatedAt })));
+  items = items.filter(x => inF(x.t || x.a) && (!q || (x.t || x.a).name.toLowerCase().includes(q))).sort((x, y) => y.at - x.at);
+  $('#tplCount').textContent = items.length ? `${items.length} ${items.length === 1 ? 'item' : 'itens'}` : '';
+  const box = $('#tplCards'); box.innerHTML = '';
+  if (!items.length) {
+    box.innerHTML = `<div class="empty" style="grid-column:1/-1">${q ? '<b>Nada com esse nome.</b><span>Confira a busca ou procure em Tudo.</span>'
+      : LIB.kind === 'img' ? '<b>Nenhuma imagem aqui.</b><span>Envie prints e fotos para usar nos stories.</span>'
+      : '<b>Esta pasta está vazia.</b><span>Crie um projeto aqui ou mova algo para cá pelo botão de mais ações.</span>'}</div>`;
+  }
+  items.forEach(x => box.appendChild(x.t ? projectTile(x.t, fs) : assetTile(x.a, fs)));
+  showCloud();
+}
+const renderTplList = () => current === 'biblioteca' ? renderLibrary() : current === 'modelos' ? renderHome() : null;
+$('#tplSearch').oninput = () => renderLibrary();
+
+/* folha de ações (janela com uma lista de opções) */
+function sheet(title, items, note = '') {
+  $('#dlT').textContent = title;
+  $('#dlBody').innerHTML = (note ? `<p class="small muted">${note}</p>` : '') + `<div class="sheetlist">${items.map((it, k) =>
+    `<button data-k="${k}" class="${it.danger ? 'danger' : ''}" ${it.current ? 'aria-current="true"' : ''}>${it.label}${it.desc ? `<small>${it.desc}</small>` : ''}</button>`).join('')}</div>`;
+  $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
+  $('#dlBody').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { $('#dlModal').hidden = true; items[+b.dataset.k].fn(); });
+}
+async function pickFolder(title, cur) {
+  const fs = await allFolders();
+  return new Promise(res => {
+    sheet(title, [{ label: 'Sem pasta', current: !cur, fn: () => res(null) }, ...fs.map(f => ({ label: esc(f.name), current: f.id === cur, fn: () => res(f.id) })),
+      { label: '+ Nova pasta', fn: async () => { const f = await newFolder(true); res(f ? f.id : undefined); } }]);
+    const close = $('#dlClose').onclick; $('#dlClose').onclick = () => { close(); res(undefined); };
+  });
+}
+async function newFolder(silent) {
+  const n = await askName('Nova pasta', '', 'Criar pasta', 'Ex.: o nome da campanha, do cliente ou do mês.'); if (!n) return null;
+  const f = { id: uid(), name: n, createdAt: Date.now(), updatedAt: Date.now() }; await DB.put('folders', f);
+  if (!silent) { LIB.folder = f.id; renderLibrary(); toast(`Pasta "${n}" criada`); }
+  return f;
+}
+function folderActions(f) {
+  sheet(f.name, [
+    { label: 'Renomear', fn: async () => { const n = await askName('Renomear pasta', f.name, 'Salvar'); if (!n) return; f.name = n; f.updatedAt = Date.now(); await DB.put('folders', f); renderLibrary(); } },
+    { label: 'Excluir pasta', desc: 'Os projetos e imagens dela vão para Sem pasta.', danger: true, fn: async () => {
+      if (!await ask(`Excluir a pasta "${f.name}"${cloudOK ? ' para toda a equipe' : ''}? O que está dentro vai para Sem pasta.`)) return;
+      for (const s of ['templates', 'assets']) for (const x of await DB.all(s)) if (x.folderId === f.id) { x.folderId = null; x.updatedAt = Date.now(); await DB.put(s, x); }
+      await DB.del('folders', f.id); LIB.folder = 'all'; renderLibrary(); } }
+  ]);
+}
+function projectActions(t) {
+  sheet(t.name, [
+    { label: 'Gerar para uma influencer', fn: () => goGerar(t.id) },
+    { label: 'Editar', fn: () => openEditor(t.id) },
+    { label: 'Baixar as imagens', desc: 'Com a foto de teste ou só as camadas.', fn: () => openDownload(t) },
+    { label: 'Mover para pasta', fn: async () => { const f = await pickFolder('Mover para', t.folderId); if (f === undefined) return; t.folderId = f; t.updatedAt = Date.now(); await DB.put('templates', t); renderTplList(); toast('Movido'); } },
+    { label: 'Renomear', fn: async () => { const n = await askName('Renomear', t.name, 'Salvar'); if (!n) return; t.name = n; t.updatedAt = Date.now(); await DB.put('templates', t); renderTplList(); } },
+    { label: 'Duplicar', desc: 'Cria uma cópia para mudar sem mexer neste.', fn: async () => { const n = cloneTpl(t, t.name + ' (cópia)'); await DB.put('templates', n); renderTplList(); toast('Cópia criada'); } },
+    { label: 'Enviar como arquivo', desc: 'Para alguém de fora da equipe.', fn: () => shareTemplate(t) },
+    { label: 'Excluir', danger: true, fn: async () => { if (await ask(`Excluir "${t.name}"${cloudOK ? ' para toda a equipe' : ''}? Isso não pode ser desfeito.`)) { await DB.del('templates', t.id); renderTplList(); } } }
+  ]);
+}
+function assetActions(a) {
+  sheet(a.name, [
+    { label: 'Criar story com esta imagem', desc: 'Abre no editor um story novo com ela.', fn: () => storyFromAsset(a) },
+    { label: 'Baixar', fn: async () => { const r = await DB.get('images', a.imageId); if (r) download(r.blob, slug(a.name) + (r.blob.type === 'image/png' ? '.png' : '.jpg')); } },
+    { label: 'Mover para pasta', fn: async () => { const f = await pickFolder('Mover para', a.folderId); if (f === undefined) return; a.folderId = f; a.updatedAt = Date.now(); await DB.put('assets', a); renderTplList(); toast('Movido'); } },
+    { label: 'Renomear', fn: async () => { const n = await askName('Renomear imagem', a.name, 'Salvar'); if (!n) return; a.name = n; a.updatedAt = Date.now(); await DB.put('assets', a); renderTplList(); } },
+    { label: 'Excluir', danger: true, fn: async () => { if (await ask(`Excluir a imagem "${a.name}"${cloudOK ? ' para toda a equipe' : ''}?`)) { await DB.del('assets', a.id); renderTplList(); } } }
+  ]);
+}
+const curFolder = () => (LIB.folder !== 'all' && LIB.folder !== 'none') ? LIB.folder : null;
+/* guardar imagens na biblioteca */
+async function addAssets(files, folderId = curFolder()) {
+  if (!files.length) return [];
+  busyMsg(`Guardando ${files.length > 1 ? files.length + ' imagens' : 'a imagem'}…`); const out = [];
+  try {
+    for (const f of files) {
+      const imageId = f.imageId || await saveImageFile(f), i = loaded.get(imageId) || await loadImg(imageId);
+      const a = { id: uid(), name: (f.name || 'Imagem').replace(/\.[a-z0-9]+$/i, '').replace(/[_-]+/g, ' ').trim() || 'Imagem', imageId, folderId,
+        w: i ? i.naturalWidth : 0, h: i ? i.naturalHeight : 0, createdAt: Date.now(), updatedAt: Date.now() };
+      await DB.put('assets', a); out.push(a);
+    }
+  } finally { busyMsg(null); }
+  toast(out.length > 1 ? `${out.length} imagens guardadas na biblioteca` : 'Imagem guardada na biblioteca');
+  return out;
+}
+$('#libUp').onchange = async e => { const fl = [...e.target.files]; e.target.value = ''; await addAssets(fl); LIB.kind = LIB.kind === 'seq' || LIB.kind === 'one' ? 'all' : LIB.kind; renderLibrary(); };
+$('#homeUp').onchange = async e => { const fl = [...e.target.files]; e.target.value = ''; await addAssets(fl, null); LIB.folder = 'all'; LIB.kind = 'img'; show('biblioteca'); };
+/* story novo a partir de uma imagem da biblioteca */
+async function storyFromAsset(a) {
+  const i = await loadImg(a.imageId); if (!i) { toast('Não consegui abrir esta imagem.'); return; }
+  const t = newTemplate(a.name, 1); t.folderId = a.folderId || null;
+  const full = Math.abs(i.naturalWidth / i.naturalHeight - 9 / 16) < 0.04, k = full ? W / i.naturalWidth : Math.min(1, 900 / i.naturalWidth);
+  t.stories[0].layers.unshift({ id: uid(), type: 'image', overlay: full, locked: false, imageId: a.imageId, x: 540, y: 960, w: i.naturalWidth * k, h: i.naturalHeight * k, rot: 0, opacity: 1 });
+  await DB.put('templates', t); openEditor(t.id);
+}
+/* criar projeto: sequência ou story único, com nome e pasta */
+async function createProject(kind = 'seq') {
+  const fs = await allFolders(), n = (await DB.all('templates')).length + 1, cf = current === 'biblioteca' ? curFolder() : null;
+  $('#dlT').textContent = 'Criar';
+  $('#dlBody').innerHTML = `<div class="seg" id="cKind"><button data-k="seq" aria-pressed="${kind === 'seq'}">Sequência</button><button data-k="one" aria-pressed="${kind === 'one'}">Story único</button></div>
+    <label class="field" id="cCountF"><span>Quantos stories</span><select id="cCount">${[2, 3, 4, 5, 6, 7, 8].map(v => `<option ${v === 3 ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    <label class="field"><span>Nome</span><input type="text" id="cName" value="${kind === 'one' ? 'Story ' : 'Sequência '}${n}"></label>
+    <label class="field"><span>Pasta</span><select id="cFolder"><option value="">Sem pasta</option>${fs.map(f => `<option value="${f.id}" ${f.id === cf ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>
+    <button class="btn primary" id="cOk">Criar e abrir no editor</button>`;
+  $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
+  const setK = k => { kind = k; $('#cKind').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k))); $('#cCountF').hidden = k === 'one';
+    const v = $('#cName').value; if (/^(Story|Sequência) \d+$/.test(v)) $('#cName').value = (k === 'one' ? 'Story ' : 'Sequência ') + n; };
+  setK(kind);
+  $('#cKind').querySelectorAll('button').forEach(b => b.onclick = () => setK(b.dataset.k));
+  $('#cName').onkeydown = e => { if (e.key === 'Enter') $('#cOk').click(); };
+  $('#cOk').onclick = async () => {
+    const t = newTemplate($('#cName').value.trim() || 'Sem nome', kind === 'one' ? 1 : +$('#cCount').value); t.folderId = $('#cFolder').value || null;
+    $('#dlModal').hidden = true; await DB.put('templates', t); openEditor(t.id);
+  };
+}
+document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => createProject(b.dataset.new || 'seq'));
+
 async function renderRecent() {
-  const list = (await DB.all('history')).filter(h => (h.fileIds || []).length).sort((a, b) => b.date - a.date).slice(0, 6), box = $('#recent');
+  const list = (await DB.all('history')).filter(h => (h.fileIds || []).length).sort((a, b) => b.date - a.date).slice(0, 8), box = $('#recent');
   $('#recentHead').hidden = !list.length; box.innerHTML = '';
   for (const h of list) {
     const title = h.kind === 'influencer' || !h.kind ? h.nome : h.templateName;
     const r = document.createElement('button'); r.className = 'rc';
-    r.innerHTML = `<img alt=""><b>${esc(title)}</b><span>${h.fileIds.length} stories · ${new Date(h.date).toLocaleDateString('pt-BR')}</span>`;
+    r.innerHTML = `<img alt=""><b>${esc(title)}</b><span>${h.fileIds.length} ${h.fileIds.length === 1 ? 'imagem' : 'imagens'}, ${dateBR(h.date)}</span>`;
     DB.get('images', h.fileIds[0].imageId).then(rec => { if (rec) r.querySelector('img').src = URL.createObjectURL(rec.blob); });
     r.onclick = async () => showFiles(title, await entryFiles(h), `${slug(title)}_stories.zip`, h.kind === 'camadas');
     box.appendChild(r);
@@ -950,14 +1260,8 @@ function askName(title, value, okLabel, note = '', label = 'Nome') {
     $('#dlClose').onclick = () => done(null);
   });
 }
-$('#btnNovo').onclick = async () => {
-  const n = (await DB.all('templates')).length + 1, name = await askName('Criar um modelo', 'Modelo ' + n, 'Criar e começar a montar');
-  if (!name) return; const t = newTemplate(name); await DB.put('templates', t); openEditor(t.id);
-};
 $('#goGen').onclick = () => show('gerar');
-$('#goSaved').onclick = () => { svTab = 'imagens'; show('historico'); };
-$('#seeAll').onclick = () => { svTab = 'imagens'; show('historico'); };
-$('#tplSearch').oninput = () => renderTplList();
+$('#seeAll').onclick = () => show('historico');
 
 /* ---------------- editor ---------------- */
 const E = { open: {}, tpl: null, si: 0, sel: null, showRef: true, showSafe: true, undo: [], redo: [], lastPush: 0, drag: null, snap: null };
@@ -1027,7 +1331,7 @@ function remapIds(layers) {
   layers.forEach(l => { if (l.anchor) l.anchor.id = map[l.anchor.id] || l.anchor.id; });
 }
 function changed() { keepAnchors(); delete E.tpl.example; E.tpl.updatedAt = Date.now(); $('#edSaved').textContent = ''; clearTimeout(saveT); saveT = setTimeout(saveNow, 600); refreshThumbsSoon(); draw(); }
-async function saveNow() { clearTimeout(saveT); if (!E.tpl) return; await DB.put('templates', E.tpl); $('#edSaved').textContent = cloudOK ? '☁ Salvando…' : '✓ Salvo'; }
+async function saveNow() { clearTimeout(saveT); if (!E.tpl) return; await DB.put('templates', E.tpl); $('#edSaved').textContent = cloudOK ? 'Salvando…' : 'Salvo'; }
 function pushUndo(force) {
   const now = Date.now(); if (!force && now - E.lastPush < 700) return; E.lastPush = now;
   E.undo.push(JSON.stringify(E.tpl.stories)); if (E.undo.length > 60) E.undo.shift(); E.redo = []; updUndo();
@@ -1040,7 +1344,7 @@ function undoRedo(from, to) {
 $('#edUndo').onclick = () => undoRedo(E.undo, E.redo);
 $('#edRedo').onclick = () => undoRedo(E.redo, E.undo);
 $('#edName').oninput = e => { E.tpl.name = e.target.value || 'Sem nome'; changed(); };
-$('#edBack').onclick = async () => { await saveNow(); show('modelos'); };
+$('#edBack').onclick = async () => { await saveNow(); show('biblioteca'); };
 $('#edUse').onclick = async () => { await saveNow(); G.tplId = E.tpl.id; G.adj = {}; G.files = null; G.skip = new Set(); show('gerar'); };
 
 /* adicionar camadas */
@@ -1286,8 +1590,27 @@ $('#addLink').onclick = () => {
 };
 $('#addPoll').onclick = () => { pushUndo(true); const l = pollLayer(); curStory().layers.push(l); E.sel = l.id; changed(); renderPanel(); renderLayers(); afterAdd(); };
 $('#inLayerImg').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) addImageFile(f); };
-async function addImageFile(f) {
-  const id = await saveImageFile(f), i = loaded.get(id);
+/* imagem no editor: da biblioteca ou do aparelho (e já guarda na biblioteca) */
+async function openImagePicker() {
+  const as = await allAssets();
+  $('#dlT').textContent = 'Adicionar imagem';
+  $('#dlBody').innerHTML = `<label class="btn primary filebtn">Enviar do aparelho<input type="file" id="ipFile" accept="image/*"></label>
+    <label class="check"><input type="checkbox" id="ipKeep" checked> Guardar também na biblioteca</label>
+    ${as.length ? `<div class="field"><span>Da biblioteca</span>${as.length > 8 ? '<input type="search" id="ipQ" placeholder="Buscar imagem" aria-label="Buscar imagem">' : ''}<div class="pickgrid" id="ipGrid"></div></div>`
+      : '<p class="small muted">Sua biblioteca ainda não tem imagens. As que você enviar aqui ficam guardadas nela.</p>'}`;
+  $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
+  const fill = (q = '') => { const g = $('#ipGrid'); if (!g) return; g.innerHTML = '';
+    as.filter(a => !q || a.name.toLowerCase().includes(q)).forEach(a => { const b = document.createElement('button'); b.title = a.name; b.setAttribute('aria-label', a.name);
+      b.innerHTML = '<img alt="">'; loadImg(a.imageId).then(i => { if (i) b.querySelector('img').src = i.src; });
+      b.onclick = () => { $('#dlModal').hidden = true; addImageId(a.imageId); }; g.appendChild(b); }); };
+  fill(); if ($('#ipQ')) $('#ipQ').oninput = e => fill(e.target.value.trim().toLowerCase());
+  $('#ipFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; const keep = $('#ipKeep').checked; $('#dlModal').hidden = true;
+    if (keep) { const [a] = await addAssets([f], E.tpl.folderId || null); addImageId(a.imageId); } else addImageFile(f); };
+}
+$('#addImg').onclick = () => openImagePicker();
+async function addImageFile(f) { addImageId(await saveImageFile(f)); }
+async function addImageId(id) {
+  const i = loaded.get(id) || await loadImg(id); if (!i) { toast('Não consegui abrir a imagem.'); return; }
   const ar = i.naturalWidth / i.naturalHeight, full = Math.abs(ar - 9 / 16) < 0.04; // print de story inteiro ocupa a tela toda
   const w = full ? W : Math.min(800, i.naturalWidth), h = full ? H : w * i.naturalHeight / i.naturalWidth;
   pushUndo(true); const l = { id: uid(), type: 'image', imageId: id, x: 540, y: 960, w, h, rot: 0, opacity: 1 };
@@ -1449,7 +1772,7 @@ function renderPanel() {
         'Vários de uma vez: um por story, a partir deste.')}
       ${sec('3 · Adicionar', `<div class="grid3">
           <button class="btn sm" data-add="addText">Texto</button>
-          <label class="btn sm filebtn">Imagem<input type="file" id="pAddImg" accept="image/*"></label>
+          <button class="btn sm" data-add="addImg">Imagem</button>
           <button class="btn sm" data-add="addPoll">Enquete</button>
           <button class="btn sm" data-add="addFrame">Quadro</button>
           <button class="btn sm" data-add="addLink">Link</button></div>`)}
@@ -1466,7 +1789,6 @@ function renderPanel() {
     $('#inOv').onchange = async e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) await addOverlays(files); };
     if ($('#ovSel')) $('#ovSel').onclick = () => { E.sel = ov.id; renderPanel(); renderLayers(); draw(); };
     p.querySelectorAll('[data-add]').forEach(b => b.onclick = () => document.getElementById(b.dataset.add).click());
-    $('#pAddImg').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) addImageFile(f); };
     if ($('#inSample')) $('#inSample').onchange = async e => {
       // foto de teste é só deste story; com várias, a 1ª vai neste, a 2ª no próximo story com foto...
       const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
@@ -1660,7 +1982,10 @@ async function renderGerar() {
   const list = await allTemplates(), sel = $('#gTpl');
   if (!list.length) { sel.innerHTML = '<option>Crie um modelo primeiro</option>'; $('#gPreviews').innerHTML = '<div class="empty">Nenhum modelo salvo.</div>'; return; }
   if (!list.some(t => t.id === G.tplId)) G.tplId = list[0].id;
-  sel.innerHTML = list.map(t => `<option value="${t.id}" ${t.id === G.tplId ? 'selected' : ''}>${esc(t.name)} (${t.stories.length} stories)</option>`).join('');
+  const fs = await allFolders(), opt = t => `<option value="${t.id}" ${t.id === G.tplId ? 'selected' : ''}>${esc(t.name)} (${t.stories.length > 1 ? t.stories.length + ' stories' : 'story único'})</option>`;
+  const loose = list.filter(t => !fs.some(f => f.id === t.folderId));
+  sel.innerHTML = fs.map(f => { const its = list.filter(t => t.folderId === f.id); return its.length ? `<optgroup label="${esc(f.name)}">${its.map(opt).join('')}</optgroup>` : ''; }).join('')
+    + (loose.length ? (fs.length ? `<optgroup label="Sem pasta">${loose.map(opt).join('')}</optgroup>` : loose.map(opt).join('')) : '');
   $('#gNome').value = G.nome; $('#gLink').value = G.link;
   $('#gFotoInfo').textContent = 'Opcional. Cada story abaixo tem o seu botão de foto. Aqui você escolhe várias de uma vez: uma por story, na ordem.';
   G.tpl = list.find(t => t.id === G.tplId);
@@ -1938,10 +2263,11 @@ async function zipFiles(files, name) {
   download(await z.generateAsync({ type: 'blob' }), name);
 }
 /* janela com as imagens prontas: compartilhar, baixar tudo ou uma a uma */
-function showFiles(title, files, zipName, transparent) {
+function showFiles(title, files, zipName, transparent, folderId) {
   const fl = files.map(f => new File([f.blob], f.name, { type: 'image/png' })), urls = [];
   $('#dlT').textContent = title;
-  $('#dlBody').innerHTML = `<p class="small muted">Guardadas em <b>Salvos</b>: dá para baixar de novo depois.</p>
+  $('#dlBody').innerHTML = `<p class="small muted">Também ficam em <b>Prontos</b>, para baixar de novo depois.</p>
+    <button class="btn" id="dlLib">Guardar na biblioteca como imagens</button>
     <div class="grid2">${canShareFiles(fl) ? '<button class="btn primary" id="dlShare">Compartilhar / salvar na galeria</button>' : ''}
     <button class="btn ${canShareFiles(fl) ? '' : 'primary'}" id="dlZip">Baixar tudo (.zip)</button></div>
     <div class="dl-files">${files.map((f, k) => { const u = URL.createObjectURL(f.blob); urls.push(u);
@@ -1949,6 +2275,10 @@ function showFiles(title, files, zipName, transparent) {
   $('#dlModal').hidden = false;
   if ($('#dlShare')) $('#dlShare').onclick = async () => { try { await navigator.share({ files: fl }); } catch (e) { if (e.name !== 'AbortError') toast('O compartilhamento não abriu. Use Baixar.'); } };
   $('#dlZip').onclick = () => zipFiles(files, zipName);
+  $('#dlLib').onclick = async () => {
+    const ids = []; for (const f of files) { const id = uid(); await DB.put('images', { id, blob: f.blob }); loaded.set(id, await blobToImage(f.blob)); ids.push({ imageId: id, name: f.name }); }
+    await addAssets(ids, folderId ?? null); $('#dlLib').disabled = true; $('#dlLib').textContent = 'Guardadas na biblioteca';
+  };
   $('#dlBody').querySelectorAll('[data-k]').forEach(b => b.onclick = () => download(files[+b.dataset.k].blob, files[+b.dataset.k].name));
   $('#dlClose').onclick = () => { $('#dlModal').hidden = true; urls.forEach(u => URL.revokeObjectURL(u)); };
 }
@@ -1969,7 +2299,7 @@ function openDownload(tpl) {
       const base = slug(tpl.name) + (transparent ? '_camadas' : '');
       const files = await generateFiles(tpl, { nome: tpl.previewName || 'Ana', link: '', sample: true, transparent, base, adj: {}, only });
       await saveEntry({ kind: transparent ? 'camadas' : 'modelo', templateId: tpl.id, templateName: tpl.name, nome: '' }, files);
-      showFiles(transparent ? 'Camadas prontas' : 'Stories prontos', files, base + '.zip', transparent);
+      showFiles(transparent ? 'Camadas prontas' : 'Stories prontos', files, base + '.zip', transparent, tpl.folderId || null);
     } catch (e) { console.error(e); toast('Não consegui gerar as imagens.'); }
     finally { $('#busy').hidden = true; }
   });
@@ -1980,52 +2310,35 @@ function cloneTpl(t, name) {
 }
 /* salvar o modelo com nome: guarda prints, textos, enquetes e quadros; depois é só pôr a foto de fundo */
 $('#edSave').onclick = async () => {
-  await saveNow();
-  $('#dlT').textContent = 'Salvar modelo';
-  $('#dlBody').innerHTML = `<label class="field"><span>Nome do modelo</span><input type="text" id="svName" value="${esc(E.tpl.name)}"></label>
-    <p class="small muted">Guarda os prints, textos, enquetes e quadros dos ${E.tpl.stories.length} stories. Para usar depois, é só escolher a foto de fundo de cada story em <b>Gerar</b>.</p>
-    <div class="grid2"><button class="btn primary" id="svOk">Salvar</button><button class="btn" id="svCopy">Salvar como novo modelo</button></div>`;
+  await saveNow(); const fs = await allFolders();
+  $('#dlT').textContent = 'Salvar';
+  $('#dlBody').innerHTML = `<label class="field"><span>Nome</span><input type="text" id="svName" value="${esc(E.tpl.name)}"></label>
+    <label class="field"><span>Pasta</span><select id="svFolder"><option value="">Sem pasta</option>${fs.map(f => `<option value="${f.id}" ${f.id === E.tpl.folderId ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>
+    <p class="small muted">Guarda os prints, textos, enquetes e quadros${E.tpl.stories.length > 1 ? ` dos ${E.tpl.stories.length} stories` : ''}. Para usar com uma influencer, é só trocar a foto em <b>Gerar</b>.</p>
+    <div class="grid2"><button class="btn primary" id="svOk">Salvar</button><button class="btn" id="svCopy">Salvar como novo</button></div>`;
   $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
-  const nm = () => $('#svName').value.trim() || 'Sem nome';
-  $('#svOk').onclick = async () => { E.tpl.name = nm(); $('#edName').value = E.tpl.name; E.tpl.updatedAt = Date.now(); await saveNow(); $('#dlModal').hidden = true; toast(`Modelo "${E.tpl.name}" salvo ✓`); };
+  const nm = () => $('#svName').value.trim() || 'Sem nome', fd = () => $('#svFolder').value || null;
+  $('#svOk').onclick = async () => { E.tpl.name = nm(); E.tpl.folderId = fd(); $('#edName').value = E.tpl.name; E.tpl.updatedAt = Date.now(); await saveNow(); $('#dlModal').hidden = true; toast(`"${E.tpl.name}" salvo`); };
   $('#svCopy').onclick = async () => {
-    const n = cloneTpl(E.tpl, nm() === E.tpl.name ? nm() + ' (cópia)' : nm()); await DB.put('templates', n);
-    $('#dlModal').hidden = true; await openEditor(n.id); toast(`Novo modelo "${n.name}" criado ✓`);
+    const n = cloneTpl(E.tpl, nm() === E.tpl.name ? nm() + ' (cópia)' : nm()); n.folderId = fd(); await DB.put('templates', n);
+    $('#dlModal').hidden = true; await openEditor(n.id); toast(`"${n.name}" criado como novo`);
   };
 };
 $('#edDl').onclick = async () => { await saveNow(); openDownload(E.tpl); };
 
-let svTab = 'modelos';
-$('#svTabs').querySelectorAll('button').forEach(b => b.onclick = () => { svTab = b.dataset.t; renderHist(); });
 const when = t => { const d = new Date(t); return `${d.toLocaleDateString('pt-BR')} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`; };
 async function renderHist() {
-  $('#svTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === svTab)));
   const box = $('#histList'), tpls = await allTemplates(); box.innerHTML = '';
-  if (svTab === 'modelos') {
-    if (!tpls.length) { box.innerHTML = '<div class="empty">Nenhum modelo salvo ainda. Crie um em <b>Modelos</b>.</div>'; return; }
-    for (const t of tpls) {
-      const r = document.createElement('div'); r.className = 'hrow';
-      r.innerHTML = `<div class="thumbs"></div><div style="min-width:0"><div class="who">${esc(t.name)}</div>
-        <div class="small muted">Modelo · ${t.stories.length} stories</div><div class="small muted when">Salvo ${when(t.updatedAt)}</div></div>
-        <div class="row"><button class="btn sm" data-a="e">Editar</button><button class="btn sm" data-a="b">⬇ Baixar</button><button class="btn sm primary" data-a="g">Gerar p/ influencer</button></div>`;
-      t.stories.slice(0, 3).forEach(st => { const c = document.createElement('canvas'); r.querySelector('.thumbs').appendChild(c); thumb(c, st, t); });
-      r.querySelector('[data-a=e]').onclick = () => openEditor(t.id);
-      r.querySelector('[data-a=b]').onclick = () => openDownload(t);
-      r.querySelector('[data-a=g]').onclick = () => { G.tplId = t.id; G.adj = {}; G.files = null; G.skip = new Set(); show('gerar'); };
-      box.appendChild(r);
-    }
-    return;
-  }
   const list = (await DB.all('history')).sort((a, b) => b.date - a.date);
-  if (!list.length) { box.innerHTML = '<div class="empty">Nada ainda. Tudo que você baixar no editor ou gerar para uma influencer fica guardado aqui.</div>'; return; }
+  if (!list.length) { box.innerHTML = '<div class="empty"><b>Nada pronto ainda.</b><span>Tudo o que você baixar no editor ou gerar para uma influencer fica guardado aqui.</span></div>'; return; }
   for (const h of list) {
     const t = tpls.find(x => x.id === h.templateId), r = document.createElement('div'); r.className = 'hrow';
     const kind = h.kind === 'modelo' ? 'Baixado do editor' : h.kind === 'camadas' ? 'Só camadas (transparente)' : 'Influencer';
     const title = h.kind === 'modelo' || h.kind === 'camadas' ? h.templateName : h.nome;
     const has = (h.fileIds || []).length > 0;
     r.innerHTML = `<div class="thumbs"></div><div style="min-width:0"><div class="who">${esc(title)}</div>
-      <div class="small muted">${kind}${h.kind === 'influencer' || !h.kind ? ' · ' + esc(h.templateName) : ''} · ${h.files.length} imagens</div>
-      <div class="small muted when">${when(h.date)}${h.link ? ' · ' + esc(h.link) : ''}</div></div>
+      <div class="small muted">${kind}${h.kind === 'influencer' || !h.kind ? ', ' + esc(h.templateName) : ''}. ${h.files.length} ${h.files.length === 1 ? 'imagem' : 'imagens'}</div>
+      <div class="small muted when">${when(h.date)}${h.link ? ', ' + esc(h.link) : ''}</div></div>
       <div class="row">${has ? '<button class="btn sm primary" data-a="v">Ver e baixar</button>' : ''}
       ${(h.kind === 'influencer' || !h.kind) && t ? '<button class="btn sm" data-a="o">Abrir de novo</button>' : ''}
       <button class="btn sm danger" data-a="d">Excluir</button></div>`;
@@ -2037,7 +2350,7 @@ async function renderHist() {
     if (r.querySelector('[data-a=v]')) r.querySelector('[data-a=v]').onclick = async () => showFiles(title, await entryFiles(h), `${slug(title)}_stories.zip`, h.kind === 'camadas');
     if (r.querySelector('[data-a=o]')) r.querySelector('[data-a=o]').onclick = () => { Object.assign(G, { tplId: h.templateId, nome: h.nome, link: h.link || '', photoId: h.photoId, adj: JSON.parse(JSON.stringify(h.adj || {})), files: null, extra: h.extra, skip: new Set() }); show('gerar'); };
     r.querySelector('[data-a=d]').onclick = async () => {
-      if (!await ask(`Excluir "${title}" de Salvos?`)) return;
+      if (!await ask(`Excluir "${title}" de Prontos?`)) return;
       for (const f of h.fileIds || []) await DB.del('images', f.imageId).catch(() => {});
       await DB.del('history', h.id); renderHist();
     };
@@ -2048,10 +2361,10 @@ async function renderHist() {
 /* ---------------- backup ---------------- */
 const blobToDataURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
 /* empacota modelos + imagens num arquivo .json (backup, enviar para alguém, modelos da equipe) */
-async function packTemplates(tpls) {
+async function packTemplates(tpls, extra) {
   const ids = new Set(); tpls.forEach(t => { t.sampleImageId && ids.add(t.sampleImageId); t.stories.forEach(s => { storyImageIds(s).forEach(i => ids.add(i)); s.refImageId && ids.add(s.refImageId); s.sampleImageId && ids.add(s.sampleImageId); }); });
   const images = {}; for (const id of ids) { const r = await DB.get('images', id); if (r) images[id] = await blobToDataURL(r.blob); }
-  return { app: 'gerador-stories', version: 1, exportedAt: new Date().toISOString(), templates: tpls, images };
+  return { app: 'gerador-stories', version: 1, exportedAt: new Date().toISOString(), templates: tpls, images, ...(extra || {}) };
 }
 async function importImages(images) {
   for (const [id, url] of Object.entries(images || {})) {
@@ -2063,7 +2376,9 @@ $('#btnBackup').onclick = async () => {
   const tpls = await DB.all('templates'); if (!tpls.length) { toast('Não há modelos para exportar.'); return; }
   $('#busy').hidden = false;
   try {
-    const data = await packTemplates(tpls);
+    const [folders, assets] = await Promise.all([DB.all('folders'), DB.all('assets')]);
+    const data = await packTemplates(tpls, { folders, assets });
+    for (const a of assets) if (!data.images[a.imageId]) { const r = await DB.get('images', a.imageId); if (r) data.images[a.imageId] = await blobToDataURL(r.blob); }
     download(new Blob([JSON.stringify(data)], { type: 'application/json' }), `backup-modelos-${new Date().toISOString().slice(0, 10)}.json`);
   } finally { $('#busy').hidden = true; }
 };
@@ -2072,6 +2387,8 @@ async function importFile(f) {
     const data = JSON.parse(await f.text()); if (data.app !== 'gerador-stories') throw new Error('formato');
     busyMsg('Importando…'); await importImages(data.images);
     for (const t of data.templates || []) await DB.put('templates', t);
+    for (const f of data.folders || []) await DB.put('folders', f);
+    for (const a of data.assets || []) await DB.put('assets', a);
     const n = (data.templates || []).length;
     toast(n === 1 ? `Modelo "${data.templates[0].name}" adicionado ✓` : `${n} modelos importados ✓`); renderTplList();
   } catch (err) { toast('Arquivo inválido. Use um arquivo de modelo exportado por este app.'); }
@@ -2127,71 +2444,76 @@ const tplImageIds = t => { const ids = new Set(); t.sampleImageId && ids.add(t.s
 /* imagens já enviadas (cada imagem tem id próprio e nunca muda, então basta enviar uma vez) */
 const upSet = (() => { try { return new Set(JSON.parse(localStorage.getItem('gs-up') || '[]')); } catch (e) { return new Set(); } })();
 function markUp(id) { upSet.add(id); try { localStorage.setItem('gs-up', JSON.stringify([...upSet])); } catch (e) {} }
-/* fila de envio: todo modelo salvo vai para a nuvem sozinho */
+/* fila de envio: todo projeto, pasta e imagem salvos vão para a nuvem sozinhos */
 const SYNC = { pend: new Set(), t: null, running: false, err: false };
-function queuePush(id) { if (!cloudOK) return; SYNC.pend.add(id); showCloud(); clearTimeout(SYNC.t); SYNC.t = setTimeout(runPush, 1200); }
+function queuePush(store, id) { if (!cloudOK) return; SYNC.pend.add(store + '|' + id); showCloud(); clearTimeout(SYNC.t); SYNC.t = setTimeout(runPush, 1200); }
 async function runPush() {
   if (SYNC.running) return; SYNC.running = true; SYNC.err = false;
   try {
     while (SYNC.pend.size) {
-      const id = SYNC.pend.values().next().value; SYNC.pend.delete(id); showCloud();
-      const t = await DB.get('templates', id); if (!t || t.example) continue;
-      try { await pushTemplate(t); } catch (e) { console.error(e); SYNC.err = e.status === 401 ? 'senha' : true; SYNC.pend.add(id); break; }
+      const key = SYNC.pend.values().next().value; SYNC.pend.delete(key); showCloud();
+      const [store, id] = key.split('|'), v = await DB.get(store, id); if (!v || v.example) continue;
+      try { await pushItem(store, v); } catch (e) { console.error(e); SYNC.err = e.status === 401 ? 'senha' : true; SYNC.pend.add(key); break; }
     }
   } finally { SYNC.running = false; showCloud(); if (SYNC.err && SYNC.err !== 'senha') { clearTimeout(SYNC.t); SYNC.t = setTimeout(runPush, 15000); } }
 }
-async function pushTemplate(t) {
-  for (const id of tplImageIds(t)) {
-    if (upSet.has(id)) continue;
+async function pushItem(store, v) {
+  const imgs = store === 'templates' ? tplImageIds(v) : store === 'assets' ? [v.imageId] : [];
+  for (const id of imgs) {
+    if (!id || upSet.has(id)) continue;
     if (!(await cloudHasImg(id))) { const r = await DB.get('images', id); if (r) await cloudPutImg(id, r.blob); }
     markUp(id);
   }
-  const r = await fetch(`${CLOUD}?a=put`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-team-key': teamKey() }, body: JSON.stringify(t) });
+  const r = await fetch(`${CLOUD}?a=put&c=${COLS[store].c}`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-team-key': teamKey() }, body: JSON.stringify(v) });
   if (r.status === 409) {                       // alguém salvou uma versão mais nova: fica com a dela
     const cur = (await r.json()).current;
-    if (!(E.tpl && E.tpl.id === cur.id && current === 'editor')) { await DB.put('templates', cur, true); if (current === 'modelos') renderTplList(); }
+    if (!(store === 'templates' && E.tpl && E.tpl.id === cur.id && current === 'editor')) { await DB.put(store, cur, true); renderTplList(); }
     return;
   }
-  if (r.status === 401) { const k = await askName('Senha da equipe', '', 'Continuar', 'Para salvar modelos para a equipe, digite a senha que a equipe usa.', 'Senha');
-    if (k) { try { localStorage.setItem('gs-key', k); } catch (e) {} return pushTemplate(t); } const e = new Error('senha'); e.status = 401; throw e; }
+  if (r.status === 401) { const k = await askName('Senha da equipe', '', 'Continuar', 'Para salvar na biblioteca da equipe, digite a senha que a equipe usa.', 'Senha');
+    if (k) { try { localStorage.setItem('gs-key', k); } catch (e) {} return pushItem(store, v); } const e = new Error('senha'); e.status = 401; throw e; }
   if (!r.ok) { const e = new Error('http ' + r.status); e.status = r.status; throw e; }
 }
-async function cloudDelete(id) {
+async function cloudDelete(store, id) {
   if (!cloudOK) return;
-  SYNC.pend.delete(id);
-  try { await cloudReq('del', { id }, { method: 'POST' }); } catch (e) { console.error(e); toast('Não consegui excluir na nuvem. Confira a internet.'); }
+  SYNC.pend.delete(store + '|' + id);
+  try { await cloudReq('del', { id, c: COLS[store].c }, { method: 'POST' }); } catch (e) { console.error(e); toast('Não consegui excluir na nuvem. Confira a internet.'); }
 }
-/* ao abrir: traz os modelos de todo mundo e envia os que só existem neste aparelho */
+/* ao abrir: traz a biblioteca de todo mundo e envia o que só existe neste aparelho */
 let lastSync = 0;
 async function cloudSync() {
   try {
     const r = await fetch(`${CLOUD}?a=list`, { cache: 'no-store' }); if (!r.ok) throw 0;
     const d = await r.json(); if (!d || !Array.isArray(d.templates)) throw 0;
     cloudOK = true; lastSync = Date.now();
-    const local = await DB.all('templates'), del = new Set(d.deleted || []), open = current === 'editor' && E.tpl ? E.tpl.id : null;
-    for (const l of local) if (del.has(l.id) && l.id !== open) await DB.del('templates', l.id, true);
-    for (const t of d.templates) { const l = local.find(x => x.id === t.id);
-      if (t.id !== open && (!l || (t.updatedAt || 0) > (l.updatedAt || 0))) await DB.put('templates', t, true); }
-    for (const l of local) {
-      if (!l.example && l.name === 'Exemplo · Indicação em 3 stories' && !d.templates.some(x => x.id === l.id)) { l.example = true; await DB.put('templates', l, true); }   // exemplo antigo do aparelho
-      if (del.has(l.id) || l.example) continue; const t = d.templates.find(x => x.id === l.id);
-      if (!t || (l.updatedAt || 0) > (t.updatedAt || 0)) queuePush(l.id); }
+    const open = current === 'editor' && E.tpl ? E.tpl.id : null;
+    for (const [store, k] of Object.entries(COLS)) {
+      const remote = d[k.list] || [], del = new Set(d[k.del] || []), local = await DB.all(store);
+      for (const l of local) if (del.has(l.id) && l.id !== open) await DB.del(store, l.id, true);
+      for (const t of remote) { const l = local.find(x => x.id === t.id);
+        if (t.id !== open && (!l || (t.updatedAt || 0) > (l.updatedAt || 0))) await DB.put(store, t, true); }
+      for (const l of local) {
+        if (store === 'templates' && !l.example && l.name === 'Exemplo · Indicação em 3 stories' && !remote.some(x => x.id === l.id)) { l.example = true; await DB.put(store, l, true); }   // exemplo antigo do aparelho
+        if (del.has(l.id) || l.example) continue; const t = remote.find(x => x.id === l.id);
+        if (!t || (l.updatedAt || 0) > (t.updatedAt || 0)) queuePush(store, l.id); }
+    }
     return true;
   } catch (e) { cloudOK = false; return false; }
   finally { showCloud(); }
 }
 function showCloud() {
-  const el = $('#cloudSt'); if (!el) return;
   const busy = SYNC.pend.size || SYNC.running;
-  el.textContent = !cloudOK ? 'Salvos só neste aparelho (sem conexão com a nuvem da equipe).'
-    : SYNC.err === 'senha' ? '⚠ Falta a senha da equipe para salvar na nuvem. Salve de novo para digitar.'
-    : SYNC.err ? '⚠ Sem internet: o que mudou vai para a equipe quando voltar.'
-    : busy ? '☁ Enviando para a equipe…' : '☁ Todos os modelos são da equipe: o que você salva vai para todo mundo.';
-  if (current === 'editor' && cloudOK && E.tpl) $('#edSaved').textContent = busy ? '☁ Salvando…' : SYNC.err ? '⚠ Só neste aparelho' : '☁ Salvo para todos';
+  const msg = !cloudOK ? 'Salvo só neste aparelho. Sem conexão com a biblioteca da equipe.'
+    : SYNC.err === 'senha' ? 'Falta a senha da equipe para salvar na nuvem. Salve de novo para digitar.'
+    : SYNC.err ? 'Sem internet. O que mudou vai para a equipe quando a conexão voltar.'
+    : busy ? 'Enviando para a equipe…' : 'Tudo o que você salva vai para a biblioteca da equipe.';
+  if ($('#cloudSt')) $('#cloudSt').textContent = msg;
+  if ($('#cloudPill')) $('#cloudPill').innerHTML = `<b>${!cloudOK ? 'Só neste aparelho' : SYNC.err ? 'Aguardando conexão' : busy ? 'Enviando…' : 'Biblioteca da equipe'}</b><br>${esc(msg)}`;
+  if (current === 'editor' && cloudOK && E.tpl) $('#edSaved').textContent = busy ? 'Salvando…' : SYNC.err ? 'Só neste aparelho' : 'Salvo para a equipe';
 }
 // voltar para o app (trocar de aba) traz o que os outros salvaram
 document.addEventListener('visibilitychange', async () => {
-  if (document.visibilityState === 'visible' && cloudOK && Date.now() - lastSync > 20000) { await cloudSync(); if (current === 'modelos') renderTplList(); }
+  if (document.visibilityState === 'visible' && cloudOK && Date.now() - lastSync > 20000) { await cloudSync(); renderTplList(); }
 });
 
 /* ---------------- exemplo inicial ---------------- */
@@ -2235,7 +2557,7 @@ window.GeradorStories = {
 };
 
 function openHelp() { $('#help').hidden = false; $('.help-box').scrollTop = 0; $('#helpOk').focus({ preventScroll: true }); }
-$('#btnHelp').onclick = openHelp;
+$('#btnHelp').onclick = openHelp; $('#btnHelp2').onclick = openHelp;
 $('#helpOk').onclick = () => { $('#help').hidden = true; try { localStorage.setItem('gs-help', '1'); } catch (e) {} };
 $('#help').onclick = e => { if (e.target.id === 'help') $('#helpOk').click(); };
 (async () => { await DB.open(); await cloudSync(); await seedExample(); show('modelos');
