@@ -1767,9 +1767,13 @@ function findBoxes(px, w, h, L) {
     let bl = 0, cl = lx, br = 0, cr = rx;
     for (let c = Math.max(d + 1, lx - 40); c <= lx + 6; c++) { const v = cov(c, y0, y1); if (v > bl) { bl = v; cl = c; } }
     for (let c = rx - 6; c <= Math.min(w - 2, rx + 40); c++) { const v = cov(c, y0, y1); if (v > br) { br = v; cr = c; } }
-    if (bl < 0.55 || br < 0.55) continue;
+    // caixa que encosta na borda da tela: aquele lado não tem linha, e tudo bem
+    const atL = lx < 14, atR = rx > w - 15;
+    if (atL) { bl = 1; cl = 1; } if (atR) { br = 1; cr = w - 1; }
+    if (bl < 0.55 || br < 0.55 || (atL && atR)) continue;
     const r = { x0: cl - 1, y0: a.y - d, x1: cr, y1: b.y };
-    if (r.x0 < 4 || r.y0 < 4 || r.x1 > w - 5 || r.y1 > h - 5 || (r.x1 - r.x0) * (r.y1 - r.y0) > w * h * 0.55) continue;
+    // a única coisa que sai é a foto grande do fundo: caixa quase do tamanho da tela não conta
+    if ((r.x1 - r.x0) * (r.y1 - r.y0) > w * h * 0.55) continue;
     if (!boxes.some(o => Math.abs(o.x0 - r.x0) < 8 && Math.abs(o.y0 - r.y0) < 8 && Math.abs(o.x1 - r.x1) < 8 && Math.abs(o.y1 - r.y1) < 8)) boxes.push(r);
   }
   return boxes;
