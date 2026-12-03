@@ -214,6 +214,21 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .fecands button{flex:none;border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:3px;cursor:pointer;min-height:44px}
 .fecands button[aria-pressed="true"]{border-color:var(--accent)}
 .fecands canvas{display:block;height:72px;width:auto;border-radius:6px}
+.tplpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;max-height:52vh;overflow-y:auto;padding:2px}
+.tplpick button{display:flex;flex-direction:column;gap:6px;border:0;background:none;padding:0;cursor:pointer;text-align:left;color:var(--fg);font:inherit;min-width:0}
+.tplpick canvas{width:100%;aspect-ratio:9/16;border-radius:10px;border:1.5px solid var(--line);background:var(--surface-2);display:block}
+.tplpick button:hover canvas{border-color:var(--fg)}
+.tplpick b{font-size:.88rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tplpick span{font-size:.78rem;color:var(--muted)}
+.orline{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.85rem}
+.orline::before,.orline::after{content:"";flex:1;height:1px;background:var(--line)}
+.stpick.th{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px}
+.stpick.th label{display:flex;flex-direction:column;gap:4px;align-items:flex-start;font-size:.85rem;font-weight:600;cursor:pointer}
+.stpick.th canvas{width:100%;aspect-ratio:9/16;border-radius:8px;border:2px solid var(--line);display:block}
+.stpick.th input:checked+canvas{border-color:var(--accent)}
+.stpick.th input{position:absolute;opacity:0;pointer-events:none}
+.stpick.th label{position:relative}
+.stpick.th label:focus-within canvas{outline:3px solid var(--accent);outline-offset:2px}
 .kindtag{position:absolute;left:10px;bottom:10px;font-size:.75rem;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--surface);color:var(--fg);border:1px solid var(--line)}
 .fchips{display:none}
 
@@ -514,7 +529,8 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
             <button class="btn sm" id="addImg">Imagem</button><input type="file" id="inLayerImg" accept="image/*" hidden>
             <button class="btn sm" id="addPoll">Enquete</button>
             <button class="btn sm" id="addFrame">Quadro de foto</button>
-            <button class="btn sm" id="addLink">Lugar do link</button></div></div>
+            <button class="btn sm" id="addLink">Lugar do link</button>
+            <button class="btn sm" id="addTpl">Modelo pronto</button></div></div>
           <div class="tgroup"><span class="label">Mostrar no editor</span><div class="row">
             <button class="btn sm on" id="tgRef" aria-pressed="true">Molde</button>
             <button class="btn sm on" id="tgSafe" aria-pressed="true">Áreas seguras</button></div></div>
@@ -597,6 +613,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
   <h3>Guardar e organizar</h3>
   <ol>
     <li>Tudo salva sozinho. Em <b>Salvar</b> você muda o nome e a pasta, ou cria um <b>novo</b> a partir deste.</li>
+    <li><b>Modelo pronto:</b> ao criar, toque em <b>Começar de um modelo pronto</b>. No editor, em <b>Adicionar → Modelo pronto</b>, traga stories de outro modelo como stories novos ou por cima do story aberto. É sempre uma cópia: o modelo salvo não muda.</li>
     <li>Na <b>Biblioteca</b> ficam as sequências, os stories e as imagens, separados em pastas. O botão de mais ações de cada item move, renomeia, duplica, baixa ou exclui.</li>
     <li><b>Enviar imagens</b> guarda prints e fotos na biblioteca. Depois é só usar em <b>Imagem</b> no editor ou tocar em <b>Criar story</b> na própria imagem.</li>
     <li>A biblioteca é da equipe: o que alguém salva aparece para todo mundo. Excluir também exclui para todos.</li>
@@ -1275,8 +1292,15 @@ async function createProject(kind = 'seq') {
     <label class="field" id="cCountF"><span>Quantos stories</span><select id="cCount">${[2, 3, 4, 5, 6, 7, 8].map(v => `<option ${v === 3 ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
     <label class="field"><span>Nome</span><input type="text" id="cName" value="${kind === 'one' ? 'Story ' : 'Sequência '}${n}"></label>
     <label class="field"><span>Pasta</span><select id="cFolder"><option value="">Sem pasta</option>${fs.map(f => `<option value="${f.id}" ${f.id === cf ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>
-    <button class="btn primary" id="cOk">Criar e abrir no editor</button>`;
+    <button class="btn primary" id="cOk">Criar e abrir no editor</button>
+    ${(await DB.all('templates')).some(x => !x.example) || (await DB.all('templates')).length ? '<div class="orline">ou</div><button class="btn" id="cFrom">Começar de um modelo pronto</button>' : ''}`;
   $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
+  if ($('#cFrom')) $('#cFrom').onclick = async () => {
+    const fd = $('#cFolder').value || null, src = await pickTemplate('Começar de um modelo pronto'); if (!src) return;
+    const name = await askName('Nome do novo', src.name + ' (novo)', 'Criar e abrir no editor', `Você vai editar uma cópia de "${esc(src.name)}". O modelo salvo não muda.`); if (!name) return;
+    const t = cloneTpl(src, name); t.folderId = fd ?? src.folderId ?? null; t.basedOn = src.id; delete t.example;
+    await DB.put('templates', t); await openEditor(t.id); toast('Cópia criada. O modelo original continua igual.');
+  };
   const setK = k => { kind = k; $('#cKind').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k))); $('#cCountF').hidden = k === 'one';
     const v = $('#cName').value; if (/^(Story|Sequência) \d+$/.test(v)) $('#cName').value = (k === 'one' ? 'Story ' : 'Sequência ') + n; };
   setK(kind);
@@ -1288,6 +1312,52 @@ async function createProject(kind = 'seq') {
   };
 }
 document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => createProject(b.dataset.new || 'seq'));
+/* escolher um modelo pronto da biblioteca (sempre usado como cópia) */
+async function pickTemplate(title, exclude) {
+  const list = (await allTemplates()).filter(t => t.id !== exclude), fs = await allFolders();
+  return new Promise(res => {
+    $('#dlT').textContent = title;
+    $('#dlBody').innerHTML = `<p class="small muted">Você usa uma cópia: o que mudar aqui não altera o modelo salvo.</p>
+      ${list.length > 6 ? '<input type="search" id="tpQ" placeholder="Buscar" aria-label="Buscar modelo">' : ''}
+      ${list.length ? '<div class="tplpick" id="tpGrid"></div>' : '<div class="empty"><b>Ainda não há modelos.</b><span>Os projetos que você salva na biblioteca aparecem aqui.</span></div>'}`;
+    $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; res(null); };
+    const fill = (q = '') => { const g = $('#tpGrid'); if (!g) return; g.innerHTML = '';
+      list.filter(t => !q || t.name.toLowerCase().includes(q)).forEach(t => { const b = document.createElement('button'), fn = (fs.find(f => f.id === t.folderId) || {}).name;
+        b.innerHTML = `<canvas></canvas><b>${esc(t.name)}</b><span>${t.stories.length > 1 ? t.stories.length + ' stories' : 'Story único'}${fn ? '<br>' + esc(fn.length > 22 ? fn.slice(0, 21) + '…' : fn) : ''}</span>`;
+        b.setAttribute('aria-label', t.name); thumb(b.querySelector('canvas'), t.stories[0], t);
+        b.onclick = () => { $('#dlModal').hidden = true; res(t); }; g.appendChild(b); }); };
+    fill(); if ($('#tpQ')) $('#tpQ').oninput = e => fill(e.target.value.trim().toLowerCase());
+  });
+}
+const copyStory = st => { const c = JSON.parse(JSON.stringify(st)); c.id = uid(); remapIds(c.layers); return c; };
+/* no editor: trazer um modelo pronto como stories novos ou por cima do story aberto */
+async function addFromTemplate() {
+  const src = await pickTemplate('Adicionar modelo pronto', E.tpl.id); if (!src) return;
+  const many = src.stories.length > 1, room = 8 - E.tpl.stories.length;
+  $('#dlT').textContent = src.name;
+  $('#dlBody').innerHTML = `<p class="small muted">Entra uma cópia: mudar aqui não altera "${esc(src.name)}" na biblioteca.</p>
+    ${many ? `<div class="field"><span>Quais stories usar</span><div class="stpick th">${src.stories.map((st, k) => `<label><input type="checkbox" data-k="${k}" checked><canvas></canvas>Story ${k + 1}</label>`).join('')}</div></div>` : ''}
+    <button class="btn primary dl-choice" data-m="new" ${room < 1 ? 'disabled' : ''}>Como ${many ? 'stories novos' : 'story novo'} nesta sequência<small>${room < 1 ? 'Esta sequência já tem 8 stories, o máximo.' : 'Entram logo depois do story ' + (E.si + 1) + '.'}</small></button>
+    <button class="btn dl-choice" data-m="over">Por cima do story ${E.si + 1}<small>Os prints, textos, enquetes e quadros do modelo vão para o story aberto.</small></button>`;
+  $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
+  $('#dlBody').querySelectorAll('.stpick canvas').forEach((c, k) => thumb(c, src.stories[k], src));
+  $('#dlBody').querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+    const sel = many ? [...$('#dlBody').querySelectorAll('[data-k]:checked')].map(x => src.stories[+x.dataset.k]) : src.stories;
+    if (!sel.length) { toast('Marque pelo menos 1 story.'); return; }
+    if (b.dataset.m === 'new' && sel.length > room) { toast(`Cabem só mais ${room} ${room === 1 ? 'story' : 'stories'} nesta sequência. Desmarque alguns.`); return; }
+    $('#dlModal').hidden = true; pushUndo(true);
+    if (b.dataset.m === 'new') {
+      E.tpl.stories.splice(E.si + 1, 0, ...sel.map(copyStory)); E.si += 1; E.sel = null;
+      toast(sel.length > 1 ? `${sel.length} stories adicionados (cópias)` : 'Story adicionado (cópia)');
+    } else {
+      const st = curStory(), hasOv = st.layers.some(l => l.overlay), add = [];
+      sel.forEach(s2 => { const c = copyStory(s2); c.layers.filter(l => !l.protected && !(l.type === 'link' && st.layers.some(x => x.type === 'link'))).forEach(l => { if (hasOv) delete l.overlay; add.push(l); }); });
+      st.layers.push(...add); E.sel = add.length ? add[add.length - 1].id : null;
+      toast(`${add.length} ${add.length === 1 ? 'camada adicionada' : 'camadas adicionadas'} (cópia)`);
+    }
+    changed(); renderEditor(); afterAdd();
+  });
+}
 
 async function renderRecent() {
   const list = (await DB.all('history')).filter(h => (h.fileIds || []).length).sort((a, b) => b.date - a.date).slice(0, 8), box = $('#recent');
@@ -1710,13 +1780,15 @@ $('#addLink').onclick = () => {
   else { pushUndo(true); const l = linkLayer(); curStory().layers.push(l); E.sel = l.id; changed(); }
   renderPanel(); renderLayers(); draw(); afterAdd();
 };
+$('#addTpl').onclick = () => addFromTemplate();
 $('#addPoll').onclick = () => { pushUndo(true); const l = pollLayer(); curStory().layers.push(l); E.sel = l.id; changed(); renderPanel(); renderLayers(); afterAdd(); };
 $('#inLayerImg').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) addImageFile(f); };
 /* imagem no editor: da biblioteca ou do aparelho (e já guarda na biblioteca) */
 async function openImagePicker() {
   const as = await allAssets();
   $('#dlT').textContent = 'Adicionar imagem';
-  $('#dlBody').innerHTML = `<label class="btn primary filebtn">Enviar do aparelho<input type="file" id="ipFile" accept="image/*"></label>
+  $('#dlBody').innerHTML = `<div class="grid2"><label class="btn primary filebtn">Enviar do aparelho<input type="file" id="ipFile" accept="image/*"></label>
+    <button class="btn" id="ipTpl">Usar um modelo pronto</button></div>
     <label class="check"><input type="checkbox" id="ipKeep" checked> Guardar também na biblioteca</label>
     ${as.length ? `<div class="field"><span>Da biblioteca</span>${as.length > 8 ? '<input type="search" id="ipQ" placeholder="Buscar imagem" aria-label="Buscar imagem">' : ''}<div class="pickgrid" id="ipGrid"></div></div>`
       : '<p class="small muted">Sua biblioteca ainda não tem imagens. As que você enviar aqui ficam guardadas nela.</p>'}`;
@@ -1726,6 +1798,7 @@ async function openImagePicker() {
       b.innerHTML = '<img alt="">'; loadImg(a.imageId).then(i => { if (i) b.querySelector('img').src = i.src; });
       b.onclick = () => { $('#dlModal').hidden = true; addImageId(a.imageId); }; g.appendChild(b); }); };
   fill(); if ($('#ipQ')) $('#ipQ').oninput = e => fill(e.target.value.trim().toLowerCase());
+  $('#ipTpl').onclick = () => { $('#dlModal').hidden = true; addFromTemplate(); };
   $('#ipFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; const keep = $('#ipKeep').checked; $('#dlModal').hidden = true;
     if (keep) { const [a] = await addAssets([f], E.tpl.folderId || null); addImageId(a.imageId); } else addImageFile(f); };
 }
@@ -1897,7 +1970,8 @@ function renderPanel() {
           <button class="btn sm" data-add="addImg">Imagem</button>
           <button class="btn sm" data-add="addPoll">Enquete</button>
           <button class="btn sm" data-add="addFrame">Quadro</button>
-          <button class="btn sm" data-add="addLink">Link</button></div>`)}
+          <button class="btn sm" data-add="addLink">Link</button>
+          <button class="btn sm" data-add="addTpl">Modelo pronto</button></div>`)}
       ${more('opcoes', 'Mais opções', `<label class="field"><span>Nome de teste para {nome}</span><input type="text" id="pvName" value="${esc(E.tpl.previewName || '')}"></label>
         <div class="field"><span>Molde de referência (não sai na imagem)</span>
         <div class="row"><label class="btn sm filebtn">${st.refImageId ? 'Trocar' : 'Enviar'} molde<input type="file" id="inRef" accept="image/*"></label>
