@@ -251,6 +251,13 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
   .cut-help{display:none}
   .cut-row .seg{flex:1 1 calc(50% - 5px)} .cut-row .field{flex:1 1 calc(50% - 5px)}
 }
+.vidmodal{z-index:58}
+.vidstage{display:flex;justify-content:center;background:#000;border-radius:14px;overflow:hidden}
+.vidstage video{display:block;max-width:100%;max-height:46vh;max-height:46dvh}
+.vthumbs{display:flex;gap:6px;overflow-x:auto;padding:2px}
+.vthumbs button{flex:none;border:2px solid var(--line);border-radius:8px;padding:0;background:#000;cursor:pointer;overflow:hidden;min-height:44px}
+.vthumbs button[aria-pressed="true"]{border-color:var(--accent)}
+.vthumbs canvas{display:block;height:84px;width:auto}
 .kindtag{position:absolute;left:10px;bottom:10px;font-size:.75rem;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--surface);color:var(--fg);border:1px solid var(--line)}
 .fchips{display:none}
 
@@ -495,7 +502,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
       <button class="create main" id="goGen"><span class="shape" aria-hidden="true"><i></i><i></i><i></i></span><b>Gerar para uma influencer</b><span>Escolha um projeto, coloque as fotos dela e baixe os stories prontos.</span></button>
       <button class="create" data-new="seq"><span class="shape" aria-hidden="true"><i></i><i></i><i></i></span><b>Sequência</b><span>Vários stories em ordem, com prints, textos e enquetes.</span></button>
       <button class="create" data-new="one"><span class="shape" aria-hidden="true"><i></i></span><b>Story único</b><span>Um story só: um aviso, um print, uma imagem.</span></button>
-      <label class="create filebtn"><span class="shape img" aria-hidden="true"><i></i></span><b>Enviar imagens</b><span>Guarde prints e fotos na biblioteca para usar depois.</span><input type="file" id="homeUp" accept="image/*" multiple></label>
+      <label class="create filebtn"><span class="shape img" aria-hidden="true"><i></i></span><b>Enviar imagens</b><span>Guarde prints e fotos na biblioteca para usar depois.</span><input type="file" id="homeUp" accept="image/*,video/*" multiple></label>
     </div>
     <div class="shead"><h2>Continuar de onde parou</h2><button class="btn sm" data-go="biblioteca">Abrir a biblioteca</button></div>
     <div class="grid g-home" id="homeRecent"></div>
@@ -507,7 +514,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
   <section id="v-biblioteca" class="view" hidden>
     <div class="libhead"><h1>Biblioteca</h1>
       <div class="row"><input type="search" id="tplSearch" placeholder="Buscar" aria-label="Buscar na biblioteca">
-        <label class="btn filebtn">Enviar imagens<input type="file" id="libUp" accept="image/*" multiple></label>
+        <label class="btn filebtn">Enviar imagens<input type="file" id="libUp" accept="image/*,video/*" multiple></label>
         <button class="btn primary" data-new><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Criar</button></div></div>
     <div class="lib">
       <nav class="folders" id="folderList" aria-label="Pastas"></nav>
@@ -548,7 +555,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
         <div class="toolbar">
           <div class="tgroup" id="tAdd"><span class="label">Adicionar</span><div class="row">
             <button class="btn sm" id="addText">Texto</button>
-            <button class="btn sm" id="addImg">Imagem</button><input type="file" id="inLayerImg" accept="image/*" hidden>
+            <button class="btn sm" id="addImg">Imagem</button><input type="file" id="inLayerImg" accept="image/*,video/*" hidden>
             <button class="btn sm" id="addPoll">Enquete</button>
             <button class="btn sm" id="addFrame">Quadro de foto</button>
             <button class="btn sm" id="addLink">Lugar do link</button>
@@ -586,7 +593,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
       </div>
       <div class="panel">
         <span class="label">3. Fotos</span>
-        <label class="btn filebtn full">Escolher várias fotos de uma vez<input type="file" id="gFoto" accept="image/*" multiple></label>
+        <label class="btn filebtn full">Escolher várias fotos de uma vez<input type="file" id="gFoto" accept="image/*,video/*" multiple></label>
         <p class="small muted" id="gFotoInfo">Opcional. Cada story abaixo tem o seu botão de foto. Aqui você escolhe várias de uma vez: uma por story, na ordem.</p>
       </div>
     </div>
@@ -631,6 +638,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
     <li>O print entra igual ao arquivo enviado e fica travado. Para apagar o fundo preto, selecione o print e toque em <b>Sem fundo</b>. Em <b>Recortar</b> você separa ou apaga um pedaço.</li>
     <li><b>Quadro de foto:</b> toque em <b>Quadro</b> e em <b>Escolher a foto no print</b>. O app marca as fotos que achou no print e o quadro sai do tamanho da que você tocar. Ele fica preso ao print. Depois, em <b>Encaixar uma imagem</b>, envie a foto nova (pode ser até um print): o app acha a parte certa dela e recorta no tamanho do quadro.</li>
     <li><b>Story pronto vira modelo:</b> em <b>Criar</b>, toque em <b>Transformar um story pronto em modelo</b> e envie o print. O app tira a foto de fundo e mantém legendas, adesivos e setas. Corrija com <b>Manter</b> e <b>Apagar</b> (pincel ou tocando num pedaço) e salve. Ao gerar, você troca só a foto de fundo.</li>
+    <li><b>Vídeo:</b> onde dá para enviar imagem, dá para enviar a gravação de tela de um story (com música ou figurinha animada). Escolha o momento e ele vira imagem, sem o som.</li>
     <li>Escreva <b>{nome}</b> nos textos onde entra o nome da influencer. As faixas azuis são as partes que o Instagram cobre.</li>
   </ol>
   <h3>Guardar e organizar</h3>
@@ -678,6 +686,14 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
     <div class="row cut-row"><button class="btn sm" id="cutUndo">Desfazer</button><button class="btn sm" id="cutOrig" aria-pressed="false">Ver original</button><button class="btn sm ghost" id="cutAll">Marcar tudo</button></div>
   </div>
 </div>
+<div class="modal vidmodal" id="vidModal" hidden><div class="modal-box dl-box" role="dialog" aria-modal="true" aria-labelledby="vidT">
+  <h2 id="vidT">Escolha o momento</h2>
+  <p class="small muted">O vídeo vira uma imagem, sem o som. Escolha o momento em que tudo aparece bem, por exemplo com a seta inteira.</p>
+  <div class="vidstage"><video id="vidEl" playsinline muted preload="auto"></video></div>
+  <label class="field"><span id="vidTime">Momento</span><input type="range" id="vidPos" min="0" max="1000" step="1" value="500"></label>
+  <div class="vthumbs" id="vidThumbs" aria-label="Momentos do vídeo"></div>
+  <div class="row"><button class="btn" id="vidCancel">Cancelar</button><button class="btn primary" id="vidOk">Usar este momento</button></div>
+</div></div>
 <div class="busy" id="busy" hidden>Gerando…</div>
 <div class="blockbar" id="blockBar" role="alert" hidden><b>Atualizando o app</b><span>Feche as outras abas ou janelas do Estúdio de Stories (no iPhone, também o atalho da tela de início). O app continua sozinho assim que elas fecharem.</span><button class="btn sm" onclick="location.reload()">Recarregar</button></div>
 <div class="pickbar" id="pickBar" hidden><span>👆 Toque na foto em que o quadro deve ficar</span><button class="btn sm" id="pickCancel">Cancelar</button></div>
@@ -782,7 +798,9 @@ function img(id, redraw) {
   if (redraw) (waiters[id] ||= new Set()).add(redraw);
   loadImg(id); return null;
 }
+const isVideo = f => f && (/^video\//.test(f.type) || /\.(mov|mp4|m4v|webm|3gp)$/i.test(f.name || ''));
 async function saveImageFile(file) {
+  if (isVideo(file)) file = await pickVideoFrame(file);   // gravação de tela: escolhe o momento e vira imagem (sem som)
   let blob = file;
   const i = await blobToImage(file);
   const long = Math.max(i.naturalWidth, i.naturalHeight), max = 3000;
@@ -881,6 +899,43 @@ function drawImg(ctx, i, x, y, w, h, o) {
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(s, Math.round(m.a * x + m.e), Math.round(m.d * y + m.f), tw, th); ctx.restore();
   } else ctx.drawImage(s, x, y, w, h);
+}
+
+/* ---------------- vídeo (gravação de tela de story) vira imagem ---------------- */
+function pickVideoFrame(file) {
+  return new Promise((res, rej) => {
+    const v = $('#vidEl'), url = URL.createObjectURL(file), box = $('#vidModal'), was = $('#busy').hidden;
+    let done = false, dur = 0;
+    $('#busy').hidden = true; box.hidden = false; $('#vidThumbs').innerHTML = ''; $('#vidOk').disabled = true; $('#vidTime').textContent = 'Carregando o vídeo…';
+    const finish = (val, err) => { if (done) return; done = true; box.hidden = true; v.pause(); v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); $('#busy').hidden = was; err ? rej(err) : res(val); };
+    const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+    const seek = t => new Promise(r => { const on = () => { v.removeEventListener('seeked', on); r(); }; v.addEventListener('seeked', on); v.currentTime = Math.min(Math.max(0, t), Math.max(0, dur - 0.05)); });
+    const showT = () => { $('#vidTime').textContent = `Momento: ${fmt(v.currentTime)} de ${fmt(dur)}`; };
+    v.onerror = () => { toast('Este vídeo não abre neste navegador. Envie em MP4 ou tire um print dele.'); const e = new Error('vídeo'); e.name = 'Cancelado'; finish(null, e); };
+    v.onloadedmetadata = async () => {
+      dur = v.duration || 0; if (!isFinite(dur)) dur = 0;
+      try { await v.play(); v.pause(); } catch (e) {}           // alguns celulares só mostram o quadro depois de tocar
+      await seek(dur / 2); $('#vidPos').value = 500; showT(); $('#vidOk').disabled = false;
+      // miniaturas de 8 momentos para escolher rápido
+      const marks = [0.06, 0.18, 0.3, 0.42, 0.54, 0.66, 0.78, 0.9];
+      for (const [n, f] of marks.entries()) {
+        if (done) return; await seek(dur * f);
+        const c = document.createElement('canvas'), k = 168 / (v.videoHeight || 1); c.height = 168; c.width = Math.max(1, Math.round(v.videoWidth * k)); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        const b = document.createElement('button'); b.setAttribute('aria-label', 'Momento ' + fmt(dur * f)); b.appendChild(c);
+        b.onclick = async () => { $('#vidThumbs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); $('#vidPos').value = f * 1000; await seek(dur * f); showT(); };
+        $('#vidThumbs').appendChild(b);
+      }
+      if (!done) { await seek(dur * +$('#vidPos').value / 1000); showT(); }
+    };
+    $('#vidPos').oninput = async e => { if (!dur) return; $('#vidThumbs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false')); await seek(dur * +e.target.value / 1000); showT(); };
+    $('#vidCancel').onclick = () => { const e = new Error('cancelado'); e.name = 'Cancelado'; finish(null, e); };
+    $('#vidOk').onclick = async () => {
+      const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+      const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+      finish(new File([blob], (file.name || 'video').replace(/\.[a-z0-9]+$/i, '') + '.png', { type: 'image/png' }));
+    };
+    v.src = url;
+  });
 }
 
 /* ---------------- modelo de dados ---------------- */
@@ -1232,7 +1287,7 @@ async function renderLibrary() {
   $('#tplCount').textContent = items.length ? `${items.length} ${items.length === 1 ? 'item' : 'itens'}` : '';
   const box = $('#tplCards'); box.innerHTML = '';
   if (!items.length) {
-    const up = '<label class="btn filebtn">Enviar imagens<input type="file" accept="image/*" multiple data-up></label>', mk = '<button class="btn primary" data-mk>Criar</button>';
+    const up = '<label class="btn filebtn">Enviar imagens<input type="file" accept="image/*,video/*" multiple data-up></label>', mk = '<button class="btn primary" data-mk>Criar</button>';
     box.innerHTML = `<div class="empty">${q ? '<b>Nada com esse nome.</b><span>Confira a busca ou procure em toda a biblioteca.</span><div class="row"><button class="btn" data-clear>Limpar a busca</button></div>'
       : LIB.kind === 'img' ? `<b>Nenhuma imagem aqui.</b><span>Envie prints e fotos para usar nos stories.</span><div class="row">${up}</div>`
       : LIB.kind === 'all' ? `<b>${LIB.folder === 'all' ? 'A biblioteca está vazia.' : 'Esta pasta está vazia.'}</b><span>Crie uma sequência ou um story, ou envie imagens para guardar aqui.</span><div class="row">${mk}${up}</div>`
@@ -1343,7 +1398,7 @@ async function createProject(kind = 'seq') {
     <label class="field"><span>Pasta</span><select id="cFolder"><option value="">Sem pasta</option>${fs.map(f => `<option value="${f.id}" ${f.id === cf ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>
     <button class="btn primary" id="cOk">Criar e abrir no editor</button>
     ${(await DB.all('templates')).some(x => !x.example) || (await DB.all('templates')).length ? '<div class="orline">ou</div><button class="btn" id="cFrom">Começar de um modelo pronto</button>' : '<div class="orline">ou</div>'}
-    <label class="btn filebtn">Transformar um story pronto em modelo<input type="file" id="cCut" accept="image/*"></label>
+    <label class="btn filebtn">Transformar um story pronto em modelo<input type="file" id="cCut" accept="image/*,video/*"></label>
     <p class="small muted">Envie o print de um story já feito: o app tira a foto de fundo, mantém legendas, adesivos e setas, e você troca só a foto.</p>`;
   $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
   $('#cCut').onchange = async e => { const f = e.target.files[0]; if (!f) return; const fd = $('#cFolder').value || null; $('#dlModal').hidden = true;
@@ -1800,7 +1855,7 @@ async function openFrameEditor(o) {
   $('#dlBody').innerHTML = `<div class="fe-stage"><canvas id="feCv" aria-label="Como a imagem fica no quadro. Arraste para ajustar."></canvas></div>
     <p class="small muted" id="feMsg"></p><div class="fecands" id="feCands"></div>
     <label class="field"><span>Zoom</span><input type="range" id="feZoom" min="1" max="8" step="0.01" value="1"></label>
-    <div class="grid2"><label class="btn filebtn">Trocar imagem<input type="file" id="feFile" accept="image/*"></label><button class="btn" id="feAuto">Encaixar sozinho de novo</button></div>
+    <div class="grid2"><label class="btn filebtn">Trocar imagem<input type="file" id="feFile" accept="image/*,video/*"></label><button class="btn" id="feAuto">Encaixar sozinho de novo</button></div>
     <button class="btn primary" id="feOk">Usar no quadro</button>`;
   $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
   const cv = $('#feCv'), dpr = window.devicePixelRatio || 1, k = Math.min(Math.min(340, window.innerWidth - 90) / l.w, 360 / l.h);
@@ -1974,7 +2029,7 @@ $('#inLayerImg').onchange = e => { const f = e.target.files[0]; e.target.value =
 async function openImagePicker() {
   const as = await allAssets();
   $('#dlT').textContent = 'Adicionar imagem';
-  $('#dlBody').innerHTML = `<div class="grid2"><label class="btn primary filebtn">Enviar do aparelho<input type="file" id="ipFile" accept="image/*"></label>
+  $('#dlBody').innerHTML = `<div class="grid2"><label class="btn primary filebtn">Enviar do aparelho<input type="file" id="ipFile" accept="image/*,video/*"></label>
     <button class="btn" id="ipTpl">Usar um modelo pronto</button></div>
     <label class="check"><input type="checkbox" id="ipKeep" checked> Guardar também na biblioteca</label>
     ${as.length ? `<div class="field"><span>Da biblioteca</span>${as.length > 8 ? '<input type="search" id="ipQ" placeholder="Buscar imagem" aria-label="Buscar imagem">' : ''}<div class="pickgrid" id="ipGrid"></div></div>`
@@ -2145,12 +2200,12 @@ function renderPanel() {
           <button id="mFoto" aria-pressed="${!pronta}">Foto da influencer</button>
           <button id="mPronta" aria-pressed="${pronta}">Imagem fixa</button></div>
         ${pronta
-          ? `<label class="btn sm filebtn">${st.bgImageId ? 'Trocar' : 'Enviar'} imagem fixa<input type="file" id="inBg" accept="image/*"></label>`
-          : `<label class="btn sm filebtn">${samplePhoto(st) ? 'Trocar' : 'Escolher'} foto de teste deste story<input type="file" id="inSample" accept="image/*" multiple></label>`}`,
+          ? `<label class="btn sm filebtn">${st.bgImageId ? 'Trocar' : 'Enviar'} imagem fixa<input type="file" id="inBg" accept="image/*,video/*"></label>`
+          : `<label class="btn sm filebtn">${samplePhoto(st) ? 'Trocar' : 'Escolher'} foto de teste deste story<input type="file" id="inSample" accept="image/*,video/*" multiple></label>`}`,
         pronta ? 'Sai igual para todas as influencers.' : 'Só para visualizar aqui. Ao gerar, entra a foto da influencer.')}
       ${sec('2. Print por cima', ov
-          ? `<div class="grid2"><button class="btn sm" id="ovSel">Editar print</button><label class="btn sm filebtn">Trocar print<input type="file" id="inOv" accept="image/*" multiple></label></div>`
-          : `<label class="btn primary filebtn">Enviar print<input type="file" id="inOv" accept="image/*" multiple></label>`,
+          ? `<div class="grid2"><button class="btn sm" id="ovSel">Editar print</button><label class="btn sm filebtn">Trocar print<input type="file" id="inOv" accept="image/*,video/*" multiple></label></div>`
+          : `<label class="btn primary filebtn">Enviar print<input type="file" id="inOv" accept="image/*,video/*" multiple></label>`,
         'Vários de uma vez: um por story, a partir deste.')}
       ${sec('3. Adicionar', `<div class="grid3">
           <button class="btn sm" data-add="addText">Texto</button>
@@ -2161,7 +2216,7 @@ function renderPanel() {
           <button class="btn sm" data-add="addTpl">Modelo pronto</button></div>`)}
       ${more('opcoes', 'Mais opções', `<label class="field"><span>Nome de teste para {nome}</span><input type="text" id="pvName" value="${esc(E.tpl.previewName || '')}"></label>
         <div class="field"><span>Molde de referência (não sai na imagem)</span>
-        <div class="row"><label class="btn sm filebtn">${st.refImageId ? 'Trocar' : 'Enviar'} molde<input type="file" id="inRef" accept="image/*"></label>
+        <div class="row"><label class="btn sm filebtn">${st.refImageId ? 'Trocar' : 'Enviar'} molde<input type="file" id="inRef" accept="image/*,video/*"></label>
         ${st.refImageId ? '<button class="btn sm danger" id="rmRef">Remover</button>' : ''}</div></div>
         ${st.refImageId ? `<label class="field"><span>Transparência do molde</span><input type="range" id="refOp" min="0.1" max="0.9" step="0.05" value="${st.refOpacity}"></label>
           <label class="check"><input type="checkbox" id="refTop" ${st.refOnTop ? 'checked' : ''}> Molde por cima das camadas</label>` : ''}`)}`;
@@ -2233,7 +2288,7 @@ function renderPanel() {
       + (printLayers().length ? sec('Encaixe', `${l.anchor && curStory().layers.some(x => x.id === l.anchor.id) ? `<p class="note">📌 Preso ao print: anda, cresce e gira junto com ele.</p>
           <button class="btn sm" id="fUnpin">Soltar do print</button>` : ''}
         <button class="btn sm" id="fRefit">👆 Encaixar numa foto do print</button>`) : '')
-      + sec('Imagem do quadro', `<label class="btn sm primary filebtn">✨ ${l.imageId ? 'Encaixar outra imagem' : 'Encaixar uma imagem'}<input type="file" id="fImg" accept="image/*"></label>
+      + sec('Imagem do quadro', `<label class="btn sm primary filebtn">✨ ${l.imageId ? 'Encaixar outra imagem' : 'Encaixar uma imagem'}<input type="file" id="fImg" accept="image/*,video/*"></label>
         ${l.imageId ? '<button class="btn sm" id="fEdit">Ajustar a imagem no quadro</button>' : ''}
         <label class="check"><input type="checkbox" id="fInf" ${l.useInfluencer ? 'checked' : ''}> Usar a foto da influencer</label>
         <label class="check"><input type="checkbox" id="fSlot" ${l.slot ? 'checked' : ''}> Poder trocar a foto na hora de gerar</label>`,
@@ -2276,7 +2331,7 @@ function renderPanel() {
 `, 'Fundo original: o print sai igual ao que você enviou. Sem fundo: apaga a cor lisa das bordas (ex.: o preto).')
       + sec('Story pronto?', `<button class="btn sm" id="pCut">Tirar só a foto de fundo</button>`, 'Mantém legendas, adesivos e setas do print e apaga a foto de trás, para trocar por outra ao gerar.')
       + sec('Editar', `<button class="btn sm" id="pCrop">✂️ Recortar pedaço (mover ou apagar)</button>
-        <label class="btn sm filebtn">Trocar imagem<input type="file" id="pImg" accept="image/*"></label>`)
+        <label class="btn sm filebtn">Trocar imagem<input type="file" id="pImg" accept="image/*,video/*"></label>`)
       + more('fundo', 'Ajuste fino da remoção do fundo', `<p class="small muted">Apaga a cor das bordas (ex.: o preto do print). Mais à direita apaga mais.</p>
         <input type="range" id="pTol" min="5" max="90" step="1" value="${l.bgTol || 30}" aria-label="Intensidade">
         <div class="grid2"><button class="btn sm" id="pRmBg">${l.srcImageId ? 'Aplicar de novo' : 'Remover fundo'}</button>
@@ -2399,12 +2454,12 @@ function renderPreviews() {
     const isFoto = st.mode !== 'pronta', slots = st.layers.filter(l => l.type === 'frame' && l.slot);
     if (G.skip.has(st.id)) card.classList.add('off');
     card.innerHTML = `<div class="t"><label><input type="checkbox" data-inc ${G.skip.has(st.id) ? '' : 'checked'}> Story ${i + 1}</label><span class="tag">${isFoto ? 'Foto' : 'Imagem fixa'}</span></div>
-      ${isFoto ? `<label class="btn sm ${a.photoId ? '' : 'primary'} filebtn full">📷 ${a.photoId ? 'Trocar' : 'Escolher'} foto deste story<input type="file" accept="image/*" data-bg></label>` : ''}
+      ${isFoto ? `<label class="btn sm ${a.photoId ? '' : 'primary'} filebtn full">📷 ${a.photoId ? 'Trocar' : 'Escolher'} foto deste story<input type="file" accept="image/*,video/*" data-bg></label>` : ''}
       <canvas width="540" height="960"></canvas>
       ${isFoto ? `<label class="field"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="${a.zoom}" data-zoom></label>
       <button class="btn sm" data-a="c">Centralizar foto</button>` : ''}
       ${slots.map(l => `<div class="field slot"><span>${esc(l.label || 'Quadro')}</span>
-        <div class="grid2"><label class="btn sm filebtn">✨ Trocar foto<input type="file" accept="image/*" data-f="${l.id}"></label><button class="btn sm" data-e="${l.id}">Ajustar</button></div>
+        <div class="grid2"><label class="btn sm filebtn">✨ Trocar foto<input type="file" accept="image/*,video/*" data-f="${l.id}"></label><button class="btn sm" data-e="${l.id}">Ajustar</button></div>
         <button class="btn sm ghost" data-r="${l.id}">Voltar à foto do modelo</button>
         <input type="range" min="1" max="8" step="0.01" value="${a.frames[l.id]?.zoom ?? (l.fit || DEF_FIT).zoom}" data-z="${l.id}" aria-label="Zoom do quadro"></div>`).join('')}`;
     const c = card.querySelector('canvas'); drawPreview(c, st);
@@ -2960,7 +3015,7 @@ window.GeradorStories = {
 };
 
 window.addEventListener('error', e => { console.error(e.error || e.message); toast('Algo deu errado. Recarregue a página e tente de novo.'); });
-window.addEventListener('unhandledrejection', e => { console.error(e.reason); toast('Algo deu errado. Recarregue a página e tente de novo.'); });
+window.addEventListener('unhandledrejection', e => { if (e.reason && e.reason.name === 'Cancelado') { e.preventDefault(); return; } console.error(e.reason); toast('Algo deu errado. Recarregue a página e tente de novo.'); });
 function openHelp() { $('#help').hidden = false; $('.help-box').scrollTop = 0; $('#helpOk').focus({ preventScroll: true }); }
 $('#btnHelp').onclick = openHelp; $('#btnHelp2').onclick = openHelp;
 $('#helpOk').onclick = () => { $('#help').hidden = true; try { localStorage.setItem('gs-help', '1'); } catch (e) {} };
