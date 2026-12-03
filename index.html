@@ -1822,6 +1822,43 @@ function strokeMask(px, w, h, L, keep) {
         if (nk >= 0 && nk < n && m[nk] && !seen[nk]) { seen[nk] = 1; st.push(nk); } }
     if (list.length >= 15 && list.length < n * 0.05) for (const k of list) keep[k] = 1; }
 }
+/* borda do recorte: em cada pixel da beirada, calcula quanto é enfeite (cor de dentro) e quanto é fundo (cor de fora);
+   a parte do fundo vira transparente e a cor é limpa da mistura. Assim não sobra contorno claro do fundo antigo. */
+function cutoutRGBA(px, keep, w, h) {
+  const n = w * h, out = new Uint8ClampedArray(n * 4), band = new Uint8Array(n);
+  for (let k = 0; k < n; k++) { const x = k % w, v = keep[k];
+    if ((x > 0 && keep[k - 1] !== v) || (x < w - 1 && keep[k + 1] !== v) || (k >= w && keep[k - w] !== v) || (k + w < n && keep[k + w] !== v)) band[k] = 1; }
+  for (let pass = 0; pass < 2; pass++) { const c = band.slice();   // faixa de 2 px para cada lado da beirada
+    for (let k = 0; k < n; k++) if (!c[k]) { const x = k % w; if ((x > 0 && c[k - 1]) || (x < w - 1 && c[k + 1]) || (k >= w && c[k - w]) || (k + w < n && c[k + w])) band[k] = 2; } }
+  const R = 3;
+  for (let k = 0; k < n; k++) {
+    const q = k * 4;
+    if (!band[k]) { out[q] = px[q]; out[q + 1] = px[q + 1]; out[q + 2] = px[q + 2]; out[q + 3] = keep[k] ? 255 : 0; continue; }
+    const x = k % w, y = (k - x) / w;
+    let fr = 0, fg = 0, fb = 0, nf = 0, br = 0, bg = 0, bb = 0, nb = 0;
+    for (let yy = Math.max(0, y - R); yy <= Math.min(h - 1, y + R); yy++) for (let xx = Math.max(0, x - R); xx <= Math.min(w - 1, x + R); xx++) {
+      const j = yy * w + xx; if (band[j]) continue; const t = j * 4;
+      if (keep[j]) { fr += px[t]; fg += px[t + 1]; fb += px[t + 2]; nf++; } else { br += px[t]; bg += px[t + 1]; bb += px[t + 2]; nb++; } }
+    const pr = px[q], pg = px[q + 1], pb = px[q + 2];
+    // traço fino (sem miolo fora da faixa): usa o pixel guardado mais diferente do fundo
+    if (!nf || !nb) {
+      let best = -1, bc = null;
+      for (let yy = Math.max(0, y - R); yy <= Math.min(h - 1, y + R); yy++) for (let xx = Math.max(0, x - R); xx <= Math.min(w - 1, x + R); xx++) {
+        const j = yy * w + xx, t = j * 4; if (!nf && keep[j]) { const ref = nb ? [br / nb, bg / nb, bb / nb] : [pr, pg, pb];
+          const dd = (px[t] - ref[0]) ** 2 + (px[t + 1] - ref[1]) ** 2 + (px[t + 2] - ref[2]) ** 2; if (dd > best) { best = dd; bc = [px[t], px[t + 1], px[t + 2]]; } }
+        if (!nb && !keep[j]) { const ref = nf ? [fr / nf, fg / nf, fb / nf] : [pr, pg, pb];
+          const dd = (px[t] - ref[0]) ** 2 + (px[t + 1] - ref[1]) ** 2 + (px[t + 2] - ref[2]) ** 2; if (dd > best) { best = dd; bc = [px[t], px[t + 1], px[t + 2]]; } } }
+      if (bc) { if (!nf) { fr = bc[0]; fg = bc[1]; fb = bc[2]; nf = 1; } else { br = bc[0]; bg = bc[1]; bb = bc[2]; nb = 1; } }
+    }
+    if (!nf || !nb) { out[q] = pr; out[q + 1] = pg; out[q + 2] = pb; out[q + 3] = keep[k] ? 255 : 0; continue; }
+    const F = [fr / nf, fg / nf, fb / nf], B = [br / nb, bg / nb, bb / nb], D = [F[0] - B[0], F[1] - B[1], F[2] - B[2]], L2 = D[0] ** 2 + D[1] ** 2 + D[2] ** 2;
+    let a = L2 < 900 ? (keep[k] ? 1 : 0) : ((pr - B[0]) * D[0] + (pg - B[1]) * D[1] + (pb - B[2]) * D[2]) / L2;
+    a = Math.max(0, Math.min(1, a)); if (a < 0.06) a = 0; if (a > 0.94) a = 1;
+    out[q + 3] = Math.round(a * 255);
+    if (a > 0) { out[q] = (pr - (1 - a) * B[0]) / a; out[q + 1] = (pg - (1 - a) * B[1]) / a; out[q + 2] = (pb - (1 - a) * B[2]) / a; }
+  }
+  return out;
+}
 /* agrupa o que ficou em objetos: partes a menos de "gap" pixels uma da outra viram um objeto só */
 function keptObjects(keep, w, h, gap) {
   const n = w * h, tmp = new Uint8Array(n), dil = new Uint8Array(n), P = new Int32Array(Math.max(w, h) + 1);
@@ -1864,6 +1901,16 @@ function autoKeep(px, w, h, tol) {
   const L = new Float32Array(n); for (let k = 0; k < n; k++) { const q = k * 4; L[k] = px[q] * .299 + px[q + 1] * .587 + px[q + 2] * .114; }
   const boxes = findBoxes(px, w, h, L); autoKeep.boxes = boxes;
   for (const r of boxes) for (let y = r.y0; y <= r.y1; y++) keep.fill(1, y * w + r.x0, y * w + r.x1 + 1);
+  // cantos arredondados: o pedacinho do fundo que fica fora da curva sai (cor parecida com a de fora do canto)
+  for (const r of boxes) for (const [cx, cy, sx, sy] of [[r.x0, r.y0, 1, 1], [r.x1, r.y0, -1, 1], [r.x0, r.y1, 1, -1], [r.x1, r.y1, -1, -1]]) {
+    const ox = cx - sx * 3, oy = cy - sy * 3; if (ox < 0 || oy < 0 || ox >= w || oy >= h) continue;
+    const q0 = (oy * w + ox) * 4, c0 = [px[q0], px[q0 + 1], px[q0 + 2]], S = 44, st2 = [[cx, cy]], seen2 = new Set([cy * w + cx]);
+    while (st2.length) { const [xx, yy] = st2.pop(), k = yy * w + xx, q = k * 4;
+      if (Math.max(Math.abs(px[q] - c0[0]), Math.abs(px[q + 1] - c0[1]), Math.abs(px[q + 2] - c0[2])) > 28) continue;
+      keep[k] = 0;
+      for (const [nx, ny] of [[xx + 1, yy], [xx - 1, yy], [xx, yy + 1], [xx, yy - 1]]) {
+        if ((nx - cx) * sx < 0 || (ny - cy) * sy < 0 || (nx - cx) * sx >= S || (ny - cy) * sy >= S || nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const nk = ny * w + nx; if (!seen2.has(nk)) { seen2.add(nk); st2.push([nx, ny]); } } } }
   strokeMask(px, w, h, L, keep);
   // o que fica dentro de um adesivo ou legenda (emoji, miniatura) também fica
   const seen = new Uint8Array(n);
@@ -1878,8 +1925,8 @@ function autoKeep(px, w, h, tol) {
       if (y < h - 1 && !keep[k + w] && !seen[k + w]) { seen[k + w] = 1; stack[sp++] = k + w; } }
     if (!edge && cnt < n * 0.04) for (const k of list) keep[k] = 1;
   }
-  // 2 px a mais em volta, para levar junto o contorno suave das letras e a sombra
-  for (let pass = 0; pass < 2; pass++) { const c = keep.slice();
+  // 1 px a mais em volta para a seleção não cortar a beirada; a borda é refinada ao salvar (cutoutRGBA)
+  { const c = keep.slice();
     for (let k = 0; k < n; k++) if (!c[k]) { const x = k % w; if ((x > 0 && c[k - 1]) || (x < w - 1 && c[k + 1]) || (k >= w && c[k - w]) || (k + w < n && c[k + w])) keep[k] = 1; } }
   return keep;
 }
@@ -1983,11 +2030,9 @@ async function openCutout(srcId, opts = {}) {
   $('#cutSave').textContent = opts.layer ? 'Usar neste story' : 'Salvar como modelo';
   $('#cutSave').onclick = async () => {
     if (!keep.some(v => v)) { toast('Nada ficou marcado para manter. Use Manter e pinte o que deve ficar.'); return; }
-    // imagem final: só o que fica, com 1 px de borda suave
-    const c = document.createElement('canvas'); c.width = w; c.height = h; const cx = c.getContext('2d'), im = cx.createImageData(w, h), d = im.data;
-    for (let k = 0; k < w * h; k++) { const q = k * 4; d[q] = px[q]; d[q + 1] = px[q + 1]; d[q + 2] = px[q + 2];
-      const x = k % w; d[q + 3] = keep[k] ? 255 : ((x > 0 && keep[k - 1]) || (x < w - 1 && keep[k + 1]) || (k >= w && keep[k - w]) || (k + w < w * h && keep[k + w])) ? 90 : 0; }
-    cx.putImageData(im, 0, 0);
+    // imagem final: só o que fica, com a borda refinada (sem contorno do fundo antigo)
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const cx = c.getContext('2d'), im = cx.createImageData(w, h);
+    im.data.set(cutoutRGBA(px, keep, w, h)); cx.putImageData(im, 0, 0);
     busyMsg('Salvando…');
     try {
       const cutId = await canvasToImageId(c);
@@ -2531,7 +2576,7 @@ function renderPanel() {
       else if (!l.srcImageId) $('#pRmBg').click();
     });
     $('#pRestore').onclick = () => { pushUndo(true); l.imageId = l.srcImageId; delete l.srcImageId; changed(); renderPanel(); toast('Fundo original de volta'); };
-    $('#pCut').onclick = () => { const src = l.srcImageId || l.imageId;
+    $('#pCut').onclick = () => { const src = l.cutFrom || l.srcImageId || l.imageId;   // refazer sempre a partir do print original
       openCutout(src, { layer: l, onDone: cutId => { pushUndo(true); l.srcImageId = src; l.imageId = cutId; l.cutFrom = src; const st = curStory(); if (st.sampleImageId === src) st.sampleImageId = null; st.mode = 'foto';
         changed(); renderEditor(); toast('Foto de fundo removida. Ao gerar, entra a foto da influencer.'); } }); };
     bind('pOp', t => l.opacity = +t.value);
