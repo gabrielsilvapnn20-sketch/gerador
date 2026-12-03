@@ -233,6 +233,24 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
   background:var(--fg);color:var(--bg);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
 .blockbar span{font-size:.9rem;opacity:.85}
 .blockbar .btn{align-self:flex-start;background:var(--bg);color:var(--fg);border-color:transparent}
+.cut{position:fixed;inset:0;z-index:48;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr);
+  padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(12px + env(safe-area-inset-bottom,0px));gap:12px 18px}
+.cut-top{grid-column:1 / -1;display:flex;align-items:center;gap:12px}
+.cut-top h2{flex:1;font-size:1.6rem}
+.cut-sm{display:none}
+.cut-stage{display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}
+.cut-stage canvas{display:block;border-radius:12px;touch-action:none;cursor:crosshair;box-shadow:0 0 0 1px var(--line)}
+.cut-tools{display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+.cut-row{align-items:stretch}
+.cut-row .seg,.cut-row .field{flex:1 1 100%}
+@media (max-width:820px){
+  .cut{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding-left:12px;padding-right:12px}
+  .cut-top h2{font-size:1.3rem;text-align:center;white-space:nowrap}
+  .cut-lg{display:none} .cut-sm{display:inline}
+  .cut-tools{max-height:38vh;gap:8px}
+  .cut-help{display:none}
+  .cut-row .seg{flex:1 1 calc(50% - 5px)} .cut-row .field{flex:1 1 calc(50% - 5px)}
+}
 .kindtag{position:absolute;left:10px;bottom:10px;font-size:.75rem;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--surface);color:var(--fg);border:1px solid var(--line)}
 .fchips{display:none}
 
@@ -612,6 +630,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
     <li>No editor, cada story tem 3 passos: <b>1. Fundo</b> (foto da influencer ou imagem fixa), <b>2. Print por cima</b> e <b>3. Adicionar</b> (texto, imagem, enquete, quadro de foto, lugar do link).</li>
     <li>O print entra igual ao arquivo enviado e fica travado. Para apagar o fundo preto, selecione o print e toque em <b>Sem fundo</b>. Em <b>Recortar</b> você separa ou apaga um pedaço.</li>
     <li><b>Quadro de foto:</b> toque em <b>Quadro</b> e em <b>Escolher a foto no print</b>. O app marca as fotos que achou no print e o quadro sai do tamanho da que você tocar. Ele fica preso ao print. Depois, em <b>Encaixar uma imagem</b>, envie a foto nova (pode ser até um print): o app acha a parte certa dela e recorta no tamanho do quadro.</li>
+    <li><b>Story pronto vira modelo:</b> em <b>Criar</b>, toque em <b>Transformar um story pronto em modelo</b> e envie o print. O app tira a foto de fundo e mantém legendas, adesivos e setas. Corrija com <b>Manter</b> e <b>Apagar</b> (pincel ou tocando num pedaço) e salve. Ao gerar, você troca só a foto de fundo.</li>
     <li>Escreva <b>{nome}</b> nos textos onde entra o nome da influencer. As faixas azuis são as partes que o Instagram cobre.</li>
   </ol>
   <h3>Guardar e organizar</h3>
@@ -647,6 +666,18 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
   <button data-sheet="layers"><span class="ic">☰</span>Camadas</button>
   <button id="navUndo"><span class="ic">↶</span>Desfazer</button>
 </nav>
+<div class="cut" id="cut" hidden role="dialog" aria-modal="true" aria-labelledby="cutT">
+  <div class="cut-top"><button class="btn sm ghost" id="cutCancel">Cancelar</button><h2 id="cutT"><span class="cut-lg">Remover a foto de fundo</span><span class="cut-sm">Tirar o fundo</span></h2><button class="btn sm primary" id="cutSave">Salvar como modelo</button></div>
+  <div class="cut-stage" id="cutStage"><canvas id="cutCv" aria-label="Story: o xadrez é o que vai sair. Pinte ou toque para corrigir."></canvas></div>
+  <div class="cut-tools">
+    <p class="small muted cut-help">O xadrez é o que sai e vira o lugar da foto nova. Corrija pintando ou tocando.</p>
+    <div class="row cut-row"><div class="seg" id="cutMode"><button data-m="keep" aria-pressed="true">Manter</button><button data-m="erase" aria-pressed="false">Apagar</button></div>
+      <div class="seg" id="cutTool"><button data-t="brush" aria-pressed="true">Pincel</button><button data-t="tap" aria-pressed="false">Tocar num pedaço</button></div></div>
+    <div class="row cut-row"><label class="field" id="cutSizeF"><span>Tamanho do pincel</span><input type="range" id="cutSize" min="6" max="120" step="1"></label>
+      <label class="field"><span>Detecção automática</span><input type="range" id="cutTol" min="4" max="40" step="1"></label></div>
+    <div class="row cut-row"><button class="btn sm" id="cutUndo">Desfazer</button><button class="btn sm" id="cutOrig" aria-pressed="false">Ver original</button><button class="btn sm ghost" id="cutAll">Marcar tudo</button></div>
+  </div>
+</div>
 <div class="busy" id="busy" hidden>Gerando…</div>
 <div class="blockbar" id="blockBar" role="alert" hidden><b>Atualizando o app</b><span>Feche as outras abas ou janelas do Estúdio de Stories (no iPhone, também o atalho da tela de início). O app continua sozinho assim que elas fecharem.</span><button class="btn sm" onclick="location.reload()">Recarregar</button></div>
 <div class="pickbar" id="pickBar" hidden><span>👆 Toque na foto em que o quadro deve ficar</span><button class="btn sm" id="pickCancel">Cancelar</button></div>
@@ -1269,6 +1300,7 @@ function projectActions(t) {
 function assetActions(a) {
   sheet(a.name, [
     { label: 'Criar story com esta imagem', desc: 'Abre no editor um story novo com ela.', fn: () => storyFromAsset(a) },
+    { label: 'Tirar a foto de fundo e virar modelo', desc: 'Para print de story pronto: mantém legendas, adesivos e setas.', fn: () => openCutout(a.imageId, { name: a.name, folderId: a.folderId || null }) },
     { label: 'Baixar', fn: async () => { const r = await DB.get('images', a.imageId); if (r) download(r.blob, slug(a.name) + (r.blob.type === 'image/png' ? '.png' : '.jpg')); } },
     { label: 'Mover para pasta', fn: async () => { const f = await pickFolder('Mover para', a.folderId); if (f === undefined) return; a.folderId = f; a.updatedAt = Date.now(); await DB.put('assets', a); renderTplList(); toast('Movido'); } },
     { label: 'Renomear', fn: async () => { const n = await askName('Renomear imagem', a.name, 'Salvar'); if (!n) return; a.name = n; a.updatedAt = Date.now(); await DB.put('assets', a); renderTplList(); } },
@@ -1310,8 +1342,12 @@ async function createProject(kind = 'seq') {
     <label class="field"><span>Nome</span><input type="text" id="cName" value="${kind === 'one' ? 'Story ' : 'Sequência '}${n}"></label>
     <label class="field"><span>Pasta</span><select id="cFolder"><option value="">Sem pasta</option>${fs.map(f => `<option value="${f.id}" ${f.id === cf ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>
     <button class="btn primary" id="cOk">Criar e abrir no editor</button>
-    ${(await DB.all('templates')).some(x => !x.example) || (await DB.all('templates')).length ? '<div class="orline">ou</div><button class="btn" id="cFrom">Começar de um modelo pronto</button>' : ''}`;
+    ${(await DB.all('templates')).some(x => !x.example) || (await DB.all('templates')).length ? '<div class="orline">ou</div><button class="btn" id="cFrom">Começar de um modelo pronto</button>' : '<div class="orline">ou</div>'}
+    <label class="btn filebtn">Transformar um story pronto em modelo<input type="file" id="cCut" accept="image/*"></label>
+    <p class="small muted">Envie o print de um story já feito: o app tira a foto de fundo, mantém legendas, adesivos e setas, e você troca só a foto.</p>`;
   $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
+  $('#cCut').onchange = async e => { const f = e.target.files[0]; if (!f) return; const fd = $('#cFolder').value || null; $('#dlModal').hidden = true;
+    openCutout(await saveImageFile(f), { name: f.name.replace(/\.[a-z0-9]+$/i, '').replace(/[_-]+/g, ' ').trim() || 'Story pronto', folderId: fd }); };
   if ($('#cFrom')) $('#cFrom').onclick = async () => {
     const fd = $('#cFolder').value || null, src = await pickTemplate('Começar de um modelo pronto'); if (!src) return;
     const name = await askName('Nome do novo', src.name + ' (novo)', 'Criar e abrir no editor', `Você vai editar uma cópia de "${esc(src.name)}". O modelo salvo não muda.`); if (!name) return;
@@ -1603,6 +1639,140 @@ async function autoFrames() {
     E.sel = first.id; changed(); renderPanel(); renderLayers(); afterAdd();
     toast(n > 1 ? `${n} quadros encaixados nas fotos do print ✓` : 'Quadro encaixado na foto do print ✓');
   } catch (e) { console.error(e); toast('Não consegui procurar as fotos. Use "Quadro solto".'); } finally { busyMsg(null); }
+}
+
+/* ---------------- removedor da foto de fundo de um story pronto ----------------
+   Num story pronto, legendas, fundos de texto, adesivos, setas e molduras são cores lisas com borda marcada;
+   a foto tem textura e passagens suaves. O app mantém as regiões lisas de borda marcada (e o que fica dentro delas)
+   e apaga o resto. Pincel e toque corrigem o que ele errar. Ao salvar, vira modelo com a foto de fundo trocável. */
+function autoKeep(px, w, h, tol) {
+  const n = w * h, lab = new Int32Array(n), keep = new Uint8Array(n), stack = new Int32Array(n), minA = Math.max(12, Math.round(n / 90000));
+  let id = 0;
+  for (let s = 0; s < n; s++) {
+    if (lab[s]) continue; id++;
+    const q0 = s * 4, r0 = px[q0], g0 = px[q0 + 1], b0 = px[q0 + 2];
+    let sp = 0, cnt = 0, sharp = 0, soft = 0, x0 = w, y0 = h, x1 = 0, y1 = 0; stack[sp++] = s; lab[s] = id;
+    while (sp) {
+      const k = stack[--sp], x = k % w, y = (k - x) / w; cnt++;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (let t = 0; t < 4; t++) {
+        const nk = t === 0 ? (x > 0 ? k - 1 : -1) : t === 1 ? (x < w - 1 ? k + 1 : -1) : t === 2 ? (y > 0 ? k - w : -1) : (y < h - 1 ? k + w : -1);
+        if (nk < 0 || lab[nk] === id) continue;
+        const q = nk * 4, d = Math.max(Math.abs(px[q] - r0), Math.abs(px[q + 1] - g0), Math.abs(px[q + 2] - b0));
+        if (d <= tol) { if (!lab[nk]) { lab[nk] = id; stack[sp++] = nk; } else soft++; }   // vizinho parecido de outro pedaço: passagem suave
+        else if (d > 36) sharp++; else soft++;
+      }
+    }
+    // liso, de borda marcada e não gigante (o gigante costuma ser parte da foto ou do fundo)
+    if (cnt >= minA && sharp > 0 && sharp >= 0.62 * (sharp + soft) && cnt < n * 0.3)
+      for (let y = y0; y <= y1; y++) for (let x = x0, k = y * w + x0; x <= x1; x++, k++) if (lab[k] === id) keep[k] = 1;
+  }
+  // o que fica dentro de um adesivo ou legenda (emoji, miniatura) também fica
+  const seen = new Uint8Array(n);
+  for (let s = 0; s < n; s++) {
+    if (keep[s] || seen[s]) continue;
+    let sp = 0, cnt = 0, edge = false; stack[sp++] = s; seen[s] = 1; const list = [];
+    while (sp) { const k = stack[--sp], x = k % w, y = (k - x) / w; cnt++; if (cnt < n * 0.04) list.push(k);
+      if (x === 0 || y === 0 || x === w - 1 || y === h - 1) edge = true;
+      if (x > 0 && !keep[k - 1] && !seen[k - 1]) { seen[k - 1] = 1; stack[sp++] = k - 1; }
+      if (x < w - 1 && !keep[k + 1] && !seen[k + 1]) { seen[k + 1] = 1; stack[sp++] = k + 1; }
+      if (y > 0 && !keep[k - w] && !seen[k - w]) { seen[k - w] = 1; stack[sp++] = k - w; }
+      if (y < h - 1 && !keep[k + w] && !seen[k + w]) { seen[k + w] = 1; stack[sp++] = k + w; } }
+    if (!edge && cnt < n * 0.04) for (const k of list) keep[k] = 1;
+  }
+  // 2 px a mais em volta, para levar junto o contorno suave das letras e a sombra
+  for (let pass = 0; pass < 2; pass++) { const c = keep.slice();
+    for (let k = 0; k < n; k++) if (!c[k]) { const x = k % w; if ((x > 0 && c[k - 1]) || (x < w - 1 && c[k + 1]) || (k >= w && c[k - w]) || (k + w < n && c[k + w])) keep[k] = 1; } }
+  return keep;
+}
+function regionAt(px, w, h, sx, sy, tol) {
+  const n = w * h, seen = new Uint8Array(n), out = [], stack = [sy * w + sx], q0 = (sy * w + sx) * 4, r0 = px[q0], g0 = px[q0 + 1], b0 = px[q0 + 2];
+  seen[stack[0]] = 1;
+  while (stack.length && out.length < n * 0.5) { const k = stack.pop(), x = k % w; out.push(k);
+    for (const nk of [x > 0 ? k - 1 : -1, x < w - 1 ? k + 1 : -1, k - w, k + w]) {
+      if (nk < 0 || nk >= n || seen[nk]) continue; const q = nk * 4;
+      if (Math.max(Math.abs(px[q] - r0), Math.abs(px[q + 1] - g0), Math.abs(px[q + 2] - b0)) <= tol) { seen[nk] = 1; stack.push(nk); } } }
+  return out;
+}
+async function openCutout(srcId, opts = {}) {
+  busyMsg('Separando a foto de fundo dos enfeites…'); await new Promise(r => setTimeout(r, 40));
+  const i = await loadImg(srcId); if (!i) { busyMsg(null); toast('Não consegui abrir a imagem.'); return; }
+  const sc = Math.min(1, 1080 / i.naturalWidth), w = Math.round(i.naturalWidth * sc), h = Math.round(i.naturalHeight * sc);
+  const oc = document.createElement('canvas'); oc.width = w; oc.height = h; const ox = oc.getContext('2d', { willReadFrequently: true });
+  ox.imageSmoothingQuality = 'high'; ox.drawImage(i, 0, 0, w, h); const px = ox.getImageData(0, 0, w, h).data;
+  let tol = 12, keep = autoKeep(px, w, h, tol); const hist = [];
+  busyMsg(null);
+  const box = $('#cut'); box.hidden = false; document.body.style.overflow = 'hidden';
+  const vis = $('#cutCv'); vis.width = w; vis.height = h; const vx = vis.getContext('2d');
+  const S = { mode: 'keep', tool: 'brush', size: 28, orig: false };
+  const paint = (x0 = 0, y0 = 0, x1 = w, y1 = h) => {
+    x0 = Math.max(0, x0 | 0); y0 = Math.max(0, y0 | 0); x1 = Math.min(w, Math.ceil(x1)); y1 = Math.min(h, Math.ceil(y1)); if (x1 <= x0 || y1 <= y0) return;
+    const im = vx.createImageData(x1 - x0, y1 - y0), d = im.data;
+    for (let y = y0, p = 0; y < y1; y++) for (let x = x0; x < x1; x++, p += 4) {
+      const k = y * w + x, q = k * 4;
+      if (S.orig || keep[k]) { d[p] = px[q]; d[p + 1] = px[q + 1]; d[p + 2] = px[q + 2]; }
+      else { const c = ((x >> 4) + (y >> 4)) & 1 ? 236 : 206; d[p] = c * .8 + px[q] * .2; d[p + 1] = c * .8 + px[q + 1] * .2; d[p + 2] = c * .8 + px[q + 2] * .2; }
+      d[p + 3] = 255;
+    }
+    vx.putImageData(im, x0, y0);
+  };
+  const fitView = () => { const st = $('#cutStage'), k = Math.min(st.clientWidth / w, st.clientHeight / h); vis.style.width = Math.floor(w * k) + 'px'; vis.style.height = Math.floor(h * k) + 'px'; };
+  const setUI = () => {
+    $('#cutMode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === S.mode)));
+    $('#cutTool').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === S.tool)));
+    $('#cutSizeF').hidden = S.tool !== 'brush'; $('#cutUndo').disabled = !hist.length;
+    $('#cutOrig').setAttribute('aria-pressed', String(S.orig)); $('#cutOrig').textContent = S.orig ? 'Ver resultado' : 'Ver original';
+  };
+  const snap = () => { hist.push(keep.slice()); if (hist.length > 12) hist.shift(); setUI(); };
+  fitView(); paint(); setUI();
+  window.addEventListener('resize', fitView);
+  $('#cutMode').querySelectorAll('button').forEach(b => b.onclick = () => { S.mode = b.dataset.m; setUI(); });
+  $('#cutTool').querySelectorAll('button').forEach(b => b.onclick = () => { S.tool = b.dataset.t; setUI(); });
+  $('#cutSize').value = S.size; $('#cutSize').oninput = e => { S.size = +e.target.value; };
+  $('#cutTol').value = tol; $('#cutTol').onchange = e => { tol = +e.target.value; snap(); busyMsg('Separando de novo…');
+    setTimeout(() => { keep = autoKeep(px, w, h, tol); busyMsg(null); paint(); }, 30); };
+  $('#cutUndo').onclick = () => { if (!hist.length) return; keep = hist.pop(); paint(); setUI(); };
+  $('#cutOrig').onclick = () => { S.orig = !S.orig; paint(); setUI(); };
+  $('#cutAll').onclick = () => { snap(); keep.fill(S.mode === 'keep' ? 1 : 0); paint(); };
+  // pincel e toque
+  const toImg = e => { const r = vis.getBoundingClientRect(); return { x: (e.clientX - r.left) * w / r.width, y: (e.clientY - r.top) * h / r.height }; };
+  let drag = null;
+  const dab = (x, y) => { const rad = S.size * w / 1080, v = S.mode === 'keep' ? 1 : 0, r2 = rad * rad;
+    for (let yy = Math.max(0, Math.floor(y - rad)); yy <= Math.min(h - 1, Math.ceil(y + rad)); yy++)
+      for (let xx = Math.max(0, Math.floor(x - rad)); xx <= Math.min(w - 1, Math.ceil(x + rad)); xx++) if ((xx - x) ** 2 + (yy - y) ** 2 <= r2) keep[yy * w + xx] = v;
+    paint(x - rad - 1, y - rad - 1, x + rad + 2, y + rad + 2); };
+  vis.onpointerdown = e => { e.preventDefault(); if (S.orig) { S.orig = false; paint(); setUI(); } const p = toImg(e); snap();
+    if (S.tool === 'tap') { const v = S.mode === 'keep' ? 1 : 0, reg = regionAt(px, w, h, Math.min(w - 1, p.x | 0), Math.min(h - 1, p.y | 0), Math.max(18, tol + 6));
+      let a = w, b = h, c = 0, d = 0; for (const k of reg) { keep[k] = v; const x = k % w, y = (k - x) / w; if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; if (y > d) d = y; }
+      paint(a - 1, b - 1, c + 2, d + 2); return; }
+    drag = p; vis.setPointerCapture(e.pointerId); dab(p.x, p.y); };
+  vis.onpointermove = e => { if (!drag) return; const p = toImg(e), dist = Math.hypot(p.x - drag.x, p.y - drag.y), step = Math.max(1, S.size * w / 1080 / 3);
+    for (let t = step; t <= dist; t += step) dab(drag.x + (p.x - drag.x) * t / dist, drag.y + (p.y - drag.y) * t / dist); dab(p.x, p.y); drag = p; };
+  vis.onpointerup = vis.onpointercancel = () => { drag = null; };
+  const close = () => { box.hidden = true; document.body.style.overflow = ''; window.removeEventListener('resize', fitView); };
+  $('#cutCancel').onclick = close;
+  $('#cutSave').textContent = opts.layer ? 'Usar neste story' : 'Salvar como modelo';
+  $('#cutSave').onclick = async () => {
+    if (!keep.some(v => v)) { toast('Nada ficou marcado para manter. Use Manter e pinte o que deve ficar.'); return; }
+    // imagem final: só o que fica, com 1 px de borda suave
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const cx = c.getContext('2d'), im = cx.createImageData(w, h), d = im.data;
+    for (let k = 0; k < w * h; k++) { const q = k * 4; d[q] = px[q]; d[q + 1] = px[q + 1]; d[q + 2] = px[q + 2];
+      const x = k % w; d[q + 3] = keep[k] ? 255 : ((x > 0 && keep[k - 1]) || (x < w - 1 && keep[k + 1]) || (k >= w && keep[k - w]) || (k + w < w * h && keep[k + w])) ? 90 : 0; }
+    cx.putImageData(im, 0, 0);
+    busyMsg('Salvando…');
+    try {
+      const cutId = await canvasToImageId(c);
+      if (opts.layer) { busyMsg(null); close(); opts.onDone(cutId); return; }
+      busyMsg(null);
+      const name = await askName('Salvar como modelo', opts.name || 'Story pronto', 'Criar o modelo', 'A parte que ficou vira um print travado por cima. Na hora de gerar, você troca só a foto de fundo.');
+      if (!name) return;
+      close();
+      const t = newTemplate(name, 1), st = t.stories[0]; t.folderId = opts.folderId ?? (current === 'biblioteca' ? curFolder() : null);
+      st.sampleImageId = srcId; st.layers = [{ id: uid(), type: 'image', overlay: true, locked: true, imageId: cutId, cutFrom: srcId, x: 540, y: 960, w: W, h: W * h / w, rot: 0, opacity: 1 }];
+      await DB.put('templates', t); await openEditor(t.id);
+      toast('Modelo criado. Em Gerar, troque só a foto de fundo.');
+    } finally { busyMsg(null); }
+  };
 }
 
 /* ---------- editor do quadro ----------
@@ -2104,6 +2274,7 @@ function renderPanel() {
         ${l.overlay ? `<div class="grid2"><button class="btn sm" id="ovOrig">Tamanho original</button><button class="btn sm" id="ovFull">Tela cheia</button></div>` : ''}`)
       + sec('Fundo do print', `<div class="seg" id="pBgMode"><button data-m="sem" aria-pressed="${!!l.srcImageId}">Sem fundo</button><button data-m="orig" aria-pressed="${!l.srcImageId}">Fundo original</button></div>
 `, 'Fundo original: o print sai igual ao que você enviou. Sem fundo: apaga a cor lisa das bordas (ex.: o preto).')
+      + sec('Story pronto?', `<button class="btn sm" id="pCut">Tirar só a foto de fundo</button>`, 'Mantém legendas, adesivos e setas do print e apaga a foto de trás, para trocar por outra ao gerar.')
       + sec('Editar', `<button class="btn sm" id="pCrop">✂️ Recortar pedaço (mover ou apagar)</button>
         <label class="btn sm filebtn">Trocar imagem<input type="file" id="pImg" accept="image/*"></label>`)
       + more('fundo', 'Ajuste fino da remoção do fundo', `<p class="small muted">Apaga a cor das bordas (ex.: o preto do print). Mais à direita apaga mais.</p>
@@ -2131,6 +2302,9 @@ function renderPanel() {
       else if (!l.srcImageId) $('#pRmBg').click();
     });
     $('#pRestore').onclick = () => { pushUndo(true); l.imageId = l.srcImageId; delete l.srcImageId; changed(); renderPanel(); toast('Fundo original de volta'); };
+    $('#pCut').onclick = () => { const src = l.srcImageId || l.imageId;
+      openCutout(src, { layer: l, onDone: cutId => { pushUndo(true); l.srcImageId = src; l.imageId = cutId; const st = curStory(); if (!st.sampleImageId) st.sampleImageId = src; st.mode = 'foto';
+        changed(); renderEditor(); toast('Foto de fundo removida. Ao gerar, entra a foto da influencer.'); } }); };
     bind('pOp', t => l.opacity = +t.value);
   } else {
     const fopts = FONTS.map(([f, n]) => `<option value="${f}" ${l.font === f ? 'selected' : ''}>${n}</option>`).join('');
