@@ -130,7 +130,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 @keyframes fillseg{to{transform:scaleX(1)}}
 .hero h1{font-size:clamp(2.8rem,7vw,5.2rem);max-width:12ch}
 .hero p{font-size:1.08rem;color:var(--muted);max-width:52ch}
-.creates{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:12px}
+.creates{display:grid;grid-template-columns:1.25fr repeat(4,1fr);gap:12px}
 .create{display:flex;flex-direction:column;gap:10px;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--fg);
   border-radius:var(--r-lg);padding:18px;cursor:pointer;font:inherit;min-height:168px;transition:border-color .15s,transform .15s}
 .create:hover{border-color:var(--fg)}
@@ -140,6 +140,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .create .shape i{display:block;width:26px;height:46px;border-radius:6px;border:2px solid currentColor;opacity:.9}
 .create .shape i+i{opacity:.55} .create .shape i+i+i{opacity:.3}
 .create .shape.img i{width:46px;height:34px;border-radius:8px}
+.create .shape.cutshape i{border-style:dashed;background:repeating-conic-gradient(currentColor 0 25%,transparent 0 50%) 0 0/8px 8px;opacity:.55}
 .create.main{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .create.main span{color:inherit;opacity:.72}
 .create.main .shape i{border-color:var(--accent)}
@@ -258,6 +259,16 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .vthumbs button{flex:none;border:2px solid var(--line);border-radius:8px;padding:0;background:#000;cursor:pointer;overflow:hidden;min-height:44px}
 .vthumbs button[aria-pressed="true"]{border-color:var(--accent)}
 .vthumbs canvas{display:block;height:84px;width:auto}
+.dropzone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:220px;padding:28px 20px;cursor:pointer;
+  border:2px dashed var(--field-line);border-radius:var(--r-lg);background:var(--surface);transition:border-color .15s,background-color .15s}
+.dropzone:hover,.dropzone.over{border-color:var(--accent);background:var(--accent-soft)}
+.dropzone b{font:800 1.7rem/1 var(--f-display);letter-spacing:.01em}
+.dropzone span{color:var(--muted);font-size:.92rem;max-width:44ch}
+.dz-art{display:flex;margin-bottom:6px}
+.dz-art i{display:block;width:44px;height:78px;border-radius:9px;border:2.5px solid var(--fg);background:repeating-conic-gradient(var(--surface-3) 0 25%,var(--surface) 0 50%) 0 0/10px 10px;position:relative}
+.dz-art i::after{content:"";position:absolute;left:7px;right:7px;bottom:14px;height:10px;border-radius:5px;background:var(--accent)}
+@media (pointer:coarse){ .dz-drag{display:none} }
+.pickgrid.rmlib{max-height:none;grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
 .kindtag{position:absolute;left:10px;bottom:10px;font-size:.75rem;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--surface);color:var(--fg);border:1px solid var(--line)}
 .fchips{display:none}
 
@@ -381,7 +392,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;max-width:calc(100% - 32px);box-shadow:0 12px 30px rgba(0,0,0,.25)}
 .busy{position:fixed;inset:0;background:rgba(14,8,28,.5);z-index:55;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:1.05rem;padding:20px;text-align:center;backdrop-filter:blur(2px)}
 
-@media (max-width:1180px){ .editor{grid-template-columns:200px minmax(0,1fr)} .editor .side{grid-column:1 / -1} .creates{grid-template-columns:1fr 1fr} }
+@media (max-width:1180px){ .editor{grid-template-columns:200px minmax(0,1fr)} .editor .side{grid-column:1 / -1} .creates{grid-template-columns:1fr 1fr} .create.main{grid-column:1 / -1} }
 #propPanel.flash{box-shadow:0 0 0 3px var(--accent)}
 .ednav{display:none}
 
@@ -483,6 +494,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
     <button data-view="modelos" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>Início</button>
     <button data-view="biblioteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="16" rx="1.5"/><path d="m17.5 5.5 3 14"/></svg>Biblioteca</button>
     <button data-view="gerar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 17c.8-2 2-3 3.5-3s2.7 1 3.5 3"/></svg>Gerar</button>
+    <button data-view="remover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 7.8 20 19M8.2 16.2 20 5"/></svg>Remover fundo</button>
     <button data-view="historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v6h16v-6"/><path d="M12 3v11"/><path d="m8 10 4 4 4-4"/></svg>Prontos</button>
   </nav>
   <div class="foot"><p class="cloudpill" id="cloudPill"></p><button class="btn sm ghost" id="btnHelp">Como usar</button></div>
@@ -502,6 +514,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
       <button class="create main" id="goGen"><span class="shape" aria-hidden="true"><i></i><i></i><i></i></span><b>Gerar para uma influencer</b><span>Escolha um projeto, coloque as fotos dela e baixe os stories prontos.</span></button>
       <button class="create" data-new="seq"><span class="shape" aria-hidden="true"><i></i><i></i><i></i></span><b>Sequência</b><span>Vários stories em ordem, com prints, textos e enquetes.</span></button>
       <button class="create" data-new="one"><span class="shape" aria-hidden="true"><i></i></span><b>Story único</b><span>Um story só: um aviso, um print, uma imagem.</span></button>
+      <button class="create" data-go="remover"><span class="shape cutshape" aria-hidden="true"><i></i></span><b>Remover fundo</b><span>Story pronto vira modelo: tira só a foto e mantém legendas e adesivos.</span></button>
       <label class="create filebtn"><span class="shape img" aria-hidden="true"><i></i></span><b>Enviar imagens</b><span>Guarde prints e fotos na biblioteca para usar depois.</span><input type="file" id="homeUp" accept="image/*,video/*" multiple></label>
     </div>
     <div class="shead"><h2>Continuar de onde parou</h2><button class="btn sm" data-go="biblioteca">Abrir a biblioteca</button></div>
@@ -531,6 +544,18 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
       <div class="row"><button class="btn" id="btnBackup">Exportar backup</button>
       <label class="btn filebtn">Importar backup<input type="file" id="inImport" accept=".json,application/json"></label>
       <label class="btn filebtn">Recebi um projeto<input type="file" id="inImport2" accept=".json,application/json"></label></div></div></details>
+  </section>
+
+  <!-- REMOVER FUNDO -->
+  <section id="v-remover" class="view" hidden>
+    <div class="hero" style="gap:10px"><h1>Remover fundo</h1>
+      <p>Envie o print ou a gravação de tela de um story pronto. O app tira só a foto de fundo, mantém legendas, adesivos e setas, e salva como modelo para você trocar a foto em Gerar.</p></div>
+    <label class="dropzone filebtn" id="rmDrop"><span class="dz-art" aria-hidden="true"><i></i></span><b>Enviar print ou vídeo do story</b>
+      <span>Toque para escolher<span class="dz-drag">, ou arraste o arquivo para cá</span>. Vale PNG, JPG ou gravação de tela.</span><input type="file" id="rmUp" accept="image/*,video/*"></label>
+    <div class="shead"><h2>Feitos com o removedor</h2></div>
+    <div class="grid g-home" id="rmList"></div>
+    <div class="shead" id="rmLibHead"><h2>Tirar o fundo de uma imagem da biblioteca</h2></div>
+    <div class="pickgrid rmlib" id="rmLib"></div>
   </section>
 
   <!-- EDITOR -->
@@ -626,6 +651,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
   <button data-view="modelos" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>Início</button>
   <button data-view="biblioteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="16" rx="1.5"/><path d="m17.5 5.5 3 14"/></svg>Biblioteca</button>
   <button data-view="gerar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 17c.8-2 2-3 3.5-3s2.7 1 3.5 3"/></svg>Gerar</button>
+  <button data-view="remover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 7.8 20 19M8.2 16.2 20 5"/></svg>Fundo</button>
   <button data-view="historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v6h16v-6"/><path d="M12 3v11"/><path d="m8 10 4 4 4-4"/></svg>Prontos</button>
 </nav>
 
@@ -637,7 +663,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
     <li>No editor, cada story tem 3 passos: <b>1. Fundo</b> (foto da influencer ou imagem fixa), <b>2. Print por cima</b> e <b>3. Adicionar</b> (texto, imagem, enquete, quadro de foto, lugar do link).</li>
     <li>O print entra igual ao arquivo enviado e fica travado. Para apagar o fundo preto, selecione o print e toque em <b>Sem fundo</b>. Em <b>Recortar</b> você separa ou apaga um pedaço.</li>
     <li><b>Quadro de foto:</b> toque em <b>Quadro</b> e em <b>Escolher a foto no print</b>. O app marca as fotos que achou no print e o quadro sai do tamanho da que você tocar. Ele fica preso ao print. Depois, em <b>Encaixar uma imagem</b>, envie a foto nova (pode ser até um print): o app acha a parte certa dela e recorta no tamanho do quadro.</li>
-    <li><b>Story pronto vira modelo:</b> em <b>Criar</b>, toque em <b>Transformar um story pronto em modelo</b> e envie o print. O app tira a foto de fundo e mantém legendas, adesivos e setas. Corrija com <b>Manter</b> e <b>Apagar</b> (pincel ou tocando num pedaço) e salve. Ao gerar, você troca só a foto de fundo.</li>
+    <li><b>Story pronto vira modelo:</b> no Início ou no menu, toque em <b>Remover fundo</b> e envie o print ou o vídeo do story. O app tira a foto de fundo e mantém legendas, adesivos e setas. Corrija com <b>Manter</b> e <b>Apagar</b> (pincel ou tocando num pedaço) e salve. Ao gerar, você troca só a foto de fundo.</li>
     <li><b>Vídeo:</b> onde dá para enviar imagem, dá para enviar a gravação de tela de um story (com música ou figurinha animada). Escolha o momento e ele vira imagem, sem o som.</li>
     <li>Escreva <b>{nome}</b> nos textos onde entra o nome da influencer. As faixas azuis são as partes que o Instagram cobre.</li>
   </ol>
@@ -1190,7 +1216,7 @@ function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 8000);
 }
 let current = 'modelos';
-const VIEWS = ['modelos', 'biblioteca', 'editor', 'gerar', 'historico'];
+const VIEWS = ['modelos', 'biblioteca', 'remover', 'editor', 'gerar', 'historico'];
 function show(v) {
   current = v; document.body.dataset.view = v; if (v !== 'editor') { setSheet(''); if (typeof endPick === 'function' && E.pick) endPick(); }
   for (const s of VIEWS) $('#v-' + s).hidden = s !== v;
@@ -1199,6 +1225,7 @@ function show(v) {
   if (v === 'biblioteca') renderLibrary();
   if (v === 'gerar') renderGerar();
   if (v === 'historico') renderHist();
+  if (v === 'remover') renderRemover();
   window.scrollTo(0, 0);
 }
 const go = async v => { if (current === 'editor') await saveNow(); show(v); };
@@ -1493,6 +1520,23 @@ function askName(title, value, okLabel, note = '', label = 'Nome') {
   });
 }
 $('#goGen').onclick = () => show('gerar');
+/* área do removedor de fundo */
+async function renderRemover() {
+  const [ts, as, fs] = await Promise.all([allTemplates(), allAssets(), allFolders()]);
+  const done = ts.filter(t => t.stories.some(st => st.layers.some(l => l.cutFrom || (l.overlay && l.srcImageId && st.sampleImageId === l.srcImageId)))), box = $('#rmList');
+  box.innerHTML = done.length ? '' : '<div class="empty" style="grid-column:1/-1"><b>Nenhum ainda.</b><span>Os modelos que você criar aqui aparecem nesta lista.</span></div>';
+  done.slice(0, 12).forEach(t => box.appendChild(projectTile(t, fs, true)));
+  const lib = $('#rmLib'); lib.innerHTML = ''; $('#rmLibHead').hidden = !as.length;
+  as.slice(0, 30).forEach(a => { const b = document.createElement('button'); b.title = a.name; b.setAttribute('aria-label', 'Tirar o fundo de ' + a.name);
+    b.innerHTML = '<img alt="">'; loadImg(a.imageId).then(i => { if (i) b.querySelector('img').src = i.src; });
+    b.onclick = () => openCutout(a.imageId, { name: a.name, folderId: a.folderId || null }); lib.appendChild(b); });
+}
+const rmStart = async f => { if (!f) return; openCutout(await saveImageFile(f), { name: (f.name || '').replace(/\.[a-z0-9]+$/i, '').replace(/[_-]+/g, ' ').trim() || 'Story pronto', folderId: null }); };
+$('#rmUp').onchange = e => { const f = e.target.files[0]; e.target.value = ''; rmStart(f); };
+const dz = $('#rmDrop');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); const f = [...e.dataTransfer.files].find(x => /^image\/|^video\//.test(x.type) || isVideo(x)); if (f) rmStart(f); else toast('Envie uma imagem ou um vídeo.'); });
 $('#seeAll').onclick = () => show('historico');
 
 /* ---------------- editor ---------------- */
