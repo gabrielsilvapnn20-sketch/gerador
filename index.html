@@ -229,6 +229,10 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .stpick.th input{position:absolute;opacity:0;pointer-events:none}
 .stpick.th label{position:relative}
 .stpick.th label:focus-within canvas{outline:3px solid var(--accent);outline-offset:2px}
+.blockbar{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:70;width:min(560px,calc(100% - 24px));
+  background:var(--fg);color:var(--bg);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.blockbar span{font-size:.9rem;opacity:.85}
+.blockbar .btn{align-self:flex-start;background:var(--bg);color:var(--fg);border-color:transparent}
 .kindtag{position:absolute;left:10px;bottom:10px;font-size:.75rem;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--surface);color:var(--fg);border:1px solid var(--line)}
 .fchips{display:none}
 
@@ -644,6 +648,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
   <button id="navUndo"><span class="ic">↶</span>Desfazer</button>
 </nav>
 <div class="busy" id="busy" hidden>Gerando…</div>
+<div class="blockbar" id="blockBar" role="alert" hidden><b>Atualizando o app</b><span>Feche as outras abas ou janelas do Estúdio de Stories (no iPhone, também o atalho da tela de início). O app continua sozinho assim que elas fecharem.</span><button class="btn sm" onclick="location.reload()">Recarregar</button></div>
 <div class="pickbar" id="pickBar" hidden><span>👆 Toque na foto em que o quadro deve ficar</span><button class="btn sm" id="pickCancel">Cancelar</button></div>
 
 <script>
@@ -682,21 +687,31 @@ const fill = (t, v) => String(t || '').replace(/\{nome\}/gi, v.nome || '{nome}')
 /* o que vai para a nuvem da equipe: projetos, pastas e imagens da biblioteca */
 const COLS = { templates: { c: 'template', list: 'templates', del: 'deleted' }, folders: { c: 'folder', list: 'folders', del: 'deletedFolders' }, assets: { c: 'asset', list: 'assets', del: 'deletedAssets' } };
 const DB = {
-  db: null, mem: null,
+  db: null, mem: null, _ready: null,
+  ready: null,
   async open() {
     try {
       await new Promise((res, rej) => {
         const r = indexedDB.open('gerador-stories', 2);
         r.onupgradeneeded = () => { const d = r.result; for (const s of ['templates', 'images', 'history', 'folders', 'assets']) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id' }); };
-        r.onsuccess = () => { this.db = r.result; res(); };
+        r.onsuccess = () => {
+          this.db = r.result; $('#blockBar').hidden = true;
+          // se sair uma versão nova do app em outra aba, esta fecha o banco e recarrega, para não travar a atualização
+          this.db.onversionchange = () => { this.db.close(); location.reload(); };
+          res();
+        };
         r.onerror = () => rej(r.error);
+        // outra aba com a versão antiga está segurando o banco: avisa e continua sozinho quando ela fechar
+        r.onblocked = () => { $('#blockBar').hidden = false; };
       });
     } catch (e) {
       this.mem = { templates: new Map(), images: new Map(), history: new Map(), folders: new Map(), assets: new Map() };
       toast('Armazenamento local indisponível: nada será salvo ao fechar.');
     }
+    this._ready();
   },
   req(store, mode, fn) {
+    if (!this.db && !this.mem) return this.ready.then(() => this.req(store, mode, fn));   // ainda abrindo: espera em vez de falhar
     if (this.mem) { const m = this.mem[store]; return Promise.resolve(fn(m, true)); }
     return new Promise((res, rej) => {
       const t = this.db.transaction(store, mode); const r = fn(t.objectStore(store), false);
@@ -708,6 +723,8 @@ const DB = {
   put(s, v, quiet) { const r = this.req(s, 'readwrite', (o, m) => m ? o.set(v.id, v) : o.put(v)); if (COLS[s] && !quiet) r.then(() => queuePush(s, v.id)); return r; },
   del(s, id, quiet) { const r = this.req(s, 'readwrite', (o, m) => m ? o.delete(id) : o.delete(id)); if (COLS[s] && !quiet) r.then(() => cloudDelete(s, id)); return r; }
 };
+
+DB.ready = new Promise(r => { DB._ready = r; });
 
 /* ---------------- imagens ---------------- */
 const loaded = new Map(), loading = new Map(), waiters = {};
@@ -2693,7 +2710,8 @@ async function cloudDelete(store, id) {
 let lastSync = 0;
 async function cloudSync() {
   try {
-    const r = await fetch(`${CLOUD}?a=list`, { cache: 'no-store' }); if (!r.ok) throw 0;
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 12000);
+    const r = await fetch(`${CLOUD}?a=list`, { cache: 'no-store', signal: ac.signal }).finally(() => clearTimeout(to)); if (!r.ok) throw 0;
     const d = await r.json(); if (!d || !Array.isArray(d.templates)) throw 0;
     cloudOK = true; lastSync = Date.now();
     const open = current === 'editor' && E.tpl ? E.tpl.id : null;
@@ -2713,12 +2731,13 @@ async function cloudSync() {
 }
 function showCloud() {
   const busy = SYNC.pend.size || SYNC.running;
-  const msg = !cloudOK ? 'Salvo só neste aparelho. Sem conexão com a biblioteca da equipe.'
+  const msg = cloudOK === null ? 'Conectando à biblioteca da equipe…'
+    : !cloudOK ? 'Salvo só neste aparelho. Sem conexão com a biblioteca da equipe.'
     : SYNC.err === 'senha' ? 'Falta a senha da equipe para salvar na nuvem. Salve de novo para digitar.'
     : SYNC.err ? 'Sem internet. O que mudou vai para a equipe quando a conexão voltar.'
     : busy ? 'Enviando para a equipe…' : 'Tudo o que você salva vai para a biblioteca da equipe.';
-  if ($('#cloudSt')) { $('#cloudSt').textContent = msg; $('#cloudSt').hidden = cloudOK && !SYNC.err; }   // só aparece quando há algo a resolver
-  if ($('#cloudPill')) $('#cloudPill').innerHTML = `<b>${!cloudOK ? 'Só neste aparelho' : SYNC.err ? 'Aguardando conexão' : busy ? 'Enviando…' : 'Biblioteca da equipe'}</b><br>${esc(msg)}`;
+  if ($('#cloudSt')) { $('#cloudSt').textContent = msg; $('#cloudSt').hidden = cloudOK !== false && !SYNC.err; }   // só aparece quando há algo a resolver
+  if ($('#cloudPill')) $('#cloudPill').innerHTML = `<b>${cloudOK === null ? 'Conectando…' : !cloudOK ? 'Só neste aparelho' : SYNC.err ? 'Aguardando conexão' : busy ? 'Enviando…' : 'Biblioteca da equipe'}</b><br>${esc(msg)}`;
   if (current === 'editor' && cloudOK && E.tpl) $('#edSaved').textContent = busy ? 'Salvando…' : SYNC.err ? 'Só neste aparelho' : 'Salvo para a equipe';
 }
 // voltar para o app (trocar de aba) traz o que os outros salvaram
@@ -2766,11 +2785,15 @@ window.GeradorStories = {
   onExport: null
 };
 
+window.addEventListener('error', e => { console.error(e.error || e.message); toast('Algo deu errado. Recarregue a página e tente de novo.'); });
+window.addEventListener('unhandledrejection', e => { console.error(e.reason); toast('Algo deu errado. Recarregue a página e tente de novo.'); });
 function openHelp() { $('#help').hidden = false; $('.help-box').scrollTop = 0; $('#helpOk').focus({ preventScroll: true }); }
 $('#btnHelp').onclick = openHelp; $('#btnHelp2').onclick = openHelp;
 $('#helpOk').onclick = () => { $('#help').hidden = true; try { localStorage.setItem('gs-help', '1'); } catch (e) {} };
 $('#help').onclick = e => { if (e.target.id === 'help') $('#helpOk').click(); };
-(async () => { await DB.open(); await cloudSync(); await seedExample(); show('modelos');
+(async () => { await DB.open(); show('modelos');
+  // a nuvem sincroniza por trás; a tela não espera a internet. O exemplo só nasce se não houver nada nem na nuvem.
+  cloudSync().then(async () => { await seedExample(); renderTplList(); });
   let seen = false; try { seen = localStorage.getItem('gs-help') === '1'; } catch (e) {} if (!seen) openHelp(); document.fonts && document.fonts.ready.then(() => current === 'editor' && draw()); })();
 </script>
 </body>
