@@ -243,6 +243,8 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .cut-stage{position:relative}
 .cutsel{position:absolute;border:2px dashed var(--accent);background:rgba(216,31,99,.15);pointer-events:none;border-radius:4px}
 .cutsel.keep{border-color:#12a150;background:rgba(18,161,80,.15)}
+.cutwrap{position:relative;display:block}
+.cutwrap #cutOv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;box-shadow:none}
 .cut-stage canvas{display:block;border-radius:12px;touch-action:none;cursor:crosshair;box-shadow:0 0 0 1px var(--line)}
 .cut-tools{display:flex;flex-direction:column;gap:14px;overflow-y:auto}
 .cut-row{align-items:stretch}
@@ -677,7 +679,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
     <li>No editor, cada story tem 3 passos: <b>1. Fundo</b> (foto da influencer ou imagem fixa), <b>2. Print por cima</b> e <b>3. Adicionar</b> (texto, imagem, enquete, quadro de foto, lugar do link).</li>
     <li>O print entra igual ao arquivo enviado e fica travado. Para apagar o fundo preto, selecione o print e toque em <b>Sem fundo</b>. Em <b>Recortar</b> você separa ou apaga um pedaço.</li>
     <li><b>Quadro de foto:</b> toque em <b>Quadro</b> e em <b>Escolher a foto no print</b>. O app marca as fotos que achou no print e o quadro sai do tamanho da que você tocar. Ele fica preso ao print. Depois, em <b>Encaixar uma imagem</b>, envie a foto nova (pode ser até um print): o app acha a parte certa dela e recorta no tamanho do quadro.</li>
-    <li><b>Story pronto vira modelo:</b> no Início ou no menu, toque em <b>Remover fundo</b> e envie o print ou o vídeo do story. O app tira a foto de fundo e mantém legendas, adesivos e setas. Se sobrar algo (ex.: notificação ou relógio), use <b>Apagar objeto</b>: toque em cima ou arraste em volta e ele sai inteiro. <b>Manter área</b> recupera o que faltou. Ao gerar, você troca só a foto de fundo.</li>
+    <li><b>Story pronto vira modelo:</b> no Início ou no menu, toque em <b>Remover fundo</b> e envie o print ou o vídeo do story. O app tira a foto de fundo e mantém legendas, adesivos e setas. O app contorna os elementos que achou: toque em cada um que deve ficar (ou em <b>Marcar todas as sugestões</b> e desmarque o que não quer). O que não for escolhido sai. <b>Manter área</b> e os pincéis cuidam do que não foi sugerido. Ao gerar, você troca só a foto de fundo.</li>
     <li><b>Vídeo:</b> onde dá para enviar imagem, dá para enviar a gravação de tela de um story (com música ou figurinha animada). Escolha o momento e ele vira imagem, sem o som.</li>
     <li>Escreva <b>{nome}</b> nos textos onde entra o nome da influencer. As faixas azuis são as partes que o Instagram cobre.</li>
   </ol>
@@ -716,21 +718,22 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 </nav>
 <div class="cut" id="cut" hidden role="dialog" aria-modal="true" aria-labelledby="cutT">
   <div class="cut-top"><button class="btn sm ghost" id="cutCancel">Cancelar</button><h2 id="cutT"><span class="cut-lg">Remover a foto de fundo</span><span class="cut-sm">Tirar o fundo</span></h2><button class="btn sm primary" id="cutSave">Salvar como modelo</button></div>
-  <div class="cut-stage" id="cutStage"><canvas id="cutCv" aria-label="Story: o xadrez é o que vai sair. Pinte ou toque para corrigir."></canvas><div class="cutsel" id="cutSel" hidden></div></div>
+  <div class="cut-stage" id="cutStage"><div class="cutwrap" id="cutWrap"><canvas id="cutCv" aria-label="Story: toque nos elementos que devem ficar."></canvas><canvas id="cutOv" aria-hidden="true"></canvas></div><div class="cutsel" id="cutSel" hidden></div></div>
   <div class="cut-tools">
-    <section class="cutstep"><h3>1. Automático</h3>
-      <p class="small muted cut-help">O xadrez fica transparente: é onde entra a foto nova. O resto fica por cima dela. Use Ver original para comparar.</p>
-      <label class="field"><span>Detecção automática</span><input type="range" id="cutTol" min="4" max="40" step="1"></label></section>
-    <section class="cutstep"><h3>2. Corrigir o que faltou</h3>
+    <section class="cutstep"><h3>Toque no que deve ficar</h3>
+      <p class="small muted cut-help">Os contornos são os elementos que o app achou. Toque em cada um que deve ficar (fica verde). O que não for escolhido sai junto com a foto de fundo.</p>
+      <div class="row cut-row"><button class="btn sm" id="cutSugg">Marcar todas as sugestões</button><button class="btn sm" id="cutNone">Desmarcar tudo</button></div>
+      <p class="small muted" id="cutCount" aria-live="polite"></p></section>
+    <section class="cutstep"><h3>Ajustes</h3>
       <div class="cuttools" id="cutTool">
-        <button data-t="obj" aria-pressed="true"><b>Apagar objeto</b><small>Toque no que sobrou ou arraste em volta: sai inteiro.</small></button>
-        <button data-t="area" aria-pressed="false"><b>Manter área</b><small>Arraste em volta do que deve ficar.</small></button>
-        <button data-t="brushE" aria-pressed="false"><b>Pincel apagar</b><small>Para apagar detalhes.</small></button>
+        <button data-t="pick" aria-pressed="true"><b>Escolher</b><small>Toque num elemento, ou arraste em volta de vários.</small></button>
+        <button data-t="area" aria-pressed="false"><b>Manter área</b><small>Arraste em volta do que não foi sugerido.</small></button>
         <button data-t="brushK" aria-pressed="false"><b>Pincel manter</b><small>Para recuperar detalhes.</small></button>
+        <button data-t="brushE" aria-pressed="false"><b>Pincel apagar</b><small>Para apagar detalhes.</small></button>
       </div>
-      <label class="field" id="cutSizeF"><span>Tamanho do pincel</span><input type="range" id="cutSize" min="6" max="120" step="1"></label></section>
-    <div class="row cut-row"><button class="btn sm" id="cutUndo">Desfazer</button><button class="btn sm" id="cutOrig" aria-pressed="false">Ver original</button>
-      <button class="btn sm ghost" id="cutAll">Manter tudo</button><button class="btn sm ghost" id="cutNone">Apagar tudo</button></div>
+      <label class="field" id="cutSizeF"><span>Tamanho do pincel</span><input type="range" id="cutSize" min="6" max="120" step="1"></label>
+      <label class="field"><span>Sensibilidade das sugestões</span><input type="range" id="cutTol" min="4" max="40" step="1"></label></section>
+    <div class="row cut-row"><button class="btn sm" id="cutUndo">Desfazer</button><button class="btn sm" id="cutOrig" aria-pressed="false">Ver original</button></div>
   </div>
 </div>
 <div class="modal vidmodal" id="vidModal" hidden><div class="modal-box dl-box" role="dialog" aria-modal="true" aria-labelledby="vidT">
@@ -1945,71 +1948,89 @@ async function openCutout(srcId, opts = {}) {
   const sc = Math.min(1, 1080 / i.naturalWidth), w = Math.round(i.naturalWidth * sc), h = Math.round(i.naturalHeight * sc);
   const oc = document.createElement('canvas'); oc.width = w; oc.height = h; const ox = oc.getContext('2d', { willReadFrequently: true });
   ox.imageSmoothingQuality = 'high'; ox.drawImage(i, 0, 0, w, h); const px = ox.getImageData(0, 0, w, h).data;
-  let tol = 12, keep = autoKeep(px, w, h, tol); const hist = [];
+  // sugestões: o que a detecção automática acha, agrupado em elementos (legenda, print colado, seta, notificação...)
+  let tol = 12, auto, cand, objs = [];
+  const findCands = () => {
+    auto = autoKeep(px, w, h, tol);
+    cand = keptObjects(auto, w, h, Math.max(3, Math.round(7 * w / 1080)));
+    const m = new Map();
+    for (let k = 0; k < w * h; k++) { if (!auto[k]) { cand[k] = 0; continue; } const l = cand[k], x = k % w, y = (k - x) / w;
+      const o = m.get(l); if (!o) m.set(l, { l, n: 1, x0: x, y0: y, x1: x, y1: y }); else { o.n++; if (x < o.x0) o.x0 = x; if (x > o.x1) o.x1 = x; if (y < o.y0) o.y0 = y; if (y > o.y1) o.y1 = y; } }
+    const minN = Math.max(60, w * h / 20000);
+    objs = [...m.values()].filter(o => o.n >= minN);
+    const ok = new Set(objs.map(o => o.l)); for (let k = 0; k < w * h; k++) if (cand[k] && !ok.has(cand[k])) cand[k] = 0;   // pontinhos soltos não viram sugestão
+  };
+  findCands();
+  let keep = new Uint8Array(w * h), sel = new Set(); const hist = [];
   busyMsg(null);
   const box = $('#cut'); box.hidden = false; document.body.style.overflow = 'hidden';
   const vis = $('#cutCv'); vis.width = w; vis.height = h; const vx = vis.getContext('2d');
-  const S = { tool: 'obj', size: 28, orig: false };
+  const ov = $('#cutOv'); ov.width = w; ov.height = h; const ovx = ov.getContext('2d');
+  const S = { tool: 'pick', size: 28, orig: false };
   const paint = (x0 = 0, y0 = 0, x1 = w, y1 = h) => {
     x0 = Math.max(0, x0 | 0); y0 = Math.max(0, y0 | 0); x1 = Math.min(w, Math.ceil(x1)); y1 = Math.min(h, Math.ceil(y1)); if (x1 <= x0 || y1 <= y0) return;
     const im = vx.createImageData(x1 - x0, y1 - y0), d = im.data;
     for (let y = y0, p = 0; y < y1; y++) for (let x = x0; x < x1; x++, p += 4) {
-      const k = y * w + x, q = k * 4;
+      const k = y * w + x, q = k * 4, c = ((x >> 4) + (y >> 4)) & 1 ? 236 : 206;
       if (S.orig || keep[k]) { d[p] = px[q]; d[p + 1] = px[q + 1]; d[p + 2] = px[q + 2]; }
-      else { const c = ((x >> 4) + (y >> 4)) & 1 ? 236 : 206; d[p] = c; d[p + 1] = c; d[p + 2] = c; }   // xadrez limpo: no modelo essa parte é transparente
+      else if (cand[k]) { d[p] = c * .55 + px[q] * .45; d[p + 1] = c * .55 + px[q + 1] * .45; d[p + 2] = c * .55 + px[q + 2] * .45; }   // sugestão ainda não escolhida: apagadinha
+      else { d[p] = c; d[p + 1] = c; d[p + 2] = c; }
       d[p + 3] = 255;
     }
     vx.putImageData(im, x0, y0);
   };
-  const fitView = () => { const st = $('#cutStage'), k = Math.min(st.clientWidth / w, st.clientHeight / h); vis.style.width = Math.floor(w * k) + 'px'; vis.style.height = Math.floor(h * k) + 'px'; };
+  const outline = () => {
+    ovx.clearRect(0, 0, w, h); if (S.orig) return; const lw = Math.max(2, w / 360);
+    for (const o of objs) { const on = sel.has(o.l), pad = lw * 2;
+      ovx.setLineDash(on ? [] : [lw * 4, lw * 3]); ovx.lineWidth = lw; ovx.strokeStyle = on ? '#12a150' : '#d81f63';
+      ovx.strokeRect(o.x0 - pad, o.y0 - pad, o.x1 - o.x0 + pad * 2, o.y1 - o.y0 + pad * 2); }
+    ovx.setLineDash([]);
+    $('#cutCount').textContent = objs.length ? `${sel.size} de ${objs.length} ${objs.length === 1 ? 'elemento escolhido' : 'elementos escolhidos'}.` : 'O app não achou elementos. Use Manter área ou Pincel manter.';
+  };
+  const fitView = () => { const st = $('#cutStage'), k = Math.min(st.clientWidth / w, st.clientHeight / h), cw = Math.floor(w * k) + 'px', ch = Math.floor(h * k) + 'px';
+    vis.style.width = cw; vis.style.height = ch; $('#cutWrap').style.width = cw; $('#cutWrap').style.height = ch; };
   const brush = () => S.tool === 'brushE' || S.tool === 'brushK';
   const setUI = () => {
     $('#cutTool').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === S.tool)));
     $('#cutSizeF').hidden = !brush(); $('#cutUndo').disabled = !hist.length;
     $('#cutOrig').setAttribute('aria-pressed', String(S.orig)); $('#cutOrig').textContent = S.orig ? 'Ver resultado' : 'Ver original';
-    vis.style.cursor = brush() ? 'crosshair' : 'cell';
+    vis.style.cursor = brush() ? 'crosshair' : 'pointer';
   };
-  const snap = () => { hist.push(keep.slice()); if (hist.length > 15) hist.shift(); setUI(); };
-  fitView(); paint(); setUI();
+  const snap = () => { hist.push({ k: keep.slice(), s: new Set(sel) }); if (hist.length > 20) hist.shift(); setUI(); };
+  const setObj = (o, on) => { if (on) sel.add(o.l); else sel.delete(o.l);
+    for (let y = o.y0; y <= o.y1; y++) for (let x = o.x0, k = y * w + o.x0; x <= o.x1; x++, k++) if (cand[k] === o.l) keep[k] = on ? 1 : 0;
+    paint(o.x0 - 2, o.y0 - 2, o.x1 + 3, o.y1 + 3); };
+  fitView(); paint(); outline(); setUI();
   window.addEventListener('resize', fitView);
   $('#cutTool').querySelectorAll('button').forEach(b => b.onclick = () => { S.tool = b.dataset.t; setUI(); });
   $('#cutSize').value = S.size; $('#cutSize').oninput = e => { S.size = +e.target.value; };
-  $('#cutTol').value = tol; $('#cutTol').onchange = e => { tol = +e.target.value; snap(); busyMsg('Separando de novo…');
-    setTimeout(() => { keep = autoKeep(px, w, h, tol); busyMsg(null); paint(); }, 30); };
-  $('#cutUndo').onclick = () => { if (!hist.length) return; keep = hist.pop(); paint(); setUI(); };
-  $('#cutOrig').onclick = () => { S.orig = !S.orig; paint(); setUI(); };
-  $('#cutAll').onclick = () => { snap(); keep.fill(1); paint(); };
-  $('#cutNone').onclick = () => { snap(); keep.fill(0); paint(); };
+  $('#cutTol').value = tol; $('#cutTol').onchange = e => { tol = +e.target.value; busyMsg('Procurando os elementos de novo…');
+    setTimeout(() => { findCands(); sel = new Set(); keep.fill(0); hist.length = 0; busyMsg(null); paint(); outline(); setUI(); }, 30); };
+  $('#cutSugg').onclick = () => { snap(); objs.forEach(o => setObj(o, true)); outline(); };
+  $('#cutNone').onclick = () => { snap(); sel = new Set(); keep.fill(0); paint(); outline(); };
+  $('#cutUndo').onclick = () => { const hs = hist.pop(); if (!hs) return; keep = hs.k; sel = hs.s; paint(); outline(); setUI(); };
+  $('#cutOrig').onclick = () => { S.orig = !S.orig; paint(); outline(); setUI(); };
   const toImg = e => { const r = vis.getBoundingClientRect(); return { x: (e.clientX - r.left) * w / r.width, y: (e.clientY - r.top) * h / r.height }; };
   let drag = null;
   const dab = (x, y) => { const rad = S.size * w / 1080, v = S.tool === 'brushK' ? 1 : 0, r2 = rad * rad;
     for (let yy = Math.max(0, Math.floor(y - rad)); yy <= Math.min(h - 1, Math.ceil(y + rad)); yy++)
       for (let xx = Math.max(0, Math.floor(x - rad)); xx <= Math.min(w - 1, Math.ceil(x + rad)); xx++) if ((xx - x) ** 2 + (yy - y) ** 2 <= r2) keep[yy * w + xx] = v;
     paint(x - rad - 1, y - rad - 1, x + rad + 2, y + rad + 2); };
-  // apagar objeto: junta o que está perto (letras, linhas, ícone e contorno de uma notificação) e apaga tudo
-  const eraseObject = (R, pt) => {
-    const lab = keptObjects(keep, w, h, Math.max(3, Math.round(7 * w / 1080))), tot = new Map(), ins = new Map(), bb = new Map(), tg = new Set();
-    for (let k = 0; k < w * h; k++) { if (!keep[k]) continue; const l = lab[k], x = k % w, y = (k - x) / w;
-      tot.set(l, (tot.get(l) || 0) + 1); if (R && x >= R.x0 && x <= R.x1 && y >= R.y0 && y <= R.y1) ins.set(l, (ins.get(l) || 0) + 1);
-      const o = bb.get(l); if (!o) bb.set(l, { x0: x, y0: y, x1: x, y1: y }); else { if (x < o.x0) o.x0 = x; if (x > o.x1) o.x1 = x; if (y < o.y0) o.y0 = y; if (y > o.y1) o.y1 = y; } }
-    if (R) for (const [l, n] of tot) { const o = bb.get(l), cx = (o.x0 + o.x1) / 2, cy = (o.y0 + o.y1) / 2;
-      if ((ins.get(l) || 0) >= n * 0.4 || (cx >= R.x0 && cx <= R.x1 && cy >= R.y0 && cy <= R.y1)) tg.add(l); }
-    if (pt) { let best = 0; for (let r = 0; r <= 14 && !best; r += 2) for (let yy = pt.y - r; yy <= pt.y + r && !best; yy += 2) for (let xx = pt.x - r; xx <= pt.x + r; xx += 2) {
-      if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; const l = lab[(yy | 0) * w + (xx | 0)]; if (l && tot.has(l)) { best = l; break; } } if (best) tg.add(best); }
-    if (!tg.size) { toast('Não achei nada para apagar aí. Toque em cima do que sobrou ou arraste em volta.'); hist.pop(); setUI(); return; }
-    let a = w, b2 = h, c = 0, d = 0;
-    for (const l of tg) { const o = bb.get(l); if (o.x0 < a) a = o.x0; if (o.y0 < b2) b2 = o.y0; if (o.x1 > c) c = o.x1; if (o.y1 > d) d = o.y1; }
-    for (let y = b2; y <= d; y++) for (let x = a, k = y * w + a; x <= c; x++, k++) if (keep[k] && tg.has(lab[k])) keep[k] = 0;
-    paint(a - 1, b2 - 1, c + 2, d + 2);
+  // escolher: toque alterna o elemento; arrastar marca todos que ficarem quase todo dentro
+  const objAt = p => { const R = 12 * w / 1080;
+    const inside = objs.filter(o => p.x >= o.x0 - R && p.x <= o.x1 + R && p.y >= o.y0 - R && p.y <= o.y1 + R);
+    for (let r = 0; r <= R; r += 2) for (let yy = p.y - r; yy <= p.y + r; yy += 2) for (let xx = p.x - r; xx <= p.x + r; xx += 2) {
+      if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; const l = cand[(yy | 0) * w + (xx | 0)]; const o = l && inside.find(z => z.l === l); if (o) return o; }
+    return inside.sort((a2, b2) => (a2.x1 - a2.x0) * (a2.y1 - a2.y0) - (b2.x1 - b2.x0) * (b2.y1 - b2.y0))[0];   // dentro do contorno de uma caixa
   };
   const setRect = (x0, y0, x1, y1, v) => { x0 = Math.max(0, Math.floor(Math.min(x0, x1))); x1 = Math.min(w - 1, Math.ceil(Math.max(x0, x1)));
     y0 = Math.max(0, Math.floor(Math.min(y0, y1))); y1 = Math.min(h - 1, Math.ceil(Math.max(y0, y1))); for (let y = y0; y <= y1; y++) keep.fill(v, y * w + x0, y * w + x1 + 1); paint(x0, y0, x1 + 1, y1 + 1); };
   const showSel = () => { const el = $('#cutSel'); if (!drag || !drag.rect || !drag.moved) { el.hidden = true; return; }
     const r = vis.getBoundingClientRect(), sr = $('#cutStage').getBoundingClientRect(), k = r.width / w;
-    el.classList.toggle('keep', S.tool === 'area');
+    el.classList.toggle('keep', true);
     el.hidden = false; el.style.left = (r.left - sr.left + Math.min(drag.a.x, drag.b.x) * k) + 'px'; el.style.top = (r.top - sr.top + Math.min(drag.a.y, drag.b.y) * k) + 'px';
     el.style.width = Math.abs(drag.b.x - drag.a.x) * k + 'px'; el.style.height = Math.abs(drag.b.y - drag.a.y) * k + 'px'; };
-  vis.onpointerdown = e => { e.preventDefault(); if (S.orig) { S.orig = false; paint(); setUI(); } const p = toImg(e); snap();
+  vis.onpointerdown = e => { e.preventDefault(); if (S.orig) { S.orig = false; paint(); outline(); setUI(); } const p = toImg(e); snap();
     vis.setPointerCapture(e.pointerId);
     if (!brush()) { drag = { rect: true, a: p, b: p, moved: false }; return; }
     drag = p; dab(p.x, p.y); };
@@ -2019,17 +2040,19 @@ async function openCutout(srcId, opts = {}) {
     for (let t = step; t <= dist; t += step) dab(drag.x + (p.x - drag.x) * t / dist, drag.y + (p.y - drag.y) * t / dist); dab(p.x, p.y); drag = p; };
   vis.onpointerup = vis.onpointercancel = () => {
     if (drag && drag.rect) { const { a, b, moved } = drag, R = { x0: Math.min(a.x, b.x), y0: Math.min(a.y, b.y), x1: Math.max(a.x, b.x), y1: Math.max(a.y, b.y) };
-      if (S.tool === 'obj') eraseObject(moved ? R : null, moved ? null : a);
-      else if (moved) setRect(R.x0, R.y0, R.x1, R.y1, 1);
-      else { // toque com Manter área: se for numa caixa reconhecida, mantém ela inteira
-        const bx = (autoKeep.boxes || []).filter(r => a.x >= r.x0 && a.x <= r.x1 && a.y >= r.y0 && a.y <= r.y1).sort((r1, r2) => (r1.x1 - r1.x0) * (r1.y1 - r1.y0) - (r2.x1 - r2.x0) * (r2.y1 - r2.y0))[0];
-        if (bx) setRect(bx.x0, bx.y0, bx.x1, bx.y1, 1); else { hist.pop(); setUI(); toast('Arraste em volta do que deve ficar.'); } } }
+      if (S.tool === 'pick') {
+        if (!moved) { const o = objAt(a); if (o) { setObj(o, !sel.has(o.l)); outline(); } else { hist.pop(); setUI(); toast('Aqui não tem elemento sugerido. Para manter algo, use Manter área.'); } }
+        else { const hit = objs.filter(o => { const ix = Math.max(0, Math.min(o.x1, R.x1) - Math.max(o.x0, R.x0)), iy = Math.max(0, Math.min(o.y1, R.y1) - Math.max(o.y0, R.y0));
+            return ix * iy >= 0.6 * (o.x1 - o.x0 + 1) * (o.y1 - o.y0 + 1); });
+          if (hit.length) { hit.forEach(o => setObj(o, true)); outline(); } else { hist.pop(); setUI(); toast('Arraste em volta dos elementos para marcar.'); } }
+      } else if (moved) setRect(R.x0, R.y0, R.x1, R.y1, 1);
+      else { hist.pop(); setUI(); toast('Arraste em volta do que deve ficar.'); } }
     drag = null; showSel(); };
   const close = () => { box.hidden = true; document.body.style.overflow = ''; window.removeEventListener('resize', fitView); };
   $('#cutCancel').onclick = close;
   $('#cutSave').textContent = opts.layer ? 'Usar neste story' : 'Salvar como modelo';
   $('#cutSave').onclick = async () => {
-    if (!keep.some(v => v)) { toast('Nada ficou marcado para manter. Use Manter e pinte o que deve ficar.'); return; }
+    if (!keep.some(v => v)) { toast('Nada foi escolhido. Toque nos elementos que devem ficar.'); return; }
     // imagem final: só o que fica, com a borda refinada (sem contorno do fundo antigo)
     const c = document.createElement('canvas'); c.width = w; c.height = h; const cx = c.getContext('2d'), im = cx.createImageData(w, h);
     im.data.set(cutoutRGBA(px, keep, w, h)); cx.putImageData(im, 0, 0);
