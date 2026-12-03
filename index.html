@@ -240,6 +240,8 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .cut-top h2{flex:1;font-size:1.6rem}
 .cut-sm{display:none}
 .cut-stage{display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}
+.cut-stage{position:relative}
+.cutsel{position:absolute;border:2px dashed var(--accent);background:rgba(216,31,99,.15);pointer-events:none;border-radius:4px}
 .cut-stage canvas{display:block;border-radius:12px;touch-action:none;cursor:crosshair;box-shadow:0 0 0 1px var(--line)}
 .cut-tools{display:flex;flex-direction:column;gap:14px;overflow-y:auto}
 .cut-row{align-items:stretch}
@@ -702,11 +704,11 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 </nav>
 <div class="cut" id="cut" hidden role="dialog" aria-modal="true" aria-labelledby="cutT">
   <div class="cut-top"><button class="btn sm ghost" id="cutCancel">Cancelar</button><h2 id="cutT"><span class="cut-lg">Remover a foto de fundo</span><span class="cut-sm">Tirar o fundo</span></h2><button class="btn sm primary" id="cutSave">Salvar como modelo</button></div>
-  <div class="cut-stage" id="cutStage"><canvas id="cutCv" aria-label="Story: o xadrez é o que vai sair. Pinte ou toque para corrigir."></canvas></div>
+  <div class="cut-stage" id="cutStage"><canvas id="cutCv" aria-label="Story: o xadrez é o que vai sair. Pinte ou toque para corrigir."></canvas><div class="cutsel" id="cutSel" hidden></div></div>
   <div class="cut-tools">
-    <p class="small muted cut-help">O xadrez é o que sai e vira o lugar da foto nova. Corrija pintando ou tocando.</p>
+    <p class="small muted cut-help">O xadrez é o que sai e vira o lugar da foto nova. Corrija pintando, tocando num pedaço ou arrastando um retângulo. Tocar numa caixa (print colado, legenda, notificação) pega ela inteira.</p>
     <div class="row cut-row"><div class="seg" id="cutMode"><button data-m="keep" aria-pressed="true">Manter</button><button data-m="erase" aria-pressed="false">Apagar</button></div>
-      <div class="seg" id="cutTool"><button data-t="brush" aria-pressed="true">Pincel</button><button data-t="tap" aria-pressed="false">Tocar num pedaço</button></div></div>
+      <div class="seg" id="cutTool"><button data-t="brush" aria-pressed="true">Pincel</button><button data-t="tap" aria-pressed="false">Tocar num pedaço</button><button data-t="rect" aria-pressed="false">Retângulo</button></div></div>
     <div class="row cut-row"><label class="field" id="cutSizeF"><span>Tamanho do pincel</span><input type="range" id="cutSize" min="6" max="120" step="1"></label>
       <label class="field"><span>Detecção automática</span><input type="range" id="cutTol" min="4" max="40" step="1"></label></div>
     <div class="row cut-row"><button class="btn sm" id="cutUndo">Desfazer</button><button class="btn sm" id="cutOrig" aria-pressed="false">Ver original</button><button class="btn sm ghost" id="cutAll">Marcar tudo</button></div>
@@ -1744,6 +1746,51 @@ async function autoFrames() {
    Num story pronto, legendas, fundos de texto, adesivos, setas e molduras são cores lisas com borda marcada;
    a foto tem textura e passagens suaves. O app mantém as regiões lisas de borda marcada (e o que fica dentro delas)
    e apaga o resto. Pincel e toque corrigem o que ele errar. Ao salvar, vira modelo com a foto de fundo trocável. */
+/* caixas retangulares (print colado, painel, legenda em caixa, notificação): bordas retas e longas em cima, embaixo e nos lados */
+function findBoxes(px, w, h, L) {
+  const T = 16, d = 2, eh = (x, y) => y >= d && Math.abs(L[y * w + x] - L[(y - d) * w + x]) > T, ev = (x, y) => x >= d && Math.abs(L[y * w + x] - L[y * w + x - d]) > T;
+  const minH = Math.max(50, w * 0.1), segs = [];
+  for (let y = d; y < h; y++) {
+    let x0 = -1, last = -1;
+    for (let x = 0; x <= w; x++) {
+      if (x < w && eh(x, y)) { if (x0 < 0) x0 = x; last = x; }
+      else if (x0 >= 0 && (x === w || x - last > 3)) { if (last - x0 + 1 >= minH) segs.push({ y, x0, x1: last }); x0 = -1; }
+    }
+  }
+  const hs = []; for (const s2 of segs) { const p2 = hs[hs.length - 1]; if (p2 && s2.y - p2.y <= 3 && Math.abs(s2.x0 - p2.x0) < 10 && Math.abs(s2.x1 - p2.x1) < 10) continue; hs.push(s2); }
+  const cov = (c, y0, y1) => { let n = 0, t = 0; for (let y = y0; y <= y1; y += 2) { t++; if (ev(c, y) || ev(c + 1, y) || ev(c - 1, y)) n++; } return t ? n / t : 0; };
+  const boxes = [];
+  for (let i = 0; i < hs.length && boxes.length < 60; i++) for (let j = i + 1; j < hs.length; j++) {
+    const a = hs[i], b = hs[j], H = b.y - a.y; if (H < 24) continue; if (H > h * 0.7) break;
+    if (Math.abs(a.x0 - b.x0) > 14 || Math.abs(a.x1 - b.x1) > 14) continue;
+    const y0 = a.y + 6, y1 = b.y - 6, lx = Math.min(a.x0, b.x0), rx = Math.max(a.x1, b.x1);
+    let bl = 0, cl = lx, br = 0, cr = rx;
+    for (let c = Math.max(d + 1, lx - 40); c <= lx + 6; c++) { const v = cov(c, y0, y1); if (v > bl) { bl = v; cl = c; } }
+    for (let c = rx - 6; c <= Math.min(w - 2, rx + 40); c++) { const v = cov(c, y0, y1); if (v > br) { br = v; cr = c; } }
+    if (bl < 0.55 || br < 0.55) continue;
+    const r = { x0: cl - 1, y0: a.y - d, x1: cr, y1: b.y };
+    if (r.x0 < 4 || r.y0 < 4 || r.x1 > w - 5 || r.y1 > h - 5 || (r.x1 - r.x0) * (r.y1 - r.y0) > w * h * 0.55) continue;
+    if (!boxes.some(o => Math.abs(o.x0 - r.x0) < 8 && Math.abs(o.y0 - r.y0) < 8 && Math.abs(o.x1 - r.x1) < 8 && Math.abs(o.y1 - r.y1) < 8)) boxes.push(r);
+  }
+  return boxes;
+}
+/* traços finos claros ou escuros (setas, riscos, letras soltas): muito mais claros ou escuros que o que está em volta */
+function strokeMask(px, w, h, L, keep) {
+  const n = w * h, I = new Float64Array((w + 1) * (h + 1)), R = 5, m = new Uint8Array(n);
+  for (let y = 0; y < h; y++) { let row = 0; for (let x = 0; x < w; x++) { row += L[y * w + x]; I[(y + 1) * (w + 1) + x + 1] = I[y * (w + 1) + x + 1] + row; } }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const xa = Math.max(0, x - R), xb = Math.min(w, x + R + 1), ya = Math.max(0, y - R), yb = Math.min(h, y + R + 1);
+    const mean = (I[yb * (w + 1) + xb] - I[ya * (w + 1) + xb] - I[yb * (w + 1) + xa] + I[ya * (w + 1) + xa]) / ((xb - xa) * (yb - ya));
+    const k = y * w + x, q = k * 4, mx = Math.max(px[q], px[q + 1], px[q + 2]), mn = Math.min(px[q], px[q + 1], px[q + 2]), df = L[k] - mean;
+    if ((mn > 212 && df > 28) || (mx < 48 && df < -28)) m[k] = 1;
+  }
+  const seen = new Uint8Array(n), st = [];
+  for (let s0 = 0; s0 < n; s0++) { if (!m[s0] || seen[s0]) continue; const list = []; st.push(s0); seen[s0] = 1;
+    while (st.length) { const k = st.pop(), x = k % w; list.push(k);
+      for (const nk of [x > 0 ? k - 1 : -1, x < w - 1 ? k + 1 : -1, k - w, k + w, x > 0 ? k - w - 1 : -1, x < w - 1 ? k - w + 1 : -1, x > 0 ? k + w - 1 : -1, x < w - 1 ? k + w + 1 : -1])
+        if (nk >= 0 && nk < n && m[nk] && !seen[nk]) { seen[nk] = 1; st.push(nk); } }
+    if (list.length >= 15 && list.length < n * 0.05) for (const k of list) keep[k] = 1; }
+}
 function autoKeep(px, w, h, tol) {
   const n = w * h, lab = new Int32Array(n), keep = new Uint8Array(n), stack = new Int32Array(n), minA = Math.max(12, Math.round(n / 90000));
   let id = 0;
@@ -1766,6 +1813,11 @@ function autoKeep(px, w, h, tol) {
     if (cnt >= minA && sharp > 0 && sharp >= 0.62 * (sharp + soft) && cnt < n * 0.3)
       for (let y = y0; y <= y1; y++) for (let x = x0, k = y * w + x0; x <= x1; x++, k++) if (lab[k] === id) keep[k] = 1;
   }
+  // caixas inteiras (com o conteúdo de dentro) e traços finos
+  const L = new Float32Array(n); for (let k = 0; k < n; k++) { const q = k * 4; L[k] = px[q] * .299 + px[q + 1] * .587 + px[q + 2] * .114; }
+  const boxes = findBoxes(px, w, h, L); autoKeep.boxes = boxes;
+  for (const r of boxes) for (let y = r.y0; y <= r.y1; y++) keep.fill(1, y * w + r.x0, y * w + r.x1 + 1);
+  strokeMask(px, w, h, L, keep);
   // o que fica dentro de um adesivo ou legenda (emoji, miniatura) também fica
   const seen = new Uint8Array(n);
   for (let s = 0; s < n; s++) {
@@ -1841,13 +1893,22 @@ async function openCutout(srcId, opts = {}) {
       for (let xx = Math.max(0, Math.floor(x - rad)); xx <= Math.min(w - 1, Math.ceil(x + rad)); xx++) if ((xx - x) ** 2 + (yy - y) ** 2 <= r2) keep[yy * w + xx] = v;
     paint(x - rad - 1, y - rad - 1, x + rad + 2, y + rad + 2); };
   vis.onpointerdown = e => { e.preventDefault(); if (S.orig) { S.orig = false; paint(); setUI(); } const p = toImg(e); snap();
+    if (S.tool === 'rect') { drag = { rect: true, a: p, b: p }; vis.setPointerCapture(e.pointerId); showSel(); return; }
+    const box = S.tool === 'tap' && (autoKeep.boxes || []).filter(r => p.x >= r.x0 && p.x <= r.x1 && p.y >= r.y0 && p.y <= r.y1).sort((r1, r2) => (r1.x1 - r1.x0) * (r1.y1 - r1.y0) - (r2.x1 - r2.x0) * (r2.y1 - r2.y0))[0];
+    if (box) { setRect(box.x0, box.y0, box.x1, box.y1); return; }   // tocou numa caixa: pega a caixa inteira
     if (S.tool === 'tap') { const v = S.mode === 'keep' ? 1 : 0, reg = regionAt(px, w, h, Math.min(w - 1, p.x | 0), Math.min(h - 1, p.y | 0), Math.max(18, tol + 6));
       let a = w, b = h, c = 0, d = 0; for (const k of reg) { keep[k] = v; const x = k % w, y = (k - x) / w; if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; if (y > d) d = y; }
       paint(a - 1, b - 1, c + 2, d + 2); return; }
     drag = p; vis.setPointerCapture(e.pointerId); dab(p.x, p.y); };
-  vis.onpointermove = e => { if (!drag) return; const p = toImg(e), dist = Math.hypot(p.x - drag.x, p.y - drag.y), step = Math.max(1, S.size * w / 1080 / 3);
+  const setRect = (x0, y0, x1, y1) => { const v = S.mode === 'keep' ? 1 : 0; x0 = Math.max(0, Math.floor(Math.min(x0, x1))); x1 = Math.min(w - 1, Math.ceil(Math.max(x0, x1)));
+    y0 = Math.max(0, Math.floor(Math.min(y0, y1))); y1 = Math.min(h - 1, Math.ceil(Math.max(y0, y1))); for (let y = y0; y <= y1; y++) keep.fill(v, y * w + x0, y * w + x1 + 1); paint(x0, y0, x1 + 1, y1 + 1); };
+  const showSel = () => { const el = $('#cutSel'); if (!drag || !drag.rect) { el.hidden = true; return; }
+    const r = vis.getBoundingClientRect(), sr = $('#cutStage').getBoundingClientRect(), k = r.width / w;
+    el.hidden = false; el.style.left = (r.left - sr.left + Math.min(drag.a.x, drag.b.x) * k) + 'px'; el.style.top = (r.top - sr.top + Math.min(drag.a.y, drag.b.y) * k) + 'px';
+    el.style.width = Math.abs(drag.b.x - drag.a.x) * k + 'px'; el.style.height = Math.abs(drag.b.y - drag.a.y) * k + 'px'; };
+  vis.onpointermove = e => { if (drag && drag.rect) { drag.b = toImg(e); showSel(); return; } if (!drag) return; const p = toImg(e), dist = Math.hypot(p.x - drag.x, p.y - drag.y), step = Math.max(1, S.size * w / 1080 / 3);
     for (let t = step; t <= dist; t += step) dab(drag.x + (p.x - drag.x) * t / dist, drag.y + (p.y - drag.y) * t / dist); dab(p.x, p.y); drag = p; };
-  vis.onpointerup = vis.onpointercancel = () => { drag = null; };
+  vis.onpointerup = vis.onpointercancel = () => { if (drag && drag.rect) { const { a, b } = drag; if (Math.abs(b.x - a.x) > 4 && Math.abs(b.y - a.y) > 4) setRect(a.x, a.y, b.x, b.y); } drag = null; showSel(); };
   const close = () => { box.hidden = true; document.body.style.overflow = ''; window.removeEventListener('resize', fitView); };
   $('#cutCancel').onclick = close;
   $('#cutSave').textContent = opts.layer ? 'Usar neste story' : 'Salvar como modelo';
