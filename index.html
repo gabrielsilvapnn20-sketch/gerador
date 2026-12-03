@@ -1569,8 +1569,16 @@ const vals = () => ({ nome: E.tpl.previewName || 'Ana', link: 'seulink.com' });
 const samplePhoto = (st = curStory()) => st.sampleImageId || E.tpl.sampleImageId; // cada story tem a sua foto de teste
 const edO = () => ({ photoId: samplePhoto() });
 
+/* modelos do removedor de fundo não usam a foto antiga como foto de teste (parecia que o fundo continuava lá) */
+function dropCutSamples(t) {
+  let ch = false;
+  for (const st of t.stories) { if (!st.sampleImageId) continue;
+    if (st.layers.some(l => l.type === 'image' && (l.cutFrom === st.sampleImageId || l.srcImageId === st.sampleImageId))) { st.sampleImageId = null; ch = true; } }
+  return ch;
+}
 async function openEditor(id) {
   E.tpl = await DB.get('templates', id); E.si = 0; E.sel = null; E.undo = []; E.redo = [];
+  if (dropCutSamples(E.tpl)) { E.tpl.updatedAt = Date.now(); await DB.put('templates', E.tpl); }
   $('#edName').value = E.tpl.name; $('#edSaved').textContent = '';
   show('editor'); renderEditor();
 }
@@ -1989,7 +1997,7 @@ async function openCutout(srcId, opts = {}) {
       if (!name) return;
       close();
       const t = newTemplate(name, 1), st = t.stories[0]; t.folderId = opts.folderId ?? (current === 'biblioteca' ? curFolder() : null);
-      st.sampleImageId = srcId; st.layers = [{ id: uid(), type: 'image', overlay: true, locked: true, imageId: cutId, cutFrom: srcId, x: 540, y: 960, w: W, h: W * h / w, rot: 0, opacity: 1 }];
+      st.sampleImageId = null; st.layers = [{ id: uid(), type: 'image', overlay: true, locked: true, imageId: cutId, cutFrom: srcId, x: 540, y: 960, w: W, h: W * h / w, rot: 0, opacity: 1 }];
       await DB.put('templates', t); await openEditor(t.id);
       toast('Modelo criado. Em Gerar, troque só a foto de fundo.');
     } finally { busyMsg(null); }
@@ -2524,7 +2532,7 @@ function renderPanel() {
     });
     $('#pRestore').onclick = () => { pushUndo(true); l.imageId = l.srcImageId; delete l.srcImageId; changed(); renderPanel(); toast('Fundo original de volta'); };
     $('#pCut').onclick = () => { const src = l.srcImageId || l.imageId;
-      openCutout(src, { layer: l, onDone: cutId => { pushUndo(true); l.srcImageId = src; l.imageId = cutId; const st = curStory(); if (!st.sampleImageId) st.sampleImageId = src; st.mode = 'foto';
+      openCutout(src, { layer: l, onDone: cutId => { pushUndo(true); l.srcImageId = src; l.imageId = cutId; l.cutFrom = src; const st = curStory(); if (st.sampleImageId === src) st.sampleImageId = null; st.mode = 'foto';
         changed(); renderEditor(); toast('Foto de fundo removida. Ao gerar, entra a foto da influencer.'); } }); };
     bind('pOp', t => l.opacity = +t.value);
   } else {
