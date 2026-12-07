@@ -528,8 +528,8 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
     </div>
     <div class="creates">
       <button class="create main" id="goGen"><span class="shape" aria-hidden="true"><i></i><i></i><i></i></span><b>Gerar para uma influencer</b><span>Escolha um projeto, coloque as fotos dela e baixe os stories prontos.</span></button>
-      <button class="create" data-new="seq"><span class="shape" aria-hidden="true"><i></i><i></i><i></i></span><b>Sequência</b><span>Vários stories em ordem, com prints, textos e enquetes.</span></button>
-      <button class="create" data-new="one"><span class="shape" aria-hidden="true"><i></i></span><b>Story único</b><span>Um story só: um aviso, um print, uma imagem.</span></button>
+      <button class="create" data-new="seq"><span class="shape" aria-hidden="true"><i></i><i></i><i></i></span><b>Montar sequência</b><span>Monte os prints, legendas e enquetes de cada story e salve como modelo.</span></button>
+      <button class="create" data-new="one"><span class="shape" aria-hidden="true"><i></i></span><b>Montar story único</b><span>Um story só, montado do mesmo jeito.</span></button>
       <button class="create" data-go="remover"><span class="shape cutshape" aria-hidden="true"><i></i></span><b>Remover fundo</b><span>Story pronto vira modelo: tira só a foto e mantém legendas e adesivos.</span></button>
       <label class="create filebtn"><span class="shape img" aria-hidden="true"><i></i></span><b>Enviar imagens</b><span>Guarde prints e fotos na biblioteca para usar depois.</span><input type="file" id="homeUp" accept="image/*,video/*" multiple></label>
     </div>
@@ -1443,18 +1443,15 @@ async function storyFromAsset(a) {
 /* criar projeto: sequência ou story único, com nome e pasta */
 async function createProject(kind = 'seq') {
   const fs = await allFolders(), n = (await DB.all('templates')).length + 1, cf = current === 'biblioteca' ? curFolder() : null;
-  $('#dlT').textContent = 'Criar';
-  $('#dlBody').innerHTML = `<div class="seg" id="cKind"><button data-k="seq" aria-pressed="${kind === 'seq'}">Sequência</button><button data-k="one" aria-pressed="${kind === 'one'}">Story único</button></div>
+  $('#dlT').textContent = 'Montar um modelo';
+  $('#dlBody').innerHTML = `<p class="small muted">Você monta os prints, legendas e enquetes de cada story no editor, sem foto de fundo, e salva como modelo. A foto da influencer entra depois, em Gerar.</p>
+    <div class="seg" id="cKind"><button data-k="seq" aria-pressed="${kind === 'seq'}">Sequência</button><button data-k="one" aria-pressed="${kind === 'one'}">Story único</button></div>
     <label class="field" id="cCountF"><span>Quantos stories</span><select id="cCount">${[2, 3, 4, 5, 6, 7, 8].map(v => `<option ${v === 3 ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
     <label class="field"><span>Nome</span><input type="text" id="cName" value="${kind === 'one' ? 'Story ' : 'Sequência '}${n}"></label>
     <label class="field"><span>Pasta</span><select id="cFolder"><option value="">Sem pasta</option>${fs.map(f => `<option value="${f.id}" ${f.id === cf ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>
-    <button class="btn primary" id="cOk">Criar e abrir no editor</button>
-    ${(await DB.all('templates')).some(x => !x.example) || (await DB.all('templates')).length ? '<div class="orline">ou</div><button class="btn" id="cFrom">Começar de um modelo pronto</button>' : '<div class="orline">ou</div>'}
-    <label class="btn filebtn">Transformar um story pronto em modelo<input type="file" id="cCut" accept="image/*,video/*"></label>
-    <p class="small muted">Envie o print de um story já feito: o app tira a foto de fundo, mantém legendas, adesivos e setas, e você troca só a foto.</p>`;
+    <button class="btn primary" id="cOk">Montar no editor</button>
+    ${(await DB.all('templates')).length ? '<div class="orline">ou</div><button class="btn" id="cFrom">Começar de um modelo pronto</button>' : ''}`;
   $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
-  $('#cCut').onchange = async e => { const f = e.target.files[0]; if (!f) return; const fd = $('#cFolder').value || null; $('#dlModal').hidden = true;
-    openCutout(await saveImageFile(f), { name: f.name.replace(/\.[a-z0-9]+$/i, '').replace(/[_-]+/g, ' ').trim() || 'Story pronto', folderId: fd }); };
   if ($('#cFrom')) $('#cFrom').onclick = async () => {
     const fd = $('#cFolder').value || null, src = await pickTemplate('Começar de um modelo pronto'); if (!src) return;
     const name = await askName('Nome do novo', src.name + ' (novo)', 'Criar e abrir no editor', `Você vai editar uma cópia de "${esc(src.name)}". O modelo salvo não muda.`); if (!name) return;
