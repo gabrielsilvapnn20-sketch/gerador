@@ -677,6 +677,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
   <ol>
     <li>Toque em <b>Criar</b> e escolha <b>Sequência</b> (vários stories em ordem) ou <b>Story único</b>. Dê um nome e, se quiser, uma pasta.</li>
     <li>No editor, cada story tem 3 passos: <b>1. Fundo</b> (foto da influencer ou imagem fixa), <b>2. Print por cima</b> e <b>3. Adicionar</b> (texto, imagem, enquete, quadro de foto, lugar do link).</li>
+    <li>Dá para ter vários prints no mesmo story (ex.: legenda e enquete em prints separados): use <b>＋ Adicionar outro print neste story</b>, ou envie vários e escolha <b>Todos neste story</b>. Cada um anda sozinho.</li>
     <li>O print entra igual ao arquivo enviado e fica travado. Para apagar o fundo preto, selecione o print e toque em <b>Sem fundo</b>. Em <b>Recortar</b> você separa ou apaga um pedaço.</li>
     <li><b>Quadro de foto:</b> toque em <b>Quadro</b> e em <b>Escolher a foto no print</b>. O app marca as fotos que achou no print e o quadro sai do tamanho da que você tocar. Ele fica preso ao print. Depois, em <b>Encaixar uma imagem</b>, envie a foto nova (pode ser até um print): o app acha a parte certa dela e recorta no tamanho do quadro.</li>
     <li><b>Story pronto vira modelo:</b> no Início ou no menu, toque em <b>Remover fundo</b> e envie o print ou o vídeo do story. O app tira a foto de fundo e mantém legendas, adesivos e setas. O app contorna os elementos que achou: toque em cada um que deve ficar (ou em <b>Marcar todas as sugestões</b> e desmarque o que não quer). O que não for escolhido sai. <b>Manter área</b> e os pincéis cuidam do que não foi sugerido. Ao gerar, você troca só a foto de fundo.</li>
@@ -2399,7 +2400,8 @@ function layerName(l) {
   if (l.type === 'link') return ['LINK', 'Lugar do adesivo de link'];
   if (l.type === 'frame') return ['QUADRO', l.label || 'Quadro de foto'];
   if (l.type === 'poll') return ['ENQ', (l.question || '').split('\n')[0] || 'Enquete'];
-  if (l.type === 'image') return [l.overlay ? 'PRINT' : 'IMG', (l.overlay ? 'Print' : 'Imagem') + (l.locked ? ' 🔒' : '')];
+  if (l.type === 'image') { const ovs = l.overlay ? curStory().layers.filter(x => x.overlay) : [];
+    return [l.overlay ? 'PRINT' : 'IMG', (l.overlay ? 'Print' + (ovs.length > 1 ? ' ' + (ovs.indexOf(l) + 1) : '') : 'Imagem') + (l.locked ? ' 🔒' : '')]; }
   return [l.protected ? 'PUBLI' : 'TEXTO', (l.text || '').split('\n')[0] || '(vazio)'];
 }
 function renderLayers() {
@@ -2446,9 +2448,10 @@ function renderPanel() {
           : `<label class="btn sm filebtn">${samplePhoto(st) ? 'Trocar' : 'Escolher'} foto de teste deste story<input type="file" id="inSample" accept="image/*,video/*" multiple></label>`}`,
         pronta ? 'Sai igual para todas as influencers.' : 'Só para visualizar aqui. Ao gerar, entra a foto da influencer.')}
       ${sec('2. Print por cima', ov
-          ? `<div class="grid2"><button class="btn sm" id="ovSel">Editar print</button><label class="btn sm filebtn">Trocar print<input type="file" id="inOv" accept="image/*,video/*" multiple></label></div>`
+          ? `<div class="grid2"><button class="btn sm" id="ovSel">Editar print</button><label class="btn sm filebtn">Trocar print<input type="file" id="inOv" accept="image/*,video/*" multiple></label></div>
+             <label class="btn sm filebtn">＋ Adicionar outro print neste story<input type="file" id="inOv2" accept="image/*,video/*" multiple></label>`
           : `<label class="btn primary filebtn">Enviar print<input type="file" id="inOv" accept="image/*,video/*" multiple></label>`,
-        'Vários de uma vez: um por story, a partir deste.')}
+        ov ? 'Cada print é uma camada: legenda e enquete em prints separados andam sozinhas.' : 'Pode enviar vários: o app pergunta se vão todos neste story ou um por story.')}
       ${sec('3. Adicionar', `<div class="grid3">
           <button class="btn sm" data-add="addText">Texto</button>
           <button class="btn sm" data-add="addImg">Imagem</button>
@@ -2466,7 +2469,8 @@ function renderPanel() {
     $('#mFoto').onclick = () => { pushUndo(true); st.mode = 'foto'; changed(); renderEditor(); };
     $('#mPronta').onclick = () => { pushUndo(true); st.mode = 'pronta'; changed(); renderEditor(); };
     const up = (id, fn) => { const el = document.getElementById(id); if (el) el.onchange = async e => { const f = e.target.files[0]; if (!f) return; pushUndo(true); fn(await saveImageFile(f)); changed(); renderEditor(); }; };
-    $('#inOv').onchange = async e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) await addOverlays(files); };
+    $('#inOv').onchange = async e => { const files = [...e.target.files]; e.target.value = ''; if (!files.length) return; if (files.length > 1) chooseOverlayMode(files); else await addOverlays(files); };
+    if ($('#inOv2')) $('#inOv2').onchange = async e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) await addOverlaysHere(files); };
     if ($('#ovSel')) $('#ovSel').onclick = () => { E.sel = ov.id; renderPanel(); renderLayers(); draw(); };
     p.querySelectorAll('[data-add]').forEach(b => b.onclick = () => document.getElementById(b.dataset.add).click());
     if ($('#inSample')) $('#inSample').onchange = async e => {
@@ -2779,6 +2783,37 @@ $('#gFoto').onchange = async e => {
 function hasTransparency(i) {
   const c = document.createElement('canvas'); c.width = 16; c.height = 16; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 16, 16);
   const d = x.getImageData(0, 0, 16, 16).data; for (let k = 3; k < d.length; k += 4) if (d[k] < 250) return true; return false;
+}
+/* vários prints no mesmo story: cada um vira uma camada que anda sozinha */
+async function addOverlaysHere(files) {
+  $('#busy').hidden = false;
+  try {
+    pushUndo(true); const st = curStory(); let last = null, n = 0;
+    for (const f of files) {
+      const src = await saveImageFile(f), i = loaded.get(src), full = Math.abs(i.naturalWidth / i.naturalHeight - 9 / 16) < 0.04;
+      const k = full ? W / i.naturalWidth : Math.min(1, 900 / i.naturalWidth), cnt = st.layers.filter(x => x.overlay).length;
+      // print de tela cheia fica travado; pedaço (legenda, enquete) entra solto, um pouco deslocado do anterior, pronto para arrastar
+      last = { id: uid(), type: 'image', overlay: true, locked: full, imageId: src, bgTol: 30,
+        x: 540, y: full ? 960 : 0, w: i.naturalWidth * k, h: i.naturalHeight * k, rot: 0, opacity: 1 };
+      if (!full) {   // um embaixo do outro, a partir do topo da área segura, para não nascerem sobrepostos
+        const prev = st.layers.filter(x => x.overlay && !x.locked);
+        let y = SAFE_TOP + 110; for (const o of prev) y = Math.max(y, o.y + o.h / 2 + 30);
+        if (y + last.h > H - SAFE_BOTTOM) y = SAFE_TOP + 110 + (cnt % 4) * 40;
+        last.y = y + last.h / 2;
+      }
+      if (full) st.layers.unshift(last); else st.layers.push(last); n++;
+    }
+    st.mode = 'foto'; E.sel = last && !last.locked ? last.id : null; changed(); renderEditor(); afterAdd();
+    toast(n > 1 ? `${n} prints neste story: cada um anda sozinho` : 'Print adicionado neste story');
+  } catch (e) { if (e && e.name !== 'Cancelado') throw e; }
+  finally { $('#busy').hidden = true; }
+}
+function chooseOverlayMode(files) {
+  $('#dlT').textContent = `${files.length} prints`;
+  $('#dlBody').innerHTML = `<button class="btn primary dl-choice" data-m="here">Todos neste story<small>Cada print vira uma camada que você arrasta sozinha (ex.: legenda e enquete separadas).</small></button>
+    <button class="btn dl-choice" data-m="spread">Um por story<small>O 1º vai neste story, o 2º no próximo, e assim por diante.</small></button>`;
+  $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
+  $('#dlBody').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { $('#dlModal').hidden = true; b.dataset.m === 'here' ? addOverlaysHere(files) : addOverlays(files); });
 }
 async function addOverlays(files) {
   $('#busy').hidden = false;
