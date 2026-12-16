@@ -506,6 +506,15 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .pchip button[data-x]{padding:0 10px;color:var(--muted);border-left:1px solid var(--line)}
 .balist{display:flex;flex-direction:column;gap:2px;max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
 .btn.full{width:100%}
+.pushwrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.pushwrap{grid-template-columns:1fr}}
+.pushstage{display:flex;flex-direction:column;align-items:center;gap:8px;position:sticky;top:16px}
+#pushCv{width:100%;max-width:420px;aspect-ratio:9/16;height:auto;border-radius:22px;background:#111 repeating-conic-gradient(#1b1b1b 0% 25%,#141414 0% 50%) 50%/28px 28px;touch-action:none;cursor:ns-resize;box-shadow:0 18px 40px -18px rgba(30,20,60,.45)}
+@media(max-width:860px){.pushstage{position:sticky;top:62px;z-index:6;background:var(--bg);padding:6px 0 8px}#pushCv{width:auto;height:min(38vh,320px);max-width:100%}}
+.pushpanel .sec{display:flex;flex-direction:column;gap:10px}
+.puicon{width:56px;height:56px;border-radius:13px;object-fit:cover;background:var(--surface-2)}
+#puBold[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.shape.pushshape i{width:46px;height:18px;border-radius:7px;background:currentColor;opacity:.75;align-self:center}
 /* modo Instagram: editar texto em tela cheia */
 .iged{position:fixed;inset:0;z-index:70;background:#0c0a10;display:flex;flex-direction:column;gap:10px;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));color:#fff}
 .ig-top{display:flex;align-items:center;gap:8px}.ig-top .grow{flex:1}
@@ -535,6 +544,7 @@ body.igopen{overflow:hidden}
     <button data-view="biblioteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="16" rx="1.5"/><path d="m17.5 5.5 3 14"/></svg>Biblioteca</button>
     <button data-view="gerar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 17c.8-2 2-3 3.5-3s2.7 1 3.5 3"/></svg>Gerar</button>
     <button data-view="remover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 7.8 20 19M8.2 16.2 20 5"/></svg>Remover fundo</button>
+    <button data-view="push"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><rect x="8" y="6" width="8" height="4" rx="1.2"/></svg>Criar push</button>
     <button data-view="historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v6h16v-6"/><path d="M12 3v11"/><path d="m8 10 4 4 4-4"/></svg>Prontos</button>
   </nav>
   <div class="foot"><p class="cloudpill" id="cloudPill"></p><button class="btn sm ghost" id="btnHelp">Como usar</button></div>
@@ -555,6 +565,7 @@ body.igopen{overflow:hidden}
       <button class="create" data-new="seq"><span class="shape" aria-hidden="true"><i></i><i></i><i></i></span><b>Montar sequência</b><span>Monte os prints, legendas e enquetes de cada story e salve como modelo.</span></button>
       <button class="create" data-new="one"><span class="shape" aria-hidden="true"><i></i></span><b>Montar story único</b><span>Um story só, montado do mesmo jeito.</span></button>
       <button class="create" data-go="remover"><span class="shape cutshape" aria-hidden="true"><i></i></span><b>Remover fundo</b><span>Story pronto vira modelo: tira só a foto e mantém legendas e adesivos.</span></button>
+      <button class="create" data-go="push"><span class="shape pushshape" aria-hidden="true"><i></i></span><b>Criar push</b><span>Notificação no estilo do iPhone, com o seu texto, para usar nos stories.</span></button>
       <label class="create filebtn"><span class="shape img" aria-hidden="true"><i></i></span><b>Enviar imagens</b><span>Guarde prints e fotos na biblioteca para usar depois.</span><input type="file" id="homeUp" accept="image/*,video/*" multiple></label>
     </div>
     <div class="shead"><h2>Continuar de onde parou</h2><button class="btn sm" data-go="biblioteca">Abrir a biblioteca</button></div>
@@ -599,6 +610,38 @@ body.igopen{overflow:hidden}
   </section>
 
   <!-- EDITOR -->
+  <section id="v-push" class="view" hidden>
+    <div class="hero" style="gap:8px"><h1>Criar push</h1><p>Monte uma notificação no estilo do iPhone, com o seu texto, e use nos stories.</p></div>
+    <div class="pushwrap">
+      <div class="pushstage"><canvas id="pushCv" width="1080" height="1920" aria-label="Prévia da notificação"></canvas>
+        <p class="small muted">Arraste a notificação para cima ou para baixo.</p></div>
+      <div class="panel pushpanel">
+        <section class="sec"><h4>Fundo</h4>
+          <div class="row"><label class="btn sm filebtn">Enviar foto de fundo<input type="file" id="puBg" accept="image/*,video/*"></label>
+            <button class="btn sm" id="puBgDef">Fundo padrão</button></div>
+          <label class="check"><input type="checkbox" id="puNoBg"> Só a notificação (fundo transparente)</label>
+          <p class="small muted">Sem fundo, a notificação vira uma camada para colocar por cima da foto de cada influencer.</p></section>
+        <section class="sec"><h4>Ícone do aplicativo</h4>
+          <div class="row"><img id="puIconPv" class="puicon" alt=""><label class="btn sm filebtn">Trocar ícone<input type="file" id="puIcon" accept="image/*"></label>
+            <button class="btn sm ghost" id="puIconDef">Ícone padrão</button></div></section>
+        <section class="sec"><div class="grid2">
+          <label class="field"><span>Título</span><input type="text" id="puTitle"></label>
+          <label class="field"><span>Tempo</span><input type="text" id="puTime"></label></div>
+          <label class="field"><span>Mensagem</span><textarea id="puMsg" rows="3"></textarea></label>
+          <label class="field"><span>Número no ícone (opcional)</span><input type="text" id="puBadge" maxlength="3" style="max-width:90px"></label></section>
+        <section class="sec"><h4>Estilo</h4>
+          <label class="field"><span>Posição na tela (<b id="puVpV"></b>%)</span><input type="range" id="puVp" min="2" max="92" step="1"></label>
+          <label class="field"><span>Desfoque do fundo (<b id="puBlurV"></b>)</span><input type="range" id="puBlur" min="0" max="30" step="1"></label>
+          <label class="field"><span>Cinza (<b id="puGrayV"></b>%)</span><input type="range" id="puGray" min="0" max="100" step="1"></label>
+          <div class="grid2"><label class="field"><span>Tamanho do título (<b id="puTsV"></b>)</span><input type="range" id="puTs" min="20" max="80" step="1"></label>
+          <label class="field"><span>Tamanho da mensagem (<b id="puMsV"></b>)</span><input type="range" id="puMs" min="20" max="60" step="1"></label></div>
+          <button class="btn sm" id="puBold" aria-pressed="false">Negrito</button></section>
+        <div class="row"><button class="btn primary" id="puDl">Baixar imagem</button><button class="btn" id="puSave">Salvar na biblioteca</button>
+          <button class="btn" id="puStory">Criar story com ela</button><button class="btn ghost" id="puReset">Recomeçar</button></div>
+      </div>
+    </div>
+  </section>
+
   <section id="v-editor" class="view" hidden>
     <div class="ed-head">
       <button class="btn" id="edBack" aria-label="Voltar para a biblioteca">←<span class="lbl">Biblioteca</span></button>
@@ -692,6 +735,7 @@ body.igopen{overflow:hidden}
   <button data-view="biblioteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="16" rx="1.5"/><path d="m17.5 5.5 3 14"/></svg>Biblioteca</button>
   <button data-view="gerar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 17c.8-2 2-3 3.5-3s2.7 1 3.5 3"/></svg>Gerar</button>
   <button data-view="remover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 7.8 20 19M8.2 16.2 20 5"/></svg>Fundo</button>
+    <button data-view="push"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><rect x="8" y="6" width="8" height="4" rx="1.2"/></svg>Push</button>
   <button data-view="historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v6h16v-6"/><path d="M12 3v11"/><path d="m8 10 4 4 4-4"/></svg>Prontos</button>
 </nav>
 
@@ -708,6 +752,7 @@ body.igopen{overflow:hidden}
     <li><b>Vídeo:</b> onde dá para enviar imagem, dá para enviar a gravação de tela de um story (com música ou figurinha animada). Escolha o momento e ele vira imagem, sem o som.</li>
     <li>Escreva <b>{nome}</b> nos textos onde entra o nome da influencer. As faixas azuis são as partes que o Instagram cobre.</li>
     <li><b>Texto como no Instagram:</b> ao adicionar um texto, ou com dois toques num texto, abre a tela do Instagram: escreva, escolha o estilo (Classic, Modern, Signature, Editor, Poster, Bubble, Deco, Squeeze, Typewriter, Strong, Meme, Elegant, Directional), a cor, o fundo (botão A) e o alinhamento, e use a barra da esquerda para o tamanho. No story, com dois dedos você aumenta, diminui e gira o texto, a imagem ou a enquete.</li>
+    <li><b>Criar push:</b> no menu, monte uma notificação no estilo do iPhone com o seu texto: fundo, ícone, título, tempo, mensagem e número no ícone, mais posição, desfoque, cinza e tamanhos. Arraste a notificação na prévia para subir ou descer. Marque <b>Só a notificação</b> para gerar uma camada transparente que vai por cima da foto de cada influencer, e use <b>Criar story com ela</b> para abrir no editor.</li>
     <li><b>Padrões:</b> com um texto ou enquete selecionado, toque em <b>Salvar como padrão</b> para guardar estilo, tamanho e posição. Depois toque no padrão para aplicar, ou em <b>Aplicar em vários…</b> para usar nesta sequência, nas que você escolher ou em todas, inclusive as já salvas. O selo de publicidade nunca muda, e a posição vai para o primeiro texto de cada story.</li>
   </ol>
   <h3>Guardar e organizar</h3>
@@ -1296,7 +1341,7 @@ function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 8000);
 }
 let current = 'modelos';
-const VIEWS = ['modelos', 'biblioteca', 'remover', 'editor', 'gerar', 'historico'];
+const VIEWS = ['modelos', 'biblioteca', 'remover', 'push', 'editor', 'gerar', 'historico'];
 function show(v) {
   current = v; document.body.dataset.view = v; if (v !== 'editor') { setSheet(''); if (typeof endPick === 'function' && E.pick) endPick(); }
   for (const s of VIEWS) $('#v-' + s).hidden = s !== v;
@@ -1306,6 +1351,7 @@ function show(v) {
   if (v === 'gerar') renderGerar();
   if (v === 'historico') renderHist();
   if (v === 'remover') renderRemover();
+  if (v === 'push') renderPush();
   window.scrollTo(0, 0);
 }
 const go = async v => { if (current === 'editor') await saveNow(); show(v); };
@@ -2878,6 +2924,129 @@ function moveStory(dir) {
   pushUndo(true); [a[E.si], a[j]] = [a[j], a[E.si]]; E.si = j; changed(); renderEditor();
 }
 window.addEventListener('resize', () => current === 'editor' && draw());
+
+/* ---------------- criar push: notificação no estilo do iPhone ----------------
+   Medidas copiadas do layout de referência (900 px de largura) e ampliadas ×1,2 para o story de 1080. */
+const PUSH_FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Figtree, system-ui, sans-serif';
+const PUSH_DEF = { title: 'Título', time: 'agora', message: 'Sua mensagem aqui', badge: '', vp: 75, blur: 15, gray: 20, ts: 40, ms: 32, bold: false, bgId: null, iconId: null, noBg: false };
+let PU = (() => { try { return { ...PUSH_DEF, ...JSON.parse(localStorage.getItem('gs-push') || '{}') }; } catch (e) { return { ...PUSH_DEF }; } })();
+const savePU = () => { try { localStorage.setItem('gs-push', JSON.stringify(PU)); } catch (e) {} };
+function pushDefaultBg(ctx) {
+  let g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#b65fd0'); g.addColorStop(0.45, '#8a3fe0'); g.addColorStop(1, '#13b8e6');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalAlpha = 0.85; g = ctx.createLinearGradient(0, 700, W, 1500); g.addColorStop(0, '#f2a7c8'); g.addColorStop(1, '#7a2ee0');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 820); ctx.bezierCurveTo(360, 700, 700, 1100, W, 1180); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+  ctx.globalAlpha = 0.9; g = ctx.createLinearGradient(0, 1100, W, H); g.addColorStop(0, '#3fd0f0'); g.addColorStop(1, '#0aa5e8');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 1150); ctx.bezierCurveTo(420, 1050, 640, 1500, W, 1560); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill(); ctx.restore();
+}
+function drawDefaultIcon(ctx, x, y, s, r) {
+  const g = ctx.createLinearGradient(x, y, x + s, y + s); g.addColorStop(0, '#ff6aa8'); g.addColorStop(1, '#8f3df0');
+  ctx.save(); rrect(ctx, x, y, s, s, r); ctx.fillStyle = g; ctx.fill();
+  ctx.fillStyle = '#fff'; const b = s * 0.52, bx = x + (s - b) / 2, by = y + s * 0.24; rrect(ctx, bx, by, b, b * 0.72, b * 0.22); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(bx + b * 0.22, by + b * 0.66); ctx.lineTo(bx + b * 0.14, by + b * 0.95); ctx.lineTo(bx + b * 0.48, by + b * 0.68); ctx.fill(); ctx.restore();
+}
+function pushLayout(P) {
+  const u = 1.2, bw = 800 * u, padX = 32 * u, padY = 24 * u, gap = 24 * u, ic = 96 * u, tS = P.ts * u, mS = P.ms * u, lh = mS * 1.28, tmS = 30 * u;
+  const cw = bw - padX * 2 - ic - gap;
+  mctx.font = `400 ${mS}px ${PUSH_FONT}`;
+  const lines = P.message ? wrapLines(P.message, cw) : [];
+  const ch = tS + (lines.length ? 4 * u + lines.length * lh : 0), h = Math.max(ic, ch) + padY * 2;
+  const x = (W - bw) / 2, y = Math.round(clamp(H * P.vp / 100, 24, H - h - 24));
+  return { u, bw, padX, padY, gap, ic, tS, mS, lh, tmS, cw, lines, ch, h, x, y };
+}
+function drawPush(ctx, P, o = {}) {
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+  const bg = !P.noBg && P.bgId ? img(P.bgId, o.redraw) : null;
+  if (!P.noBg) { if (bg) { const r = coverRect(bg, null); drawImg(ctx, bg, r.x, r.y, r.w, r.h, {}); } else pushDefaultBg(ctx); }
+  const L = pushLayout(P), u = L.u, R = 52 * u, { x, y, bw, h } = L;
+  // fundo desfocado (vidro): reduz e amplia o pedaço do fundo atrás da notificação
+  let glass = null;
+  if (!P.noBg && P.blur > 0) {
+    const k = Math.max(1, P.blur * 2 * u / 3), sw = Math.max(1, Math.round(bw / k)), sh = Math.max(1, Math.round(h / k));
+    glass = document.createElement('canvas'); glass.width = sw; glass.height = sh; const gc = glass.getContext('2d');
+    gc.imageSmoothingQuality = 'high'; gc.drawImage(ctx.canvas, x, y, bw, h, 0, 0, sw, sh);
+  }
+  // sombra
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 36 * u; ctx.shadowOffsetY = 12 * u;
+  rrect(ctx, x, y, bw, h, R); ctx.fillStyle = P.noBg ? `rgba(25,25,30,${0.35 + P.gray / 100 * 0.45})` : '#000'; ctx.fill(); ctx.restore();
+  ctx.save(); rrect(ctx, x, y, bw, h, R); ctx.clip();
+  if (!P.noBg) {
+    ctx.clearRect(x, y, bw, h);
+    if (bg) { const r = coverRect(bg, null); drawImg(ctx, bg, r.x, r.y, r.w, r.h, {}); } else pushDefaultBg(ctx);
+    if (glass) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; if ('filter' in ctx) ctx.filter = 'saturate(1.8)'; ctx.drawImage(glass, x, y, bw, h); if ('filter' in ctx) ctx.filter = 'none'; }
+    ctx.fillStyle = `rgba(25,25,30,${0.35 + P.gray / 100 * 0.45})`; ctx.fillRect(x, y, bw, h);
+  }
+  let g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(255,255,255,.15)'); g.addColorStop(1, 'rgba(255,255,255,.02)'); ctx.fillStyle = g; ctx.fillRect(x, y, bw, h);
+  g = ctx.createLinearGradient(0, y, 0, y + h * 0.45); g.addColorStop(0, 'rgba(255,255,255,.16)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(x, y, bw, h * 0.45);
+  ctx.restore();
+  // borda de vidro
+  g = ctx.createLinearGradient(x, y, x + bw, y + h); g.addColorStop(0, 'rgba(255,255,255,.65)'); g.addColorStop(0.4, 'rgba(255,255,255,.18)'); g.addColorStop(0.7, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(255,255,255,.35)');
+  ctx.save(); rrect(ctx, x + 0.75, y + 0.75, bw - 1.5, h - 1.5, R); ctx.strokeStyle = g; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+  // ícone
+  const ix = x + L.padX, iy = y + (h - L.ic) / 2, ir = 22 * u;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 20 * u; ctx.shadowOffsetY = 8 * u;
+  rrect(ctx, ix, iy, L.ic, L.ic, ir); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill(); ctx.restore();
+  const icon = P.iconId ? img(P.iconId, o.redraw) : null;
+  if (icon) { ctx.save(); rrect(ctx, ix, iy, L.ic, L.ic, ir); ctx.clip(); const s0 = Math.max(L.ic / icon.naturalWidth, L.ic / icon.naturalHeight);
+    const iw = icon.naturalWidth * s0, ih = icon.naturalHeight * s0; ctx.drawImage(icon, ix + (L.ic - iw) / 2, iy + (L.ic - ih) / 2, iw, ih); ctx.restore(); }
+  else drawDefaultIcon(ctx, ix, iy, L.ic, ir);
+  ctx.save(); rrect(ctx, ix + 0.5, iy + 0.5, L.ic - 1, L.ic - 1, ir); ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore();
+  if (String(P.badge || '').trim()) {
+    const br = 24 * u, bx = ix + L.ic + 12 * u - br, by = iy - 12 * u + br;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 18 * u; ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore();
+    ctx.fillStyle = '#333'; ctx.font = `700 ${28 * u}px ${PUSH_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(P.badge).trim(), bx, by + 1);
+  }
+  // textos
+  const tx = ix + L.ic + L.gap, ty = y + (h - L.ch) / 2;
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.font = `500 ${L.tmS}px ${PUSH_FONT}`;
+  const timeW = P.time ? ctx.measureText(P.time).width + 24 * u : 0; if (P.time) ctx.fillText(P.time, x + bw - L.padX, ty + L.tS * 0.82);
+  ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = `${P.bold ? 700 : 600} ${L.tS}px ${PUSH_FONT}`;
+  let title = P.title || ''; const maxT = L.cw - timeW;
+  while (title.length > 1 && ctx.measureText(title).width > maxT) title = title.slice(0, -2) + '…';
+  ctx.fillText(title, tx, ty + L.tS * 0.82);
+  ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.font = `400 ${L.mS}px ${PUSH_FONT}`; ctx.textBaseline = 'middle';
+  L.lines.forEach((ln, i) => ctx.fillText(ln, tx, ty + L.tS + 4 * u + L.lh * (i + 0.5)));
+  ctx.restore();
+  return L;
+}
+function renderPush() {
+  const cvp = $('#pushCv'), c = cvp.getContext('2d');
+  const paint = () => { if (current === 'push') drawPush(c, PU, { redraw: paint }); };
+  const val = (id, k, show) => { const el = $(id); el.value = PU[k]; if (show) $(show).textContent = PU[k]; };
+  const fill = () => {
+    val('#puTitle', 'title'); val('#puTime', 'time'); val('#puMsg', 'message'); val('#puBadge', 'badge');
+    val('#puVp', 'vp', '#puVpV'); val('#puBlur', 'blur', '#puBlurV'); val('#puGray', 'gray', '#puGrayV'); val('#puTs', 'ts', '#puTsV'); val('#puMs', 'ms', '#puMsV');
+    $('#puNoBg').checked = PU.noBg; $('#puBold').setAttribute('aria-pressed', String(PU.bold));
+    const ip = $('#puIconPv'); if (PU.iconId) loadImg(PU.iconId).then(i => { if (i) ip.src = i.src; }); else { const t = document.createElement('canvas'); t.width = t.height = 112; drawDefaultIcon(t.getContext('2d'), 0, 0, 112, 26); ip.src = t.toDataURL(); }
+    paint();
+  };
+  const set = (k, v) => { PU[k] = v; savePU(); paint(); };
+  [['#puTitle', 'title'], ['#puTime', 'time'], ['#puMsg', 'message'], ['#puBadge', 'badge']].forEach(([id, k]) => $(id).oninput = e => set(k, e.target.value));
+  [['#puVp', 'vp', '#puVpV'], ['#puBlur', 'blur', '#puBlurV'], ['#puGray', 'gray', '#puGrayV'], ['#puTs', 'ts', '#puTsV'], ['#puMs', 'ms', '#puMsV']]
+    .forEach(([id, k, sh]) => $(id).oninput = e => { $(sh).textContent = e.target.value; set(k, +e.target.value); });
+  $('#puNoBg').onchange = e => set('noBg', e.target.checked);
+  $('#puBold').onclick = () => { set('bold', !PU.bold); $('#puBold').setAttribute('aria-pressed', String(PU.bold)); };
+  $('#puBg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; PU.noBg = false; set('bgId', await saveImageFile(f)); fill(); };
+  $('#puBgDef').onclick = () => { PU.noBg = false; set('bgId', null); fill(); };
+  $('#puIcon').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; set('iconId', await saveImageFile(f)); fill(); };
+  $('#puIconDef').onclick = () => { set('iconId', null); fill(); };
+  $('#puReset').onclick = () => { PU = { ...PUSH_DEF }; savePU(); fill(); };
+  // arrastar a notificação para cima/baixo
+  let drag = null;
+  cvp.onpointerdown = e => { const r = cvp.getBoundingClientRect(), py = (e.clientY - r.top) * H / r.height, L = pushLayout(PU);
+    if (py < L.y - 30 || py > L.y + L.h + 30) return; drag = { y0: py, vp0: PU.vp }; try { cvp.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); };
+  cvp.onpointermove = e => { if (!drag) return; const r = cvp.getBoundingClientRect(), py = (e.clientY - r.top) * H / r.height;
+    PU.vp = Math.round(clamp(drag.vp0 + (py - drag.y0) / H * 100, 2, 92)); $('#puVp').value = PU.vp; $('#puVpV').textContent = PU.vp; paint(); };
+  cvp.onpointerup = cvp.onpointercancel = () => { if (drag) { drag = null; savePU(); } };
+  const blob = async () => { await Promise.all([PU.bgId && loadImg(PU.bgId), PU.iconId && loadImg(PU.iconId)]);
+    const o = document.createElement('canvas'); o.width = W; o.height = H; drawPush(o.getContext('2d'), PU); return new Promise(r => o.toBlob(r, 'image/png')); };
+  const nome = () => 'push-' + slug(PU.title || 'notificacao');
+  $('#puDl').onclick = async () => download(await blob(), nome() + '.png');
+  const guardar = async () => (await addAssets([new File([await blob()], nome() + '.png', { type: 'image/png' })], null))[0];
+  $('#puSave').onclick = guardar;
+  $('#puStory').onclick = async () => { const a = await guardar(); if (a) storyFromAsset(a); };
+  fill();
+}
 
 /* ---------------- gerar ---------------- */
 const G = { tplId: null, nome: '', link: '', photoId: null, adj: {}, files: null, extra: null, skip: new Set() };
