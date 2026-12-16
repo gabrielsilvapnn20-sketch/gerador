@@ -512,6 +512,8 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 #pushCv{width:100%;max-width:420px;aspect-ratio:9/16;height:auto;border-radius:22px;background:#111 repeating-conic-gradient(#1b1b1b 0% 25%,#141414 0% 50%) 50%/28px 28px;touch-action:none;cursor:ns-resize;box-shadow:0 18px 40px -18px rgba(30,20,60,.45)}
 @media(max-width:860px){.pushstage{position:sticky;top:62px;z-index:6;background:var(--bg);padding:6px 0 8px}#pushCv{width:auto;height:min(38vh,320px);max-width:100%}}
 .pushpanel .sec{display:flex;flex-direction:column;gap:10px}
+.gtexts{display:flex;flex-wrap:wrap;gap:6px}.gtexts .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.geditbar{border-color:var(--accent)}
 .puicon{width:56px;height:56px;border-radius:13px;object-fit:cover;background:var(--surface-2)}
 .pulist{display:flex;flex-direction:column;gap:12px}
 .puitem{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface)}
@@ -723,7 +725,9 @@ body.igopen{overflow:hidden}
       <h3>Ajuste cada story</h3>
       <label class="check small"><input type="checkbox" id="gGuide" checked> Mostrar áreas seguras e lugar do link (não sai na imagem)</label>
     </div>
-    <p class="small muted">Arraste a foto para posicionar. Use o controle de zoom abaixo de cada story.</p>
+    <p class="small muted">Arraste a foto para posicionar. Use o controle de zoom abaixo de cada story. Para mudar a legenda, toque em ✎ ou dê dois toques nela; arraste a legenda para mudar de lugar.</p>
+    <div class="panel geditbar" id="gEditBar" hidden><p class="small"><b>Você mudou a legenda.</b> Vale só para estas imagens; o modelo salvo continua igual.</p>
+      <div class="row"><button class="btn sm" id="gSaveNew">Salvar como modelo novo</button><button class="btn sm ghost" id="gUndoEd">Voltar ao texto do modelo</button></div></div>
     <div class="previews" id="gPreviews"></div>
     <div class="panel" id="gResult" hidden>
       <span class="label">Imagens prontas</span>
@@ -766,6 +770,7 @@ body.igopen{overflow:hidden}
     <li><b>Vídeo:</b> onde dá para enviar imagem, dá para enviar a gravação de tela de um story (com música ou figurinha animada). Escolha o momento e ele vira imagem, sem o som.</li>
     <li>Escreva <b>{nome}</b> nos textos onde entra o nome da influencer. As faixas azuis são as partes que o Instagram cobre.</li>
     <li><b>Texto como no Instagram:</b> ao adicionar um texto, ou com dois toques num texto, abre a tela do Instagram: escreva, escolha o estilo (Classic, Modern, Signature, Editor, Poster, Bubble, Deco, Squeeze, Typewriter, Strong, Meme, Elegant, Directional), a cor, o fundo (botão A) e o alinhamento, e use a barra da esquerda para o tamanho. No story, com dois dedos você aumenta, diminui e gira o texto, a imagem ou a enquete.</li>
+    <li><b>Legenda na hora de gerar:</b> em <b>Gerar</b>, toque em ✎ embaixo do story (ou dois toques na legenda) para mudar o texto com os estilos do Instagram, e arraste a legenda para mudar de lugar. Isso vale só para as imagens daquela vez; o modelo salvo não muda. Se for um texto para usar de novo, toque em <b>Salvar como modelo novo</b>. Legenda que foi salva como imagem (print) não dá para editar: refaça ela como texto no editor.</li>
     <li><b>Criar push:</b> no menu, monte uma notificação no estilo do iPhone com o seu texto: fundo, ícone, título, tempo, mensagem e número no ícone, mais posição, desfoque, cinza e tamanhos. Arraste a notificação na prévia para subir ou descer. Marque <b>Só a notificação</b> para gerar uma camada transparente que vai por cima da foto de cada influencer, e use <b>Criar story com ela</b> para abrir no editor. Em <b>Várias notificações</b> você monta uma lista (com as bordinhas de quando há várias do mesmo app) e pode mostrar o título <b>Central de Notificações</b> com o botão ✕; tudo editável.</li>
     <li><b>Padrões:</b> com um texto ou enquete selecionado, toque em <b>Salvar como padrão</b> para guardar estilo, tamanho e posição. Depois toque no padrão para aplicar, ou em <b>Aplicar em vários…</b> para usar nesta sequência, nas que você escolher ou em todas, inclusive as já salvas. O selo de publicidade nunca muda, e a posição vai para o primeiro texto de cada story.</li>
   </ol>
@@ -965,8 +970,13 @@ function img(id, redraw) {
 const isVideo = f => f && (/^video\//.test(f.type) || /\.(mov|mp4|m4v|webm|3gp)$/i.test(f.name || ''));
 async function saveImageFile(file) {
   if (isVideo(file)) file = await pickVideoFrame(file);   // gravação de tela: escolhe o momento e vira imagem (sem som)
-  let blob = file;
-  const i = await blobToImage(file);
+  let blob = file, i;
+  try { i = await blobToImage(file); }
+  catch (e) {
+    const heic = /hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name || '');
+    toast(heic ? 'Foto em HEIC (do iPhone) não abre no navegador do computador. Salve como JPG ou envie pelo celular.' : 'Não consegui abrir esta imagem. Tente salvar como JPG ou PNG.');
+    const err = new Error('imagem ilegível'); err.avisado = true; throw err;
+  }
   const long = Math.max(i.naturalWidth, i.naturalHeight), max = 3000;
   if (long > max || !/png|jpe?g|webp/.test(file.type)) {
     const s = Math.min(1, max / long), c = document.createElement('canvas');
@@ -1376,7 +1386,7 @@ document.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.prevent
 async function allTemplates() { return (await DB.all('templates')).sort((a, b) => b.updatedAt - a.updatedAt); }
 async function allAssets() { return (await DB.all('assets')).sort((a, b) => b.updatedAt - a.updatedAt); }
 async function allFolders() { return (await DB.all('folders')).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')); }
-const goGerar = id => { G.tplId = id; G.adj = {}; G.files = null; G.skip = new Set(); show('gerar'); };
+const goGerar = id => { G.tplId = id; G.tpl = null; G.adj = {}; G.files = null; G.skip = new Set(); show('gerar'); };
 const LIB = { folder: 'all', kind: 'all' };
 const isSeq = t => t.stories.length > 1;
 const ICON = {
@@ -1766,7 +1776,7 @@ $('#edUndo').onclick = () => undoRedo(E.undo, E.redo);
 $('#edRedo').onclick = () => undoRedo(E.redo, E.undo);
 $('#edName').oninput = e => { E.tpl.name = e.target.value || 'Sem nome'; changed(); };
 $('#edBack').onclick = async () => { await saveNow(); show('biblioteca'); };
-$('#edUse').onclick = async () => { await saveNow(); G.tplId = E.tpl.id; G.adj = {}; G.files = null; G.skip = new Set(); show('gerar'); };
+$('#edUse').onclick = async () => { await saveNow(); G.tplId = E.tpl.id; G.tpl = null; G.adj = {}; G.files = null; G.skip = new Set(); show('gerar'); };
 
 /* adicionar camadas */
 /* celular: gavetas do editor */
@@ -2606,11 +2616,15 @@ const IG_ALIGN = { center: '☰', left: '⇤', right: '⇥' };
 const igBgMode = l => !l.bg || l.bg === 'none' ? 0 : (l.bgOpacity ?? 1) < 0.9 ? 2 : 1;
 const isLight = hex => { const h = (hex || '#000').replace('#', ''), n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
   return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 160; };
-function openIgEditor(l) {
+/* opt (opcional): usar fora do editor, ex. na tela Gerar → { story, drawOpts(), onChange(), onClose() } */
+function openIgEditor(l, opt) {
   if (!l || l.type !== 'text') return;
-  pushUndo(true); E.sel = l.id;
+  if (!opt) { pushUndo(true); E.sel = l.id; }
+  const O = opt || { story: curStory, drawOpts: () => ({ photoId: samplePhoto(), vals: vals() }), onChange: changed,
+    onClose: () => { if (!l.text.trim() && !l.protected) { const st = curStory(), i = st.layers.indexOf(l); if (i >= 0) st.layers.splice(i, 1); E.sel = null; changed(); }
+      renderPanel(); renderLayers(); draw(); } };
   const box = $('#igEd'), ta = $('#igText'), ictx = $('#igCv').getContext('2d');
-  const paint = () => { if (box.hidden) return; ictx.setTransform(1, 0, 0, 1, 0, 0); drawStory(ictx, curStory(), { photoId: samplePhoto(), vals: vals(), editor: true, redraw: paint }); };
+  const paint = () => { if (box.hidden) return; ictx.setTransform(1, 0, 0, 1, 0, 0); drawStory(ictx, O.story(), Object.assign(O.drawOpts(), { editor: true, redraw: paint })); };
   const styleIdx = () => IG_STYLES.findIndex(([, s2]) => s2.font === l.font && !!s2.italic === !!l.italic && !!s2.stroke === !!l.stroke && !!s2.glow === !!l.glow && (!s2.bg || s2.bg === l.bg));
   const sync = () => {
     $('#igAlign').textContent = IG_ALIGN[l.align || 'center'];
@@ -2621,7 +2635,7 @@ function openIgEditor(l) {
     const cur = igBgMode(l) ? l.bgColor : l.color; $('#igColors').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === cur)));
     paint();
   };
-  const upd = fn => { fn(); changed(); sync(); };
+  const upd = fn => { fn(); O.onChange(); sync(); };
   $('#igStyles').innerHTML = IG_STYLES.map(([n, s2], k) => `<button role="option" data-k="${k}" style="font-family:'${s2.font}';font-weight:${s2.weight};${s2.italic ? 'font-style:italic;' : ''}">${n}</button>`).join('');
   $('#igColors').innerHTML = IG_COLORS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('');
   $('#igStyles').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const s2 = IG_STYLES[+b.dataset.k][1];
@@ -2641,8 +2655,7 @@ function openIgEditor(l) {
   ta.oninput = () => upd(() => { l.text = ta.value; });
   const close = () => {
     box.hidden = true; document.body.classList.remove('igopen'); document.removeEventListener('keydown', onKey);
-    if (!l.text.trim() && !l.protected) { const st = curStory(), i = st.layers.indexOf(l); if (i >= 0) st.layers.splice(i, 1); E.sel = null; changed(); }
-    renderPanel(); renderLayers(); draw();
+    O.onClose();
   };
   const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
   document.addEventListener('keydown', onKey);
@@ -3207,8 +3220,10 @@ async function renderGerar() {
     + (loose.length ? (fs.length ? `<optgroup label="Sem pasta">${loose.map(opt).join('')}</optgroup>` : loose.map(opt).join('')) : '');
   $('#gNome').value = G.nome; $('#gLink').value = G.link;
   $('#gFotoInfo').textContent = 'Opcional. Cada story abaixo tem o seu botão de foto. Aqui você escolhe várias de uma vez: uma por story, na ordem.';
-  G.tpl = list.find(t => t.id === G.tplId);
-  renderPreviews(); renderOuts();
+  // trabalha numa cópia: mexer na legenda aqui vale só para estas imagens; o modelo salvo não muda
+  const src = list.find(t => t.id === G.tplId); G.src = src;
+  if (!G.tpl || G.tpl.id !== src.id || (!G.edited && G.tplAt !== src.updatedAt)) { G.tpl = JSON.parse(JSON.stringify(src)); G.tplAt = src.updatedAt; G.edited = false; }
+  renderPreviews(); renderOuts(); updEditBar();
 }
 /* foto de cada story: a escolhida para ele, a geral, ou a foto que o story já tem no modelo */
 function gPhoto(st) { return adjFor(st).photoId || G.photoId || st.sampleImageId || G.tpl.sampleImageId || null; }
@@ -3224,13 +3239,14 @@ function renderPreviews() {
   const box = $('#gPreviews'); box.innerHTML = '';
   G.tpl.stories.forEach((st, i) => {
     const a = adjFor(st), card = document.createElement('div'); card.className = 'pv';
-    const isFoto = st.mode !== 'pronta', slots = st.layers.filter(l => l.type === 'frame' && l.slot);
+    const isFoto = st.mode !== 'pronta', slots = st.layers.filter(l => l.type === 'frame' && l.slot), texts = st.layers.filter(l => l.type === 'text');
     if (G.skip.has(st.id)) card.classList.add('off');
     card.innerHTML = `<div class="t"><label><input type="checkbox" data-inc ${G.skip.has(st.id) ? '' : 'checked'}> Story ${i + 1}</label><span class="tag">${isFoto ? 'Foto' : 'Imagem fixa'}</span></div>
       ${isFoto ? `<label class="btn sm ${a.photoId ? '' : 'primary'} filebtn full">📷 ${a.photoId ? 'Trocar' : 'Escolher'} foto deste story<input type="file" accept="image/*,video/*" data-bg></label>` : ''}
       <canvas width="540" height="960"></canvas>
       ${isFoto ? `<label class="field"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="${a.zoom}" data-zoom></label>
       <button class="btn sm" data-a="c">Centralizar foto</button>` : ''}
+      ${texts.length ? `<div class="gtexts">${texts.map(l => `<button class="btn sm" data-t="${l.id}">✎ ${esc(((l.text || '').split('\n')[0] || 'Legenda').slice(0, 28))}</button>`).join('')}</div>` : ''}
       ${slots.map(l => `<div class="field slot"><span>${esc(l.label || 'Quadro')}</span>
         <div class="grid2"><label class="btn sm filebtn">✨ Trocar foto<input type="file" accept="image/*,video/*" data-f="${l.id}"></label><button class="btn sm" data-e="${l.id}">Ajustar</button></div>
         <button class="btn sm ghost" data-r="${l.id}">Voltar à foto do modelo</button>
@@ -3249,6 +3265,24 @@ function renderPreviews() {
       card.querySelector(`[data-z="${l.id}"]`).oninput = e => { const fr = frOf(l); if (fr.zoom == null) Object.assign(fr, { ...(l.fit || DEF_FIT) });
         fr.zoom = +e.target.value; clampFit(img(frameImgId(l, fo())), l, fr); stale(); drawPreview(c, st); };
     });
+    // legendas: editar como no Instagram (toque duplo ou botão ✎) e arrastar para mudar de lugar
+    const editText = l => openIgEditor(l, { story: () => st, drawOpts: () => ({ photoId: gPhoto(st), adj: a, frames: a.frames, vals: gVals() }),
+      onChange: () => { gEdited(); drawPreview(c, st); }, onClose: () => renderPreviews() });
+    texts.forEach(l => { card.querySelector(`[data-t="${l.id}"]`).onclick = () => editText(l); });
+    let td = null, tap = null;
+    c.addEventListener('pointerdown', e => {
+      const p = toStory(e, c), v = gVals(), pad = 8 * W / c.clientWidth;
+      const l = [...texts].reverse().find(t => { if (t.locked) return false; const q = toLocal(p, t); return Math.abs(q.x) <= t.w / 2 + pad && Math.abs(q.y) <= layerH(t, v) / 2 + pad; });
+      if (!l) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      const now = Date.now(); if (tap && tap.id === l.id && now - tap.t < 380) { tap = null; editText(l); return; }
+      tap = { id: l.id, t: now }; td = { l, p, x: l.x, y: l.y, moved: false }; try { c.setPointerCapture(e.pointerId); } catch (_) {}
+    }, true);
+    c.addEventListener('pointermove', e => { if (!td) return; e.stopImmediatePropagation(); const p = toStory(e, c);
+      if (!td.moved && Math.hypot(p.x - td.p.x, p.y - td.p.y) < 6) return; td.moved = true;
+      td.l.x = Math.round(td.x + p.x - td.p.x); td.l.y = Math.round(td.y + p.y - td.p.y); drawPreview(c, st); }, true);
+    const tup = e => { if (!td) return; e.stopImmediatePropagation(); if (td.moved) { tap = null; gEdited(); } td = null; };
+    c.addEventListener('pointerup', tup, true); c.addEventListener('pointercancel', tup, true);
     // arrastar: dentro de um quadro mexe a foto do quadro; fora, mexe a foto de fundo
     let fd = null;
     c.addEventListener('pointerdown', e => {
@@ -3279,8 +3313,32 @@ function renderPreviews() {
   });
 }
 function stale() { if (G.files) { G.files = null; renderOuts(); } }
+function gEdited() { G.edited = true; stale(); updEditBar(); }
+function updEditBar() { const b = $('#gEditBar'); if (b) b.hidden = !G.edited; }
+/* salvar como modelo novo: opcional, com aviso para não encher a lista de cópias */
+async function gSaveNew() {
+  const fs = await allFolders(), base = G.src ? G.src.name : G.tpl.name;
+  $('#dlT').textContent = 'Salvar como modelo novo';
+  $('#dlBody').innerHTML = `<p class="note"><b>Só salve se esse texto vai ser usado de novo</b> com outras influencers. Mudança pequena (uma palavra, o lugar ou o tamanho da legenda) não precisa: já vale para as imagens que você gerar agora, e o modelo "${esc(base)}" continua igual. Assim a lista de modelos não enche de cópias parecidas.</p>
+    <label class="field"><span>Nome do modelo novo</span><input type="text" id="gnName" value="${esc(base + ' (nova versão)')}"></label>
+    <label class="field"><span>Pasta</span><select id="gnFolder"><option value="">Sem pasta</option>${fs.map(f => `<option value="${f.id}" ${G.src && f.id === G.src.folderId ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>
+    <button class="btn primary" id="gnOk">Salvar modelo novo</button>`;
+  $('#dlModal').hidden = false; const fechar = () => { $('#dlModal').hidden = true; }; $('#dlClose').onclick = fechar;
+  $('#gnOk').onclick = async () => {
+    const nm = $('#gnName').value.trim();
+    if (!nm) { toast('Dê um nome para o modelo novo.'); return; }
+    if (nm.toLowerCase() === base.toLowerCase()) { toast('Use um nome diferente do modelo original.'); return; }
+    const old = G.tpl, n = cloneTpl(old, nm); n.folderId = $('#gnFolder').value || null; delete n.example;
+    // leva junto as fotos e ajustes já escolhidos (os ids dos stories mudam na cópia)
+    const adj = {}, skip = new Set();
+    old.stories.forEach((s0, k) => { const s1 = n.stories[k], a0 = G.adj[s0.id]; if (G.skip.has(s0.id)) skip.add(s1.id);
+      if (a0) { const fr = {}; s0.layers.forEach((l, j) => { if (a0.frames && a0.frames[l.id]) fr[s1.layers[j].id] = a0.frames[l.id]; }); adj[s1.id] = { ...a0, frames: fr }; } });
+    await DB.put('templates', n);
+    Object.assign(G, { tplId: n.id, tpl: null, adj, skip, files: null }); fechar(); await renderGerar(); toast(`"${n.name}" salvo como modelo novo`);
+  };
+}
 function redrawPreviews() { document.querySelectorAll('#gPreviews canvas').forEach((c, i) => drawPreview(c, G.tpl.stories[i])); }
-$('#gTpl').onchange = e => { G.tplId = e.target.value; G.adj = {}; G.files = null; G.skip = new Set(); renderGerar(); };
+$('#gTpl').onchange = e => { G.tplId = e.target.value; G.tpl = null; G.adj = {}; G.files = null; G.skip = new Set(); renderGerar(); };
 $('#gBack').onclick = () => G.tplId && openEditor(G.tplId);
 function updPrep() {
   const n = G.tpl ? gOnly().size : 0, tot = G.tpl ? G.tpl.stories.length : 0;
@@ -3292,6 +3350,8 @@ function updPrep() {
 $('#gNome').oninput = e => { G.nome = e.target.value; stale(); redrawPreviews(); updPrep(); };
 $('#gLink').oninput = e => { G.link = e.target.value.trim(); stale(); redrawPreviews(); };
 $('#gGuide').onchange = redrawPreviews;
+$('#gSaveNew').onclick = gSaveNew;
+$('#gUndoEd').onclick = () => { G.tpl = null; G.edited = false; stale(); renderGerar(); };
 $('#gFoto').onchange = async e => {
   const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
   $('#busy').hidden = false;
@@ -3608,7 +3668,7 @@ async function renderHist() {
     else if (t) { const st = t.stories[0], a = h.adj?.[st.id], c = document.createElement('canvas'); th.appendChild(c); c.width = 216; c.height = 384;
       const dr = () => { const x = c.getContext('2d'); x.setTransform(216 / W, 0, 0, 384 / H, 0, 0); drawStory(x, st, { photoId: a?.photoId || h.photoId, adj: a, vals: { nome: h.nome, link: h.link }, redraw: dr }); }; dr(); }
     if (r.querySelector('[data-a=v]')) r.querySelector('[data-a=v]').onclick = async () => showFiles(title, await entryFiles(h), `${slug(title)}_stories.zip`, h.kind === 'camadas');
-    if (r.querySelector('[data-a=o]')) r.querySelector('[data-a=o]').onclick = () => { Object.assign(G, { tplId: h.templateId, nome: h.nome, link: h.link || '', photoId: h.photoId, adj: JSON.parse(JSON.stringify(h.adj || {})), files: null, extra: h.extra, skip: new Set() }); show('gerar'); };
+    if (r.querySelector('[data-a=o]')) r.querySelector('[data-a=o]').onclick = () => { Object.assign(G, { tpl: null, tplId: h.templateId, nome: h.nome, link: h.link || '', photoId: h.photoId, adj: JSON.parse(JSON.stringify(h.adj || {})), files: null, extra: h.extra, skip: new Set() }); show('gerar'); };
     r.querySelector('[data-a=d]').onclick = async () => {
       if (!await ask(`Excluir "${title}" de Prontos?`)) return;
       for (const f of h.fileIds || []) await DB.del('images', f.imageId).catch(() => {});
@@ -3821,7 +3881,7 @@ window.GeradorStories = {
 };
 
 window.addEventListener('error', e => { console.error(e.error || e.message); toast('Algo deu errado. Recarregue a página e tente de novo.'); });
-window.addEventListener('unhandledrejection', e => { if (e.reason && e.reason.name === 'Cancelado') { e.preventDefault(); return; } console.error(e.reason); toast('Algo deu errado. Recarregue a página e tente de novo.'); });
+window.addEventListener('unhandledrejection', e => { if (e.reason && (e.reason.name === 'Cancelado' || e.reason.avisado)) { e.preventDefault(); return; } console.error(e.reason); toast('Algo deu errado. Recarregue a página e tente de novo.'); });
 function openHelp() { $('#help').hidden = false; $('.help-box').scrollTop = 0; $('#helpOk').focus({ preventScroll: true }); }
 $('#btnHelp').onclick = openHelp; $('#btnHelp2').onclick = openHelp;
 $('#helpOk').onclick = () => { $('#help').hidden = true; try { localStorage.setItem('gs-help', '1'); } catch (e) {} };
