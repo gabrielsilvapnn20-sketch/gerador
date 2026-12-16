@@ -8,7 +8,7 @@
 <title>Estúdio de Stories</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Schibsted+Grotesk:wght@400;500;600;700&family=Figtree:wght@400;500;600;700;800&family=Montserrat:wght@400;700;800&family=Poppins:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@700&family=Baloo+2:wght@800&family=Space+Mono:wght@400;700&family=Archivo+Black&family=Space+Grotesk:wght@500;600&family=Bebas+Neue&family=Pacifico&family=Oswald:wght@500;600;700&family=Courier+Prime:wght@400;700&family=Yellowtail&family=Anton&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Schibsted+Grotesk:wght@400;500;600;700&family=Figtree:wght@400;500;600;700;800&family=Montserrat:wght@400;700;800&family=Poppins:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@700&family=Baloo+2:wght@800&family=Space+Mono:wght@400;700&family=Archivo+Black&family=Space+Grotesk:wght@500;600&family=Inter:wght@400;600;700&family=Bebas+Neue&family=Pacifico&family=Oswald:wght@500;600;700&family=Courier+Prime:wght@400;700&family=Yellowtail&family=Anton&display=swap">
 <script src="jszip.min.js"></script>
 <style>
 /* Estúdio de stories
@@ -633,8 +633,8 @@ body.igopen{overflow:hidden}
           <label class="field"><span>Posição na tela (<b id="puVpV"></b>%)</span><input type="range" id="puVp" min="2" max="92" step="1"></label>
           <label class="field"><span>Desfoque do fundo (<b id="puBlurV"></b>)</span><input type="range" id="puBlur" min="0" max="30" step="1"></label>
           <label class="field"><span>Cinza (<b id="puGrayV"></b>%)</span><input type="range" id="puGray" min="0" max="100" step="1"></label>
-          <div class="grid2"><label class="field"><span>Tamanho do título (<b id="puTsV"></b>)</span><input type="range" id="puTs" min="20" max="80" step="1"></label>
-          <label class="field"><span>Tamanho da mensagem (<b id="puMsV"></b>)</span><input type="range" id="puMs" min="20" max="60" step="1"></label></div>
+          <div class="grid2"><label class="field"><span>Tamanho do título (<b id="puTsV"></b>)</span><input type="range" id="puTs" min="11" max="28" step="0.5"></label>
+          <label class="field"><span>Tamanho da mensagem (<b id="puMsV"></b>)</span><input type="range" id="puMs" min="11" max="28" step="0.5"></label></div>
           <button class="btn sm" id="puBold" aria-pressed="false">Negrito</button></section>
         <div class="row"><button class="btn primary" id="puDl">Baixar imagem</button><button class="btn" id="puSave">Salvar na biblioteca</button>
           <button class="btn" id="puStory">Criar story com ela</button><button class="btn ghost" id="puReset">Recomeçar</button></div>
@@ -2927,9 +2927,11 @@ window.addEventListener('resize', () => current === 'editor' && draw());
 
 /* ---------------- criar push: notificação no estilo do iPhone ----------------
    Medidas copiadas do layout de referência (900 px de largura) e ampliadas ×1,2 para o story de 1080. */
-const PUSH_FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Figtree, system-ui, sans-serif';
-const PUSH_DEF = { title: 'Título', time: 'agora', message: 'Sua mensagem aqui', badge: '', vp: 75, blur: 15, gray: 20, ts: 40, ms: 32, bold: false, bgId: null, iconId: null, noBg: false };
+const PUSH_FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif';
+/* tamanhos em pontos do iPhone (tela de 393 pt), medidos numa notificação real */
+const PUSH_DEF = { title: 'Título', time: 'agora', message: 'Sua mensagem aqui', badge: '', vp: 75, blur: 15, gray: 20, ts: 15, ms: 15, bold: false, bgId: null, iconId: null, noBg: false };
 let PU = (() => { try { return { ...PUSH_DEF, ...JSON.parse(localStorage.getItem('gs-push') || '{}') }; } catch (e) { return { ...PUSH_DEF }; } })();
+if (PU.ts > 30 || PU.ms > 30) { PU.ts = 15; PU.ms = 15; }   // versão anterior guardava em pixels
 const savePU = () => { try { localStorage.setItem('gs-push', JSON.stringify(PU)); } catch (e) {} };
 function pushDefaultBg(ctx) {
   let g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#b65fd0'); g.addColorStop(0.45, '#8a3fe0'); g.addColorStop(1, '#13b8e6');
@@ -2945,67 +2947,70 @@ function drawDefaultIcon(ctx, x, y, s, r) {
   ctx.fillStyle = '#fff'; const b = s * 0.52, bx = x + (s - b) / 2, by = y + s * 0.24; rrect(ctx, bx, by, b, b * 0.72, b * 0.22); ctx.fill();
   ctx.beginPath(); ctx.moveTo(bx + b * 0.22, by + b * 0.66); ctx.lineTo(bx + b * 0.14, by + b * 0.95); ctx.lineTo(bx + b * 0.48, by + b * 0.68); ctx.fill(); ctx.restore();
 }
+const PT = W / 393;   // pixels do story por ponto do iPhone
 function pushLayout(P) {
-  const u = 1.2, bw = 800 * u, padX = 32 * u, padY = 24 * u, gap = 24 * u, ic = 96 * u, tS = P.ts * u, mS = P.ms * u, lh = mS * 1.28, tmS = 30 * u;
-  const cw = bw - padX * 2 - ic - gap;
+  // tudo em pontos (pt); o desenho é ampliado por PT
+  const M = 10.5, bw = 393 - 2 * M, padL = 13.8, padR = 16, ic = 38.8, gap = 11.8, R = 21, minH = 62.8, padYmin = 11.5;
+  const tS = P.ts, mS = P.ms, lh = Math.max(tS, mS) * 1.2, tmS = Math.round(tS * 0.87 * 10) / 10;
+  const cw = bw - padL - ic - gap - padR;
   mctx.font = `400 ${mS}px ${PUSH_FONT}`;
   const lines = P.message ? wrapLines(P.message, cw) : [];
-  const ch = tS + (lines.length ? 4 * u + lines.length * lh : 0), h = Math.max(ic, ch) + padY * 2;
-  const x = (W - bw) / 2, y = Math.round(clamp(H * P.vp / 100, 24, H - h - 24));
-  return { u, bw, padX, padY, gap, ic, tS, mS, lh, tmS, cw, lines, ch, h, x, y };
+  const ch = lh * (1 + lines.length), h = Math.max(minH, ch + 2 * padYmin);
+  const x = M, y = clamp(393 * (H / W) * P.vp / 100, 8, 393 * (H / W) - h - 8);
+  return { M, bw, padL, padR, ic, gap, R, tS, mS, lh, tmS, cw, lines, ch, h, x, y };
 }
 function drawPush(ctx, P, o = {}) {
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
   const bg = !P.noBg && P.bgId ? img(P.bgId, o.redraw) : null;
-  if (!P.noBg) { if (bg) { const r = coverRect(bg, null); drawImg(ctx, bg, r.x, r.y, r.w, r.h, {}); } else pushDefaultBg(ctx); }
-  const L = pushLayout(P), u = L.u, R = 52 * u, { x, y, bw, h } = L;
-  // fundo desfocado (vidro): reduz e amplia o pedaço do fundo atrás da notificação
+  const paintBg = () => { if (bg) { const r = coverRect(bg, null); drawImg(ctx, bg, r.x, r.y, r.w, r.h, {}); } else pushDefaultBg(ctx); };
+  if (!P.noBg) paintBg();
+  const L = pushLayout(P), X = L.x * PT, Y = L.y * PT, BW = L.bw * PT, BH = L.h * PT, RR = L.R * PT;
+  const tint = `rgba(25,25,30,${0.35 + P.gray / 100 * 0.45})`;
+  // vidro: pedaço do fundo atrás da notificação, reduzido e ampliado (desfoque)
   let glass = null;
   if (!P.noBg && P.blur > 0) {
-    const k = Math.max(1, P.blur * 2 * u / 3), sw = Math.max(1, Math.round(bw / k)), sh = Math.max(1, Math.round(h / k));
+    const k = Math.max(1, P.blur * 1.6), sw = Math.max(1, Math.round(BW / k)), sh = Math.max(1, Math.round(BH / k));
     glass = document.createElement('canvas'); glass.width = sw; glass.height = sh; const gc = glass.getContext('2d');
-    gc.imageSmoothingQuality = 'high'; gc.drawImage(ctx.canvas, x, y, bw, h, 0, 0, sw, sh);
+    gc.imageSmoothingQuality = 'high'; gc.drawImage(ctx.canvas, X, Y, BW, BH, 0, 0, sw, sh);
   }
-  // sombra
-  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 36 * u; ctx.shadowOffsetY = 12 * u;
-  rrect(ctx, x, y, bw, h, R); ctx.fillStyle = P.noBg ? `rgba(25,25,30,${0.35 + P.gray / 100 * 0.45})` : '#000'; ctx.fill(); ctx.restore();
-  ctx.save(); rrect(ctx, x, y, bw, h, R); ctx.clip();
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.22)'; ctx.shadowBlur = 10 * PT; ctx.shadowOffsetY = 2 * PT;
+  rrect(ctx, X, Y, BW, BH, RR); ctx.fillStyle = P.noBg ? tint : '#000'; ctx.fill(); ctx.restore();
+  ctx.save(); rrect(ctx, X, Y, BW, BH, RR); ctx.clip();
   if (!P.noBg) {
-    ctx.clearRect(x, y, bw, h);
-    if (bg) { const r = coverRect(bg, null); drawImg(ctx, bg, r.x, r.y, r.w, r.h, {}); } else pushDefaultBg(ctx);
-    if (glass) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; if ('filter' in ctx) ctx.filter = 'saturate(1.8)'; ctx.drawImage(glass, x, y, bw, h); if ('filter' in ctx) ctx.filter = 'none'; }
-    ctx.fillStyle = `rgba(25,25,30,${0.35 + P.gray / 100 * 0.45})`; ctx.fillRect(x, y, bw, h);
+    ctx.clearRect(X, Y, BW, BH); paintBg();
+    if (glass) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; if ('filter' in ctx) ctx.filter = 'saturate(1.8)'; ctx.drawImage(glass, X, Y, BW, BH); if ('filter' in ctx) ctx.filter = 'none'; }
+    ctx.fillStyle = tint; ctx.fillRect(X, Y, BW, BH);
   }
-  let g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(255,255,255,.15)'); g.addColorStop(1, 'rgba(255,255,255,.02)'); ctx.fillStyle = g; ctx.fillRect(x, y, bw, h);
-  g = ctx.createLinearGradient(0, y, 0, y + h * 0.45); g.addColorStop(0, 'rgba(255,255,255,.16)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(x, y, bw, h * 0.45);
+  ctx.fillStyle = 'rgba(255,255,255,.045)'; ctx.fillRect(X, Y, BW, BH);
   ctx.restore();
-  // borda de vidro
-  g = ctx.createLinearGradient(x, y, x + bw, y + h); g.addColorStop(0, 'rgba(255,255,255,.65)'); g.addColorStop(0.4, 'rgba(255,255,255,.18)'); g.addColorStop(0.7, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(255,255,255,.35)');
-  ctx.save(); rrect(ctx, x + 0.75, y + 0.75, bw - 1.5, h - 1.5, R); ctx.strokeStyle = g; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
-  // ícone
-  const ix = x + L.padX, iy = y + (h - L.ic) / 2, ir = 22 * u;
-  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 20 * u; ctx.shadowOffsetY = 8 * u;
-  rrect(ctx, ix, iy, L.ic, L.ic, ir); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill(); ctx.restore();
+  { const g = ctx.createLinearGradient(0, Y, 0, Y + BH); g.addColorStop(0, 'rgba(255,255,255,.26)'); g.addColorStop(0.5, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(255,255,255,.18)');
+    ctx.save(); rrect(ctx, X + 0.75, Y + 0.75, BW - 1.5, BH - 1.5, RR); ctx.strokeStyle = g; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore(); }
+
+  // daqui para baixo desenha em pontos, como a tela do iPhone (o sistema escolhe a letra do tamanho real)
+  ctx.save(); ctx.scale(PT, PT);
+  const ix = L.x + L.padL, iy = L.y + (L.h - L.ic) / 2, ir = L.ic * 0.2237;
   const icon = P.iconId ? img(P.iconId, o.redraw) : null;
   if (icon) { ctx.save(); rrect(ctx, ix, iy, L.ic, L.ic, ir); ctx.clip(); const s0 = Math.max(L.ic / icon.naturalWidth, L.ic / icon.naturalHeight);
     const iw = icon.naturalWidth * s0, ih = icon.naturalHeight * s0; ctx.drawImage(icon, ix + (L.ic - iw) / 2, iy + (L.ic - ih) / 2, iw, ih); ctx.restore(); }
   else drawDefaultIcon(ctx, ix, iy, L.ic, ir);
-  ctx.save(); rrect(ctx, ix + 0.5, iy + 0.5, L.ic - 1, L.ic - 1, ir); ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore();
-  if (String(P.badge || '').trim()) {
-    const br = 24 * u, bx = ix + L.ic + 12 * u - br, by = iy - 12 * u + br;
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 18 * u; ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore();
-    ctx.fillStyle = '#333'; ctx.font = `700 ${28 * u}px ${PUSH_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(P.badge).trim(), bx, by + 1);
+  const bt = String(P.badge || '').trim();
+  if (bt) {   // pílula branca no canto de cima, à direita do ícone
+    ctx.font = `600 11px ${PUSH_FONT}`; const bh = 16, bwid = Math.max(bh, ctx.measureText(bt).width + 10), bx = ix + L.ic + 4 - bwid, by = iy - 5;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 3; rrect(ctx, bx, by, bwid, bh, bh / 2); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.restore();
+    ctx.fillStyle = '#1c1c1e'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(bt, bx + bwid / 2, by + bh / 2 + 0.5);
   }
-  // textos
-  const tx = ix + L.ic + L.gap, ty = y + (h - L.ch) / 2;
-  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.font = `500 ${L.tmS}px ${PUSH_FONT}`;
-  const timeW = P.time ? ctx.measureText(P.time).width + 24 * u : 0; if (P.time) ctx.fillText(P.time, x + bw - L.padX, ty + L.tS * 0.82);
-  ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = `${P.bold ? 700 : 600} ${L.tS}px ${PUSH_FONT}`;
-  let title = P.title || ''; const maxT = L.cw - timeW;
-  while (title.length > 1 && ctx.measureText(title).width > maxT) title = title.slice(0, -2) + '…';
-  ctx.fillText(title, tx, ty + L.tS * 0.82);
-  ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.font = `400 ${L.mS}px ${PUSH_FONT}`; ctx.textBaseline = 'middle';
-  L.lines.forEach((ln, i) => ctx.fillText(ln, tx, ty + L.tS + 4 * u + L.lh * (i + 0.5)));
+  const tx = ix + L.ic + L.gap, ty = L.y + (L.h - L.ch) / 2, right = L.x + L.bw - L.padR;
+  const base = k => ty + L.lh * k + L.lh * 0.5 + L.tS * 0.36;   // linha de base de cada linha
+  ctx.textBaseline = 'alphabetic';
+  let timeW = 0;
+  if (P.time) { ctx.font = `400 ${L.tmS}px ${PUSH_FONT}`; ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.textAlign = 'right'; ctx.fillText(P.time, right, base(0)); timeW = ctx.measureText(P.time).width + 8; }
+  ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; ctx.font = `${P.bold ? 700 : 600} ${L.tS}px ${PUSH_FONT}`;
+  let title = P.title || ''; const maxT = right - tx - timeW;
+  if (ctx.measureText(title).width > maxT) { while (title.length > 1 && ctx.measureText(title + '…').width > maxT) title = title.slice(0, -1); title = title.trimEnd() + '…'; }
+  ctx.fillText(title, tx, base(0));
+  ctx.font = `400 ${L.mS}px ${PUSH_FONT}`;
+  L.lines.forEach((ln, i) => ctx.fillText(ln, tx, base(i + 1)));
+  ctx.restore();
   ctx.restore();
   return L;
 }
@@ -3034,7 +3039,7 @@ function renderPush() {
   // arrastar a notificação para cima/baixo
   let drag = null;
   cvp.onpointerdown = e => { const r = cvp.getBoundingClientRect(), py = (e.clientY - r.top) * H / r.height, L = pushLayout(PU);
-    if (py < L.y - 30 || py > L.y + L.h + 30) return; drag = { y0: py, vp0: PU.vp }; try { cvp.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); };
+    if (py < (L.y - 12) * PT || py > (L.y + L.h + 12) * PT) return; drag = { y0: py, vp0: PU.vp }; try { cvp.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); };
   cvp.onpointermove = e => { if (!drag) return; const r = cvp.getBoundingClientRect(), py = (e.clientY - r.top) * H / r.height;
     PU.vp = Math.round(clamp(drag.vp0 + (py - drag.y0) / H * 100, 2, 92)); $('#puVp').value = PU.vp; $('#puVpV').textContent = PU.vp; paint(); };
   cvp.onpointerup = cvp.onpointercancel = () => { if (drag) { drag = null; savePU(); } };
