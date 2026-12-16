@@ -8,7 +8,7 @@
 <title>Estúdio de Stories</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Schibsted+Grotesk:wght@400;500;600;700&family=Figtree:wght@400;500;600;700;800&family=Montserrat:wght@400;700;800&family=Poppins:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@700&family=Baloo+2:wght@800&family=Space+Mono:wght@400;700&family=Archivo+Black&family=Space+Grotesk:wght@500;600&family=Inter:wght@400;600;700&family=Bebas+Neue&family=Pacifico&family=Oswald:wght@500;600;700&family=Courier+Prime:wght@400;700&family=Yellowtail&family=Anton&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Schibsted+Grotesk:wght@400;500;600;700&family=Figtree:wght@400;500;600;700;800&family=Montserrat:wght@400;700;800&family=Poppins:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@700&family=Baloo+2:wght@800&family=Space+Mono:wght@400;700&family=Archivo+Black&family=Space+Grotesk:wght@500;600&family=Inter:opsz,wght@14..32,400..700&family=Bebas+Neue&family=Pacifico&family=Oswald:wght@500;600;700&family=Courier+Prime:wght@400;700&family=Yellowtail&family=Anton&display=swap">
 <script src="jszip.min.js"></script>
 <style>
 /* Estúdio de stories
@@ -2948,13 +2948,18 @@ function drawDefaultIcon(ctx, x, y, s, r) {
   ctx.beginPath(); ctx.moveTo(bx + b * 0.22, by + b * 0.66); ctx.lineTo(bx + b * 0.14, by + b * 0.95); ctx.lineTo(bx + b * 0.48, by + b * 0.68); ctx.fill(); ctx.restore();
 }
 const PT = W / 393;   // pixels do story por ponto do iPhone
+/* Fora de aparelhos Apple não existe a SF Pro (licença só para Apple): a Inter entra no lugar,
+   com as letras um pouco mais juntas, para ficar mais perto do desenho da SF Pro Text. */
+const APPLE = /iPhone|iPad|iPod|Macintosh|Mac OS X/.test(navigator.userAgent || '');
+const pushTrack = (ctx, size) => { if (!APPLE && 'letterSpacing' in ctx) ctx.letterSpacing = (-0.022 * size).toFixed(3) + 'px'; };
 function pushLayout(P) {
   // tudo em pontos (pt); o desenho é ampliado por PT
   const M = 10.5, bw = 393 - 2 * M, padL = 13.8, padR = 16, ic = 38.8, gap = 11.8, R = 21, minH = 62.8, padYmin = 11.5;
   const tS = P.ts, mS = P.ms, lh = Math.max(tS, mS) * 1.2, tmS = Math.round(tS * 0.87 * 10) / 10;
   const cw = bw - padL - ic - gap - padR;
-  mctx.font = `400 ${mS}px ${PUSH_FONT}`;
+  mctx.font = `400 ${mS}px ${PUSH_FONT}`; pushTrack(mctx, mS);
   const lines = P.message ? wrapLines(P.message, cw) : [];
+  if ('letterSpacing' in mctx) mctx.letterSpacing = '0px';
   const ch = lh * (1 + lines.length), h = Math.max(minH, ch + 2 * padYmin);
   const x = M, y = clamp(393 * (H / W) * P.vp / 100, 8, 393 * (H / W) - h - 8);
   return { M, bw, padL, padR, ic, gap, R, tS, mS, lh, tmS, cw, lines, ch, h, x, y };
@@ -3003,13 +3008,14 @@ function drawPush(ctx, P, o = {}) {
   const base = k => ty + L.lh * k + L.lh * 0.5 + L.tS * 0.36;   // linha de base de cada linha
   ctx.textBaseline = 'alphabetic';
   let timeW = 0;
-  if (P.time) { ctx.font = `400 ${L.tmS}px ${PUSH_FONT}`; ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.textAlign = 'right'; ctx.fillText(P.time, right, base(0)); timeW = ctx.measureText(P.time).width + 8; }
-  ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; ctx.font = `${P.bold ? 700 : 600} ${L.tS}px ${PUSH_FONT}`;
+  if (P.time) { ctx.font = `400 ${L.tmS}px ${PUSH_FONT}`; pushTrack(ctx, L.tmS); ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.textAlign = 'right'; ctx.fillText(P.time, right, base(0)); timeW = ctx.measureText(P.time).width + 8; }
+  ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; ctx.font = `${P.bold ? 700 : (APPLE ? 600 : 560)} ${L.tS}px ${PUSH_FONT}`; pushTrack(ctx, L.tS);
   let title = P.title || ''; const maxT = right - tx - timeW;
   if (ctx.measureText(title).width > maxT) { while (title.length > 1 && ctx.measureText(title + '…').width > maxT) title = title.slice(0, -1); title = title.trimEnd() + '…'; }
   ctx.fillText(title, tx, base(0));
-  ctx.font = `400 ${L.mS}px ${PUSH_FONT}`;
+  ctx.font = `400 ${L.mS}px ${PUSH_FONT}`; pushTrack(ctx, L.mS);
   L.lines.forEach((ln, i) => ctx.fillText(ln, tx, base(i + 1)));
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   ctx.restore();
   ctx.restore();
   return L;
