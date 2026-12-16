@@ -8,7 +8,7 @@
 <title>Estúdio de Stories</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Schibsted+Grotesk:wght@400;500;600;700&family=Figtree:wght@400;500;600;700;800&family=Montserrat:wght@400;700;800&family=Poppins:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Playfair+Display:wght@400;700&family=Bebas+Neue&family=Pacifico&family=Oswald:wght@500;600;700&family=Courier+Prime:wght@400;700&family=Yellowtail&family=Anton&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Schibsted+Grotesk:wght@400;500;600;700&family=Figtree:wght@400;500;600;700;800&family=Montserrat:wght@400;700;800&family=Poppins:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@700&family=Baloo+2:wght@800&family=Space+Mono:wght@400;700&family=Archivo+Black&family=Space+Grotesk:wght@500;600&family=Bebas+Neue&family=Pacifico&family=Oswald:wght@500;600;700&family=Courier+Prime:wght@400;700&family=Yellowtail&family=Anton&display=swap">
 <script src="jszip.min.js"></script>
 <style>
 /* Estúdio de stories
@@ -500,6 +500,30 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 @media (max-width:820px){ .fchips button{min-height:44px} }
 @media (max-width:600px){ .grid.g-seq{grid-template-columns:minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.hero .segs i::after{transform:none}}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.pchip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.pchip button{border:0;background:none;color:var(--fg);font:600 14px var(--f-body);min-height:36px;padding:0 12px;cursor:pointer}
+.pchip button[data-x]{padding:0 10px;color:var(--muted);border-left:1px solid var(--line)}
+.balist{display:flex;flex-direction:column;gap:2px;max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.btn.full{width:100%}
+/* modo Instagram: editar texto em tela cheia */
+.iged{position:fixed;inset:0;z-index:70;background:#0c0a10;display:flex;flex-direction:column;gap:10px;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));color:#fff}
+.ig-top{display:flex;align-items:center;gap:8px}.ig-top .grow{flex:1}
+.igbtn{min-width:44px;height:44px;border-radius:999px;border:1.5px solid rgba(255,255,255,.75);background:transparent;color:#fff;font:700 17px Figtree,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0 12px}
+.igbtn[aria-pressed="true"]{background:#fff;color:#111}
+.igok{border:0;background:#fff;color:#111;padding:0 20px}
+.ig-mid{flex:1;min-height:0;display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:8px}
+#igCv{width:100%;height:100%;min-height:0;object-fit:contain;display:block}
+.igsizew{position:relative;width:34px;height:clamp(160px,42vh,340px);justify-self:center}
+.iged input.igsize{position:absolute;left:50%;top:50%;width:clamp(160px,42vh,340px);height:30px;margin:0;padding:0;border:0;background:none;transform:translate(-50%,-50%) rotate(-90deg);accent-color:#fff}
+#igText{width:100%;min-height:52px;max-height:120px;resize:none;border-radius:14px;border:0;background:rgba(255,255,255,.1);color:#fff;font:600 18px Figtree,sans-serif;padding:12px 14px;text-align:center}
+.ig-styles{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}.ig-styles::-webkit-scrollbar{display:none}
+.ig-styles button{flex:none;height:38px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:16px;cursor:pointer;white-space:nowrap}
+.ig-styles button[aria-selected="true"]{background:#fff;color:#111}
+.ig-colors{display:flex;gap:10px;overflow-x:auto;padding:2px;scrollbar-width:none}
+.ig-colors button{flex:none;width:30px;height:30px;border-radius:50%;border:2.5px solid #fff;cursor:pointer}
+.ig-colors button[aria-pressed="true"]{outline:3px solid #fff;outline-offset:2px}
+body.igopen{overflow:hidden}
 </style>
 </head>
 <body>
@@ -683,6 +707,8 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
     <li><b>Story pronto vira modelo:</b> no Início ou no menu, toque em <b>Remover fundo</b> e envie o print ou o vídeo do story. O app tira a foto de fundo e mantém legendas, adesivos e setas. O app contorna os elementos que achou: toque em cada um que deve ficar (ou em <b>Marcar todas as sugestões</b> e desmarque o que não quer). O que não for escolhido sai. <b>Manter área</b> e os pincéis cuidam do que não foi sugerido. Ao gerar, você troca só a foto de fundo.</li>
     <li><b>Vídeo:</b> onde dá para enviar imagem, dá para enviar a gravação de tela de um story (com música ou figurinha animada). Escolha o momento e ele vira imagem, sem o som.</li>
     <li>Escreva <b>{nome}</b> nos textos onde entra o nome da influencer. As faixas azuis são as partes que o Instagram cobre.</li>
+    <li><b>Texto como no Instagram:</b> ao adicionar um texto, ou com dois toques num texto, abre a tela do Instagram: escreva, escolha o estilo (Classic, Modern, Signature, Editor, Poster, Bubble, Deco, Squeeze, Typewriter, Strong, Meme, Elegant, Directional), a cor, o fundo (botão A) e o alinhamento, e use a barra da esquerda para o tamanho. No story, com dois dedos você aumenta, diminui e gira o texto, a imagem ou a enquete.</li>
+    <li><b>Padrões:</b> com um texto ou enquete selecionado, toque em <b>Salvar como padrão</b> para guardar estilo, tamanho e posição. Depois toque no padrão para aplicar, ou em <b>Aplicar em vários…</b> para usar nesta sequência, nas que você escolher ou em todas, inclusive as já salvas. O selo de publicidade nunca muda, e a posição vai para o primeiro texto de cada story.</li>
   </ol>
   <h3>Guardar e organizar</h3>
   <ol>
@@ -747,6 +773,21 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 </div></div>
 <div class="busy" id="busy" hidden>Gerando…</div>
 <div class="blockbar" id="blockBar" role="alert" hidden><b>Atualizando o app</b><span>Feche as outras abas ou janelas do Estúdio de Stories (no iPhone, também o atalho da tela de início). O app continua sozinho assim que elas fecharem.</span><button class="btn sm" onclick="location.reload()">Recarregar</button></div>
+<div class="iged" id="igEd" hidden role="dialog" aria-modal="true" aria-label="Editar texto como no Instagram">
+  <div class="ig-top">
+    <button class="igbtn" id="igAlign" aria-label="Alinhamento"></button>
+    <button class="igbtn" id="igBg" aria-label="Fundo do texto">A</button>
+    <span class="grow"></span>
+    <button class="igbtn igok" id="igOk">Pronto</button>
+  </div>
+  <div class="ig-mid">
+    <div class="igsizew"><input type="range" id="igSize" class="igsize" min="16" max="220" step="1" aria-label="Tamanho do texto"></div>
+    <canvas id="igCv" width="1080" height="1920" aria-label="Prévia do story"></canvas>
+  </div>
+  <textarea id="igText" rows="2" aria-label="Texto" placeholder="Escreva aqui"></textarea>
+  <div class="ig-styles" id="igStyles" role="listbox" aria-label="Estilo"></div>
+  <div class="ig-colors" id="igColors" aria-label="Cor do texto"></div>
+</div>
 <div class="pickbar" id="pickBar" hidden><span>👆 Toque na foto em que o quadro deve ficar</span><button class="btn sm" id="pickCancel">Cancelar</button></div>
 
 <script>
@@ -760,19 +801,30 @@ const SAFE_TOP = 250, SAFE_BOTTOM = 340;   // faixas que o Instagram cobre
 const FONTS = [
   ['Source Serif 4', 'Serifada clássica'], ['Playfair Display', 'Playfair'], ['Montserrat', 'Montserrat'],
   ['Poppins', 'Poppins'], ['Figtree', 'Figtree'], ['Bebas Neue', 'Bebas (títulos)'], ['Pacifico', 'Pacifico (manuscrita)'],
-  ['Oswald', 'Moderna (condensada)'], ['Courier Prime', 'Máquina de escrever'], ['Yellowtail', 'Neon (cursiva)'], ['Anton', 'Forte']
+  ['Oswald', 'Moderna (condensada)'], ['Courier Prime', 'Máquina de escrever'], ['Yellowtail', 'Neon (cursiva)'], ['Anton', 'Forte'],
+  ['Dancing Script', 'Assinatura'], ['Baloo 2', 'Bolha'], ['Space Mono', 'Editor'], ['Archivo Black', 'Pôster'], ['Space Grotesk', 'Direcional']
 ];
 const $ = s => document.querySelector(s);
 /* estilos de legenda parecidos com os do Instagram (fontes livres equivalentes) */
+const IG_BASE = { italic: false, upper: false, shadow: true, glow: false, stroke: false };
 const IG_STYLES = [
-  ['Clássica', { font: 'Figtree', weight: 600, italic: false, upper: false, bg: 'none', shadow: true, glow: false, lineHeight: 1.2 }],
-  ['Clássica c/ fundo', { font: 'Figtree', weight: 600, italic: false, upper: false, bg: 'ig', bgColor: '#ffffff', bgOpacity: 1, color: '#111111', shadow: false, glow: false, lineHeight: 1.25 }],
-  ['Fundo transparente', { font: 'Figtree', weight: 600, italic: false, upper: false, bg: 'ig', bgColor: '#000000', bgOpacity: 0.55, color: '#ffffff', shadow: false, glow: false, lineHeight: 1.25 }],
-  ['Moderna', { font: 'Oswald', weight: 600, italic: false, upper: true, bg: 'none', shadow: true, glow: false, lineHeight: 1.15 }],
-  ['Neon', { font: 'Yellowtail', weight: 400, italic: false, upper: false, bg: 'none', shadow: false, glow: true, color: '#ff5fa2', lineHeight: 1.2 }],
-  ['Máquina', { font: 'Courier Prime', weight: 700, italic: false, upper: false, bg: 'none', shadow: true, glow: false, lineHeight: 1.25 }],
-  ['Forte', { font: 'Anton', weight: 400, italic: true, upper: true, bg: 'none', shadow: true, glow: false, lineHeight: 1.1 }],
-  ['Elegante c/ faixa', { font: 'Source Serif 4', weight: 400, italic: false, upper: false, bg: 'block', bgColor: '#6d1233', bgOpacity: 1, color: '#ffffff', shadow: false, glow: false, lineHeight: 1.22 }]
+  ['Classic', { ...IG_BASE, font: 'Figtree', weight: 600, lineHeight: 1.2 }],
+  ['Modern', { ...IG_BASE, font: 'Oswald', weight: 500, lineHeight: 1.15 }],
+  ['Signature', { ...IG_BASE, font: 'Dancing Script', weight: 700, lineHeight: 1.15 }],
+  ['Editor', { ...IG_BASE, font: 'Space Mono', weight: 400, lineHeight: 1.3 }],
+  ['Poster', { ...IG_BASE, font: 'Archivo Black', weight: 400, lineHeight: 1.1 }],
+  ['Bubble', { ...IG_BASE, font: 'Baloo 2', weight: 800, lineHeight: 1.08 }],
+  ['Deco', { ...IG_BASE, font: 'Montserrat', weight: 400, lineHeight: 1.25 }],
+  ['Squeeze', { ...IG_BASE, font: 'Bebas Neue', weight: 400, lineHeight: 1.05 }],
+  ['Typewriter', { ...IG_BASE, font: 'Courier Prime', weight: 700, lineHeight: 1.25 }],
+  ['Strong', { ...IG_BASE, font: 'Anton', weight: 400, italic: true, upper: true, lineHeight: 1.1 }],
+  ['Meme', { ...IG_BASE, font: 'Anton', weight: 400, upper: true, shadow: false, stroke: true, lineHeight: 1.1 }],
+  ['Elegant', { ...IG_BASE, font: 'Playfair Display', weight: 400, italic: true, lineHeight: 1.2 }],
+  ['Directional', { ...IG_BASE, font: 'Space Grotesk', weight: 600, italic: true, lineHeight: 1.15 }],
+  ['Neon', { ...IG_BASE, font: 'Yellowtail', weight: 400, shadow: false, glow: true, color: '#ff5fa2', lineHeight: 1.2 }],
+  ['Com fundo branco', { ...IG_BASE, font: 'Figtree', weight: 600, shadow: false, bg: 'ig', bgColor: '#ffffff', bgOpacity: 1, color: '#111111', lineHeight: 1.25 }],
+  ['Fundo transparente', { ...IG_BASE, font: 'Figtree', weight: 600, shadow: false, bg: 'ig', bgColor: '#000000', bgOpacity: 0.55, color: '#ffffff', lineHeight: 1.25 }],
+  ['Elegante c/ faixa', { ...IG_BASE, font: 'Source Serif 4', weight: 400, shadow: false, bg: 'block', bgColor: '#6d1233', bgOpacity: 1, color: '#ffffff', lineHeight: 1.22 }]
 ];
 const IG_COLORS = ['#ffffff', '#000000', '#3897f0', '#70c050', '#fdcb5c', '#fd8d32', '#ed4956', '#d10869', '#a307ba', '#6d1233'];
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-5);
@@ -783,15 +835,17 @@ const fill = (t, v) => String(t || '').replace(/\{nome\}/gi, v.nome || '{nome}')
 
 /* ---------------- banco local (IndexedDB, com memória de reserva) ---------------- */
 /* o que vai para a nuvem da equipe: projetos, pastas e imagens da biblioteca */
-const COLS = { templates: { c: 'template', list: 'templates', del: 'deleted' }, folders: { c: 'folder', list: 'folders', del: 'deletedFolders' }, assets: { c: 'asset', list: 'assets', del: 'deletedAssets' } };
+const COLS = { templates: { c: 'template', list: 'templates', del: 'deleted' }, folders: { c: 'folder', list: 'folders', del: 'deletedFolders' }, assets: { c: 'asset', list: 'assets', del: 'deletedAssets' },
+  presets: { c: 'preset', list: 'presets', del: 'deletedPresets' } };
+const CLOUD_SEM = new Set();   // coleções que o servidor ainda não conhece (função antiga): ficam só no aparelho
 const DB = {
   db: null, mem: null, _ready: null,
   ready: null,
   async open() {
     try {
       await new Promise((res, rej) => {
-        const r = indexedDB.open('gerador-stories', 2);
-        r.onupgradeneeded = () => { const d = r.result; for (const s of ['templates', 'images', 'history', 'folders', 'assets']) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id' }); };
+        const r = indexedDB.open('gerador-stories', 3);
+        r.onupgradeneeded = () => { const d = r.result; for (const s of ['templates', 'images', 'history', 'folders', 'assets', 'presets']) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id' }); };
         r.onsuccess = () => {
           this.db = r.result; $('#blockBar').hidden = true;
           // se sair uma versão nova do app em outra aba, esta fecha o banco e recarrega, para não travar a atualização
@@ -803,7 +857,7 @@ const DB = {
         r.onblocked = () => { $('#blockBar').hidden = false; };
       });
     } catch (e) {
-      this.mem = { templates: new Map(), images: new Map(), history: new Map(), folders: new Map(), assets: new Map() };
+      this.mem = { templates: new Map(), images: new Map(), history: new Map(), folders: new Map(), assets: new Map(), presets: new Map() };
       toast('Armazenamento local indisponível: nada será salvo ao fechar.');
     }
     this._ready();
@@ -1114,6 +1168,7 @@ function drawText(ctx, l, vals, redraw) {
     }
     if (l.glow) { ctx.shadowColor = l.color; ctx.shadowBlur = l.size * 0.45; ctx.fillStyle = l.color; ctx.fillText(ln, tx, cy); ctx.shadowBlur = l.size * 0.15; }
     else if (l.shadow) { ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = l.size * 0.18; ctx.shadowOffsetY = l.size * 0.04; }
+    if (l.stroke) { ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, l.size * 0.14); ctx.strokeStyle = l.color === '#000000' ? '#ffffff' : '#000000'; ctx.strokeText(ln, tx, cy); }
     ctx.fillStyle = l.glow ? '#ffffff' : l.color; ctx.fillText(ln, tx, cy);
     ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   });
@@ -1674,7 +1729,7 @@ function frameDefault() {
   try { const d = JSON.parse(localStorage.getItem('gs-frame') || 'null'); if (d && d.w) return d; } catch (e) {}
   return { w: 300, h: 420, radius: 24 };
 }
-$('#addText').onclick = () => { pushUndo(true); const l = textLayer(Object.assign({ text: 'Toque para editar', size: 72 }, IG_STYLES[0][1], { color: '#ffffff' })); curStory().layers.push(l); E.sel = l.id; changed(); renderPanel(); renderLayers(); afterAdd(); };
+$('#addText').onclick = () => { pushUndo(true); const l = textLayer(Object.assign({ text: 'Toque para editar', size: 72 }, IG_STYLES[0][1], { color: '#ffffff', bg: 'none' })); curStory().layers.push(l); E.sel = l.id; changed(); renderPanel(); renderLayers(); afterAdd(); openIgEditor(l); };
 function newFrame(o = {}) {
   const n = curStory().layers.filter(x => x.type === 'frame').length + 1, fd = frameDefault();
   return Object.assign({ id: uid(), type: 'frame', label: 'Quadro ' + n, x: 540, y: 960, w: fd.w, h: fd.h, rot: 0, radius: fd.radius ?? 24, imageId: null, fit: { ...DEF_FIT }, slot: true, useInfluencer: false }, o);
@@ -2300,8 +2355,12 @@ $('#addStory').onclick = () => { pushUndo(true); E.tpl.stories.push(newStory());
 
 /* arrastar / redimensionar / girar */
 function toStory(e, c) { const r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+const PTR = new Map();   // dedos/ponteiros encostados no story (para a pinça de dois dedos)
 function toLocal(p, l) { const dx = p.x - l.x, dy = p.y - l.y, a = -(l.rot || 0) * Math.PI / 180; return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a) }; }
 cv.addEventListener('pointerdown', e => {
+  PTR.set(e.pointerId, toStory(e, cv));
+  if (PTR.size === 2) { startPinch(e); return; }
+  if (PTR.size > 2) return;
   const p = toStory(e, cv), hs = W / cv.clientWidth, st = curStory(), v = vals();
   if (E.pick) { e.preventDefault(); handlePick(p); return; }
   if (E.crop) { E.crop.a = p; E.crop.b = p; E.crop.dragging = true; cv.setPointerCapture(e.pointerId); draw(); e.preventDefault(); return; }
@@ -2333,6 +2392,10 @@ cv.addEventListener('pointerdown', e => {
     if (l) mode = 'move';
   }
   if (!l) { if (E.sel) { E.sel = null; renderPanel(); renderLayers(); draw(); } return; }
+  // toque duplo num texto abre o modo Instagram
+  const now = Date.now();
+  if (l.type === 'text' && mode === 'move' && E.tap && E.tap.id === l.id && now - E.tap.t < 380) { E.tap = null; e.preventDefault(); openIgEditor(l); return; }
+  E.tap = { id: l.id, t: now };
   if (E.sel !== l.id) { E.sel = l.id; renderPanel(); renderLayers(); }
   E.drag = { mode, p0: p, l0: JSON.parse(JSON.stringify(l)), moved: false, before: JSON.stringify(E.tpl.stories),
     a0: Math.atan2(p.y - l.y, p.x - l.x), d0: Math.max(1, Math.hypot(p.x - l.x, p.y - l.y)) };
@@ -2340,8 +2403,10 @@ cv.addEventListener('pointerdown', e => {
 });
 cv.addEventListener('pointermove', e => {
   if (E.crop) { if (E.crop.dragging) { E.crop.b = toStory(e, cv); draw(); } return; }
+  if (PTR.has(e.pointerId)) PTR.set(e.pointerId, toStory(e, cv));
   const d = E.drag; if (!d) return; const l = selLayer(); if (!l) return;
   const p = toStory(e, cv), hs = W / cv.clientWidth, o = d.l0;
+  if (d.mode === 'pinch') { pinchMove(l, d); return; }
   if (!d.moved && Math.hypot(p.x - d.p0.x, p.y - d.p0.y) < 4 * hs) return;
   d.moved = true; E.snap = null;
   if (d.mode === 'fit') {
@@ -2376,9 +2441,155 @@ cv.addEventListener('pointermove', e => {
 function endDrag() {
   if (E.crop) { if (E.crop.dragging) { E.crop.dragging = false; renderPanel(); } return; }
   const d = E.drag; if (!d) return; E.drag = null; E.snap = null;
-  if (d.moved) { E.undo.push(d.before); E.redo = []; updUndo(); changed(); renderPanel(); } else draw();
+  if (d.moved) { E.tap = null; E.undo.push(d.before); E.redo = []; updUndo(); changed(); renderPanel(); } else draw();
 }
 cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => cv.addEventListener(t, e => PTR.delete(e.pointerId)));
+/* dois dedos no story: abre/fecha para mudar o tamanho e gira, como no Instagram */
+function startPinch(e) {
+  const l = selLayer(); if (!l || l.locked || l.type === 'link') return;
+  const [a, b] = [...PTR.values()];
+  E.drag = { mode: 'pinch', l0: JSON.parse(JSON.stringify(l)), moved: true, before: E.drag ? E.drag.before : JSON.stringify(E.tpl.stories),
+    d0: Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)), a0: Math.atan2(b.y - a.y, b.x - a.x), c0: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+  E.tap = null; try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault();
+}
+function pinchMove(l, d) {
+  const pts = [...PTR.values()]; if (pts.length < 2) return;
+  const [a, b] = pts, o = d.l0, k = clamp(Math.hypot(b.x - a.x, b.y - a.y) / d.d0, 0.2, 6);
+  const c = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  if (l.type === 'text') { l.size = Math.round(clamp(o.size * k, l.protected ? 24 : 12, 400)); l.w = Math.max(80, Math.round(o.w * k)); }
+  else if (l.type === 'poll') l.w = Math.round(clamp(o.w * k, 240, 1080));
+  else if (l.type === 'image') { l.w = Math.max(20, o.w * k); l.h = Math.max(20, o.h * k); }
+  let r = (o.rot || 0) + (Math.atan2(b.y - a.y, b.x - a.x) - d.a0) * 180 / Math.PI;
+  r = ((r + 540) % 360) - 180; for (const sn of [-180, -90, 0, 90, 180]) if (Math.abs(r - sn) < 5) r = sn;
+  l.rot = Math.round(r); l.x = Math.round(o.x + c.x - d.c0.x); l.y = Math.round(o.y + c.y - d.c0.y);
+  keepAnchors(); draw();
+}
+
+/* ---------------- padrões: estilo, tamanho e posição salvos para reusar ---------------- */
+const PRESET_ESTILO = { text: ['font', 'weight', 'italic', 'upper', 'size', 'color', 'bg', 'bgColor', 'bgOpacity', 'align', 'shadow', 'glow', 'stroke', 'lineHeight', 'opacity'], poll: ['style', 'opacity'] };
+const PRESET_POS = { text: ['x', 'y', 'w', 'rot'], poll: ['x', 'y', 'w', 'rot'] };
+async function allPresets(kind) { return (await DB.all('presets')).filter(p => !kind || p.kind === kind).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')); }
+function presetFrom(l, name) {
+  const props = {}; for (const k of [...PRESET_ESTILO[l.type], ...PRESET_POS[l.type]]) if (l[k] !== undefined) props[k] = l[k];
+  const t = Date.now(); return { id: uid(), name, kind: l.type, props, createdAt: t, updatedAt: t };
+}
+function applyPreset(l, pr, o) {
+  const keys = [...(o.estilo ? PRESET_ESTILO[pr.kind] : []), ...(o.pos ? PRESET_POS[pr.kind] : [])];
+  for (const k of keys) if (pr.props[k] !== undefined) l[k] = pr.props[k];
+  if (l.type === 'poll' && o.estilo) {   // Sim/Não ↔ lista: ajusta as opções padrão, como no botão do painel
+    if (l.style === 'classica' && ((l.options || []).length < 2 || l.options.every(t => /^Opção \d+$/.test(t)))) l.options = ['SIM', 'NÃO'];
+    if (l.style !== 'classica' && (l.options || []).join('|') === 'SIM|NÃO') l.options = ['Opção 1', 'Opção 2'];
+  }
+}
+/* textos que recebem o padrão (o selo de publicidade nunca muda); a posição vai só para o 1º texto do story */
+function applyToStory(st, pr, o) {
+  const ls = st.layers.filter(l => l.type === pr.kind && !l.protected && !l.locked);
+  ls.forEach((l, i) => applyPreset(l, pr, { estilo: o.estilo, pos: o.pos && (pr.kind === 'poll' || i === 0) }));
+  return ls.length;
+}
+async function savePreset(l) {
+  const name = await askName('Salvar como padrão', l.type === 'poll' ? 'Enquete padrão' : 'Legenda padrão', 'Salvar',
+    'Guarda o estilo, o tamanho e a posição deste ' + (l.type === 'poll' ? 'enquete' : 'texto') + ' para usar em outros stories e sequências.');
+  if (!name) return; await DB.put('presets', presetFrom(l, name)); toast(`Padrão "${name}" salvo.`); renderPanel();
+}
+async function fillPresetChips(l) {
+  const box = $('#pPre'); if (!box) return;
+  const ps = await allPresets(l.type);
+  box.innerHTML = ps.length ? ps.map(p => `<span class="pchip"><button data-p="${p.id}" title="Aplicar neste ${l.type === 'poll' ? 'enquete' : 'texto'}">${esc(p.name)}</button><button data-x="${p.id}" aria-label="Excluir padrão ${esc(p.name)}">✕</button></span>`).join('')
+    : `<p class="small muted">Nenhum padrão salvo ainda.</p>`;
+  box.onclick = async e => {
+    const a = e.target.closest('[data-p]'), x = e.target.closest('[data-x]');
+    if (a) { const pr = ps.find(p => p.id === a.dataset.p); pushUndo(true); applyPreset(l, pr, { estilo: true, pos: true }); changed(); renderPanel(); toast(`Padrão "${pr.name}" aplicado.`); }
+    if (x) { const pr = ps.find(p => p.id === x.dataset.x); if (await ask(`Excluir o padrão "${pr.name}"? Os stories que já usam continuam iguais.`)) { await DB.del('presets', pr.id); fillPresetChips(l); } }
+  };
+}
+async function chooseBulkSource(l) {
+  const ps = await allPresets(l.type);
+  sheet('Aplicar em vários', [{ label: l.type === 'poll' ? 'Esta enquete, do jeito que está' : 'Este texto, do jeito que está', desc: 'Usa o estilo, o tamanho e a posição atuais.', fn: () => bulkApply(presetFrom(l, 'este ' + (l.type === 'poll' ? 'modelo de enquete' : 'texto'))) },
+    ...ps.map(p => ({ label: esc(p.name), desc: 'Padrão salvo', fn: () => bulkApply(p) }))]);
+}
+async function bulkApply(pr) {
+  const tpls = (await allTemplates()).filter(t => !t.example), cur = E.tpl && E.tpl.id;
+  $('#dlT').textContent = 'Aplicar padrão';
+  $('#dlBody').innerHTML = `<p class="small muted">${pr.kind === 'text' ? 'Vale para os textos de cada story (o selo de publicidade não muda). A posição vai para o primeiro texto de cada story.' : 'Vale para as enquetes de cada story.'}</p>
+    <label class="check"><input type="checkbox" id="baSt" checked> Estilo e tamanho</label>
+    <label class="check"><input type="checkbox" id="baPos" checked> Posição</label>
+    <div class="seg" id="baScope"><button data-s="seq" aria-pressed="true">Esta sequência</button><button data-s="pick" aria-pressed="false">Escolher</button><button data-s="all" aria-pressed="false">Todas</button></div>
+    <div class="balist" id="baList" hidden>${tpls.map(t => `<label class="check"><input type="checkbox" value="${t.id}" ${t.id === cur ? 'checked' : ''}> ${esc(t.name)} <span class="small muted">${t.stories.length} ${t.stories.length === 1 ? 'story' : 'stories'}</span></label>`).join('')}</div>
+    <button class="btn primary" id="baGo">Aplicar</button>`;
+  $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
+  let scope = 'seq';
+  $('#baScope').querySelectorAll('button').forEach(b => b.onclick = () => { scope = b.dataset.s;
+    $('#baScope').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); $('#baList').hidden = scope !== 'pick'; });
+  $('#baGo').onclick = async () => {
+    const o = { estilo: $('#baSt').checked, pos: $('#baPos').checked }; if (!o.estilo && !o.pos) { toast('Marque estilo, posição ou os dois.'); return; }
+    const ids = scope === 'seq' ? [cur] : scope === 'all' ? tpls.map(t => t.id) : [...$('#baList').querySelectorAll('input:checked')].map(i => i.value);
+    if (!ids.length) { toast('Escolha pelo menos uma sequência.'); return; }
+    $('#dlModal').hidden = true;
+    const outras = ids.filter(id => id !== cur).length;
+    if (outras && !await ask(`Aplicar em ${ids.length} ${ids.length === 1 ? 'sequência' : 'sequências'}? Nas sequências que não estão abertas não dá para desfazer.`, 'Aplicar')) return;
+    let nL = 0, nS = 0;
+    for (const id of ids) {
+      if (id === cur) { pushUndo(true); for (const st of E.tpl.stories) { const n = applyToStory(st, pr, o); nL += n; nS += n ? 1 : 0; } changed(); renderEditor(); continue; }
+      const t = await DB.get('templates', id); if (!t) continue; let mud = 0;
+      for (const st of t.stories) { const n = applyToStory(st, pr, o); nL += n; nS += n ? 1 : 0; mud += n; }
+      if (mud) { t.updatedAt = Date.now(); await DB.put('templates', t); }
+    }
+    toast(nL ? `Aplicado em ${nL} ${pr.kind === 'poll' ? 'enquete(s)' : 'texto(s)'} de ${nS} story(s).` : `Nenhum${pr.kind === 'poll' ? 'a enquete' : ' texto'} encontrado para mudar.`);
+    renderTplList();
+  };
+}
+
+/* ---------------- modo Instagram: editar o texto em tela cheia ---------------- */
+const IG_ALIGN = { center: '☰', left: '⇤', right: '⇥' };
+const igBgMode = l => !l.bg || l.bg === 'none' ? 0 : (l.bgOpacity ?? 1) < 0.9 ? 2 : 1;
+const isLight = hex => { const h = (hex || '#000').replace('#', ''), n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+  return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 160; };
+function openIgEditor(l) {
+  if (!l || l.type !== 'text') return;
+  pushUndo(true); E.sel = l.id;
+  const box = $('#igEd'), ta = $('#igText'), ictx = $('#igCv').getContext('2d');
+  const paint = () => { if (box.hidden) return; ictx.setTransform(1, 0, 0, 1, 0, 0); drawStory(ictx, curStory(), { photoId: samplePhoto(), vals: vals(), editor: true, redraw: paint }); };
+  const styleIdx = () => IG_STYLES.findIndex(([, s2]) => s2.font === l.font && !!s2.italic === !!l.italic && !!s2.stroke === !!l.stroke && !!s2.glow === !!l.glow && (!s2.bg || s2.bg === l.bg));
+  const sync = () => {
+    $('#igAlign').textContent = IG_ALIGN[l.align || 'center'];
+    const bm = igBgMode(l); $('#igBg').setAttribute('aria-pressed', String(bm > 0)); $('#igBg').title = ['Sem fundo', 'Fundo', 'Fundo transparente'][bm];
+    $('#igSize').value = l.size;
+    Object.assign(ta.style, { fontFamily: `"${l.font}", sans-serif`, fontStyle: l.italic ? 'italic' : 'normal', textAlign: l.align || 'center' });
+    const k = styleIdx(); $('#igStyles').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-selected', String(i === k)));
+    const cur = igBgMode(l) ? l.bgColor : l.color; $('#igColors').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === cur)));
+    paint();
+  };
+  const upd = fn => { fn(); changed(); sync(); };
+  $('#igStyles').innerHTML = IG_STYLES.map(([n, s2], k) => `<button role="option" data-k="${k}" style="font-family:'${s2.font}';font-weight:${s2.weight};${s2.italic ? 'font-style:italic;' : ''}">${n}</button>`).join('');
+  $('#igColors').innerHTML = IG_COLORS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('');
+  $('#igStyles').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const s2 = IG_STYLES[+b.dataset.k][1];
+    upd(() => { Object.assign(l, s2); if (!('color' in s2) && l.color === '#ff5fa2') l.color = '#ffffff'; });
+    b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); };
+  $('#igColors').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; const c = b.dataset.c;
+    upd(() => { if (igBgMode(l)) { l.bgColor = c; l.color = isLight(c) ? '#111111' : '#ffffff'; } else l.color = c; }); };
+  $('#igBg').onclick = () => upd(() => {
+    const m = igBgMode(l);
+    if (m === 0) { const c = l.color || '#ffffff'; Object.assign(l, { bg: 'ig', bgOpacity: 1, bgColor: c, color: isLight(c) ? '#111111' : '#ffffff', shadow: false }); }
+    else if (m === 1) Object.assign(l, { bg: 'ig', bgOpacity: 0.55, bgColor: '#000000', color: '#ffffff' });
+    else Object.assign(l, { bg: 'none', color: l.bgColor === '#000000' ? '#ffffff' : l.bgColor, shadow: !l.stroke && !l.glow });
+  });
+  $('#igAlign').onclick = () => upd(() => { l.align = { center: 'left', left: 'right', right: 'center' }[l.align || 'center']; });
+  $('#igSize').oninput = e => upd(() => { l.size = +e.target.value; });
+  ta.value = l.text === 'Toque para editar' ? '' : l.text;
+  ta.oninput = () => upd(() => { l.text = ta.value; });
+  const close = () => {
+    box.hidden = true; document.body.classList.remove('igopen'); document.removeEventListener('keydown', onKey);
+    if (!l.text.trim() && !l.protected) { const st = curStory(), i = st.layers.indexOf(l); if (i >= 0) st.layers.splice(i, 1); E.sel = null; changed(); }
+    renderPanel(); renderLayers(); draw();
+  };
+  const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+  document.addEventListener('keydown', onKey);
+  $('#igOk').onclick = close;
+  box.hidden = false; document.body.classList.add('igopen'); sync();
+  setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 60);
+}
 document.addEventListener('keydown', e => {
   if (current !== 'editor' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? undoRedo(E.redo, E.undo) : undoRedo(E.undo, E.redo); return; }
@@ -2508,6 +2719,7 @@ function renderPanel() {
       + sec('Pergunta', `<textarea id="qQ" style="min-height:64px" aria-label="Pergunta">${esc(l.question || '')}</textarea>`, 'Pode deixar em branco. Use {nome} para o nome da influencer.')
       + sec('Opções', `<div class="seg" id="qSt"><button data-s="lista" aria-pressed="${!cls}">Lista</button><button data-s="classica" aria-pressed="${cls}">Sim / Não</button></div>
         ${rows}${!cls && ops.length < 4 ? '<button class="btn sm" id="qAdd">+ Opção</button>' : ''}`)
+      + sec('Padrões', `<div class="pchips" id="pPre"></div><div class="row"><button class="btn sm" id="preSave">Salvar como padrão</button><button class="btn sm" id="preBulk">Aplicar em vários…</button></div>`, 'Estilo, tamanho e posição salvos para repetir em outros stories e sequências, inclusive nas já salvas.')
       + more('poll-mais', 'Mais ajustes', `<label class="check"><input type="checkbox" id="qGuide" ${l.guideOnly ? 'checked' : ''}> Só marcar o lugar (não sai na imagem)</label>
         <p class="small muted">Use se a influencer for colocar a enquete de verdade pelo Instagram.</p>
         <label class="field"><span>Opacidade</span><input type="range" id="pOp" min="0.1" max="1" step="0.05" value="${l.opacity ?? 1}"></label>${rot}`)
@@ -2609,7 +2821,8 @@ function renderPanel() {
     const wopts = [[400, 'Normal'], [600, 'Médio'], [700, 'Negrito'], [800, 'Extra']].map(([w, n]) => `<option value="${w}" ${+l.weight === w ? 'selected' : ''}>${n}</option>`).join('');
     const sw = (id, cur) => `<div class="sw" id="${id}">${IG_COLORS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${cur === c}"></button>`).join('')}</div>`;
     p.innerHTML = head(l.protected ? 'Selo de publicidade' : 'Texto', l.protected ? 'Pode mudar o texto (ex.: Publi, #publi), a cor e o lugar, mas não excluir.' : '')
-      + sec('O que está escrito', `<textarea id="pText" aria-label="Texto">${esc(l.text)}</textarea>`, 'Use {nome} para o nome da influencer. As bolinhas ↔ mudam a largura.')
+      + `<button class="btn primary full" id="pIgMode">Editar como no Instagram</button>`
+      + sec('O que está escrito', `<textarea id="pText" aria-label="Texto">${esc(l.text)}</textarea>`, 'Use {nome} para o nome da influencer. As bolinhas ↔ mudam a largura. Toque duas vezes no texto para editar como no Instagram.')
       + sec('Estilo Instagram', `<div class="igs" id="pIg">
         ${IG_STYLES.map(([n, s2], k) => `<button data-k="${k}" style="font-family:'${s2.font}';font-weight:${s2.weight};${s2.italic ? 'font-style:italic;' : ''}${s2.upper ? 'text-transform:uppercase;' : ''}">${n}</button>`).join('')}</div>`)
       + sec('Cores', `<div class="field"><span>Texto</span>${sw('pSw', l.color)}</div>
@@ -2619,6 +2832,7 @@ function renderPanel() {
           <option value="block" ${l.bg === 'block' ? 'selected' : ''}>Faixa (bloco)</option>
           <option value="pill" ${l.bg === 'pill' ? 'selected' : ''}>Pílula por linha</option></select></label>
         ${l.bg !== 'none' ? `<div class="field"><span>Cor do fundo</span>${sw('pSwBg', l.bgColor)}</div>` : ''}`)
+      + sec('Padrões', `<div class="pchips" id="pPre"></div><div class="row"><button class="btn sm" id="preSave">Salvar como padrão</button><button class="btn sm" id="preBulk">Aplicar em vários…</button></div>`, 'Estilo, tamanho e posição salvos para repetir em outros stories e sequências, inclusive nas já salvas.')
       + more('fonte', 'Fonte, tamanho e alinhamento', `<div class="grid2"><label class="field"><span>Fonte</span><select id="pFont">${fopts}</select></label>
           <label class="field"><span>Peso</span><select id="pW">${wopts}</select></label></div>
         <label class="field"><span>Tamanho (<b id="pSizeV">${l.size}</b> px)</span><input type="range" id="pSize" min="${l.protected ? 24 : 16}" max="220" step="1" value="${l.size}"></label>
@@ -2645,6 +2859,8 @@ function renderPanel() {
     $('#pAlign').querySelectorAll('button').forEach(b => b.onclick = () => { pushUndo(true); l.align = b.dataset.a; changed(); renderPanel(); });
   }
   wire();
+  if ($('#pIgMode')) $('#pIgMode').onclick = () => openIgEditor(l);
+  if ($('#pPre')) { fillPresetChips(l); $('#preSave').onclick = () => savePreset(l); $('#preBulk').onclick = () => chooseBulkSource(l); }
   bind('pRot', t => { l.rot = +t.value; t.previousElementSibling.textContent = `Girar (${t.value}°)`; });
   $('#pDup').onclick = () => {
     if (l.type === 'link') { toast('Cada story tem um só lugar de link.'); return; }
@@ -3176,7 +3392,7 @@ const upSet = (() => { try { return new Set(JSON.parse(localStorage.getItem('gs-
 function markUp(id) { upSet.add(id); try { localStorage.setItem('gs-up', JSON.stringify([...upSet])); } catch (e) {} }
 /* fila de envio: todo projeto, pasta e imagem salvos vão para a nuvem sozinhos */
 const SYNC = { pend: new Set(), t: null, running: false, err: false };
-function queuePush(store, id) { if (!cloudOK) return; SYNC.pend.add(store + '|' + id); showCloud(); clearTimeout(SYNC.t); SYNC.t = setTimeout(runPush, 1200); }
+function queuePush(store, id) { if (!cloudOK || CLOUD_SEM.has(store)) return; SYNC.pend.add(store + '|' + id); showCloud(); clearTimeout(SYNC.t); SYNC.t = setTimeout(runPush, 1200); }
 async function runPush() {
   if (SYNC.running) return; SYNC.running = true; SYNC.err = false;
   try {
@@ -3205,7 +3421,7 @@ async function pushItem(store, v) {
   if (!r.ok) { const e = new Error('http ' + r.status); e.status = r.status; throw e; }
 }
 async function cloudDelete(store, id) {
-  if (!cloudOK) return;
+  if (!cloudOK || CLOUD_SEM.has(store)) return;
   SYNC.pend.delete(store + '|' + id);
   try { await cloudReq('del', { id, c: COLS[store].c }, { method: 'POST' }); } catch (e) { console.error(e); toast('Não consegui excluir na nuvem. Confira a internet.'); }
 }
@@ -3219,6 +3435,8 @@ async function cloudSync() {
     cloudOK = true; lastSync = Date.now();
     const open = current === 'editor' && E.tpl ? E.tpl.id : null;
     for (const [store, k] of Object.entries(COLS)) {
+      if (!Array.isArray(d[k.list])) { CLOUD_SEM.add(store); continue; }   // servidor antigo: não envia para não travar a fila
+      CLOUD_SEM.delete(store);
       const remote = d[k.list] || [], del = new Set(d[k.del] || []), local = await DB.all(store);
       for (const l of local) if (del.has(l.id) && l.id !== open) await DB.del(store, l.id, true);
       for (const t of remote) { const l = local.find(x => x.id === t.id);

@@ -1,8 +1,9 @@
 /* Banco de dados geral do Gerador de Stories (Netlify Functions + Netlify Blobs).
    Todo modelo salvo no app vem para cá e aparece para todo mundo que abre o site.
 
-   Guarda três tipos (c): template (projetos: sequências e stories), folder (pastas) e asset (imagens da biblioteca).
-   GET  /api/equipe?a=list                       → { templates, deleted, folders, deletedFolders, assets, deletedAssets }
+   Guarda quatro tipos (c): template (projetos: sequências e stories), folder (pastas), asset (imagens da biblioteca)
+   e preset (padrões de legenda/enquete: estilo, tamanho e posição).
+   GET  /api/equipe?a=list                       → { templates, deleted, folders, deletedFolders, assets, deletedAssets, presets, deletedPresets }
    POST /api/equipe?a=put&c=TIPO    (JSON)       → salva um item (409 + {current} se o do servidor for mais novo)
    POST /api/equipe?a=del&c=TIPO&id=ID           → exclui um item para todos
    GET  /api/equipe?a=imgmeta&id=ID              → {parts, type} da imagem (404 se não existe)
@@ -20,11 +21,13 @@ const json = (d, status = 200) => new Response(JSON.stringify(d), { status, head
 const okId = id => /^[A-Za-z0-9_-]{1,64}$/.test(id || '');
 const MAX_PART = 4.5 * 1024 * 1024;
 // prefixo do item e do "excluído" de cada tipo (template mantém t-/d- das versões anteriores)
-const COL = { template: ['t-', 'd-'], folder: ['f-', 'xf-'], asset: ['a-', 'xa-'] };
+const COL = { template: ['t-', 'd-'], folder: ['f-', 'xf-'], asset: ['a-', 'xa-'], preset: ['p-', 'xp-'] };
 const valid = {
   template: t => okId(t.id) && Array.isArray(t.stories) && typeof t.name === 'string',
   folder: f => okId(f.id) && typeof f.name === 'string' && f.name.length <= 120,
-  asset: a => okId(a.id) && okId(a.imageId) && typeof a.name === 'string'
+  asset: a => okId(a.id) && okId(a.imageId) && typeof a.name === 'string',
+  preset: p => okId(p.id) && typeof p.name === 'string' && p.name.length <= 120 && (p.kind === 'text' || p.kind === 'poll')
+    && p.props && typeof p.props === 'object' && JSON.stringify(p.props).length <= 4000
 };
 
 export default async (req) => {
@@ -40,8 +43,9 @@ export default async (req) => {
         const [{ blobs: is }, { blobs: ds }] = await Promise.all([modelos.list({ prefix: p }), modelos.list({ prefix: x })]);
         return [(await Promise.all(is.map(b => modelos.get(b.key, { type: 'json' })))).filter(Boolean), ds.map(b => b.key.slice(x.length))];
       };
-      const [[templates, deleted], [folders, deletedFolders], [assets, deletedAssets]] = await Promise.all([get(...COL.template), get(...COL.folder), get(...COL.asset)]);
-      return json({ templates, deleted, folders, deletedFolders, assets, deletedAssets });
+      const [[templates, deleted], [folders, deletedFolders], [assets, deletedAssets], [presets, deletedPresets]] =
+        await Promise.all([get(...COL.template), get(...COL.folder), get(...COL.asset), get(...COL.preset)]);
+      return json({ templates, deleted, folders, deletedFolders, assets, deletedAssets, presets, deletedPresets });
     }
 
     if (a === 'put' && write) {
