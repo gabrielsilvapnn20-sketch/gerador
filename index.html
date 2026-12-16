@@ -513,6 +513,10 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 @media(max-width:860px){.pushstage{position:sticky;top:62px;z-index:6;background:var(--bg);padding:6px 0 8px}#pushCv{width:auto;height:min(38vh,320px);max-width:100%}}
 .pushpanel .sec{display:flex;flex-direction:column;gap:10px}
 .puicon{width:56px;height:56px;border-radius:13px;object-fit:cover;background:var(--surface-2)}
+.pulist{display:flex;flex-direction:column;gap:12px}
+.puitem{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface)}
+.puitem-h{display:flex;align-items:center;gap:4px}.puitem-h .grow{flex:1}.puitem-h .btn.sm{padding:0 9px}
+.puitem .puicon{width:44px;height:44px;border-radius:10px}
 #puBold[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
 .shape.pushshape i{width:46px;height:18px;border-radius:7px;background:currentColor;opacity:.75;align-self:center}
 /* modo Instagram: editar texto em tela cheia */
@@ -614,17 +618,27 @@ body.igopen{overflow:hidden}
     <div class="hero" style="gap:8px"><h1>Criar push</h1><p>Monte uma notificação no estilo do iPhone, com o seu texto, e use nos stories.</p></div>
     <div class="pushwrap">
       <div class="pushstage"><canvas id="pushCv" width="1080" height="1920" aria-label="Prévia da notificação"></canvas>
-        <p class="small muted">Arraste a notificação para cima ou para baixo.</p></div>
+        <p class="small muted">Arraste as notificações para cima ou para baixo.</p></div>
       <div class="panel pushpanel">
+        <div class="seg" id="puMode" role="group" aria-label="Tipo"><button data-mode="uma" aria-pressed="true">Uma notificação</button><button data-mode="varias" aria-pressed="false">Várias notificações</button></div>
         <section class="sec"><h4>Fundo</h4>
           <div class="row"><label class="btn sm filebtn">Enviar foto de fundo<input type="file" id="puBg" accept="image/*,video/*"></label>
             <button class="btn sm" id="puBgDef">Fundo padrão</button></div>
           <label class="check"><input type="checkbox" id="puNoBg"> Só a notificação (fundo transparente)</label>
           <p class="small muted">Sem fundo, a notificação vira uma camada para colocar por cima da foto de cada influencer.</p></section>
-        <section class="sec"><h4>Ícone do aplicativo</h4>
+        <section class="sec pu-varias" hidden><h4>Central de Notificações</h4>
+          <label class="check"><input type="checkbox" id="puHead"> Mostrar o título em cima</label>
+          <label class="field"><span>Texto do título</span><input type="text" id="puHeadText" maxlength="40"></label>
+          <label class="check"><input type="checkbox" id="puClose"> Botão ✕ ao lado do título</label>
+          <label class="field"><span>Espaço entre as notificações (<b id="puGapV"></b>)</span><input type="range" id="puGap" min="2" max="24" step="0.5"></label></section>
+        <section class="sec pu-varias" hidden><h4>Notificações</h4>
+          <p class="small muted">De cima para baixo. "Bordinhas" são as camadas que o iPhone mostra embaixo quando tem várias do mesmo app.</p>
+          <div id="puList" class="pulist"></div>
+          <button class="btn" id="puAdd">+ Adicionar notificação</button></section>
+        <section class="sec pu-uma"><h4>Ícone do aplicativo</h4>
           <div class="row"><img id="puIconPv" class="puicon" alt=""><label class="btn sm filebtn">Trocar ícone<input type="file" id="puIcon" accept="image/*"></label>
             <button class="btn sm ghost" id="puIconDef">Ícone padrão</button></div></section>
-        <section class="sec"><div class="grid2">
+        <section class="sec pu-uma"><div class="grid2">
           <label class="field"><span>Título</span><input type="text" id="puTitle"></label>
           <label class="field"><span>Tempo</span><input type="text" id="puTime"></label></div>
           <label class="field"><span>Mensagem</span><textarea id="puMsg" rows="3"></textarea></label>
@@ -752,7 +766,7 @@ body.igopen{overflow:hidden}
     <li><b>Vídeo:</b> onde dá para enviar imagem, dá para enviar a gravação de tela de um story (com música ou figurinha animada). Escolha o momento e ele vira imagem, sem o som.</li>
     <li>Escreva <b>{nome}</b> nos textos onde entra o nome da influencer. As faixas azuis são as partes que o Instagram cobre.</li>
     <li><b>Texto como no Instagram:</b> ao adicionar um texto, ou com dois toques num texto, abre a tela do Instagram: escreva, escolha o estilo (Classic, Modern, Signature, Editor, Poster, Bubble, Deco, Squeeze, Typewriter, Strong, Meme, Elegant, Directional), a cor, o fundo (botão A) e o alinhamento, e use a barra da esquerda para o tamanho. No story, com dois dedos você aumenta, diminui e gira o texto, a imagem ou a enquete.</li>
-    <li><b>Criar push:</b> no menu, monte uma notificação no estilo do iPhone com o seu texto: fundo, ícone, título, tempo, mensagem e número no ícone, mais posição, desfoque, cinza e tamanhos. Arraste a notificação na prévia para subir ou descer. Marque <b>Só a notificação</b> para gerar uma camada transparente que vai por cima da foto de cada influencer, e use <b>Criar story com ela</b> para abrir no editor.</li>
+    <li><b>Criar push:</b> no menu, monte uma notificação no estilo do iPhone com o seu texto: fundo, ícone, título, tempo, mensagem e número no ícone, mais posição, desfoque, cinza e tamanhos. Arraste a notificação na prévia para subir ou descer. Marque <b>Só a notificação</b> para gerar uma camada transparente que vai por cima da foto de cada influencer, e use <b>Criar story com ela</b> para abrir no editor. Em <b>Várias notificações</b> você monta uma lista (com as bordinhas de quando há várias do mesmo app) e pode mostrar o título <b>Central de Notificações</b> com o botão ✕; tudo editável.</li>
     <li><b>Padrões:</b> com um texto ou enquete selecionado, toque em <b>Salvar como padrão</b> para guardar estilo, tamanho e posição. Depois toque no padrão para aplicar, ou em <b>Aplicar em vários…</b> para usar nesta sequência, nas que você escolher ou em todas, inclusive as já salvas. O selo de publicidade nunca muda, e a posição vai para o primeiro texto de cada story.</li>
   </ol>
   <h3>Guardar e organizar</h3>
@@ -2929,9 +2943,16 @@ window.addEventListener('resize', () => current === 'editor' && draw());
    Medidas copiadas do layout de referência (900 px de largura) e ampliadas ×1,2 para o story de 1080. */
 const PUSH_FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif';
 /* tamanhos em pontos do iPhone (tela de 393 pt), medidos numa notificação real */
-const PUSH_DEF = { title: 'Título', time: 'agora', message: 'Sua mensagem aqui', badge: '', vp: 75, blur: 15, gray: 20, ts: 15, ms: 15, bold: false, bgId: null, iconId: null, noBg: false };
-let PU = (() => { try { return { ...PUSH_DEF, ...JSON.parse(localStorage.getItem('gs-push') || '{}') }; } catch (e) { return { ...PUSH_DEF }; } })();
+const PUSH_LIST_DEF = [
+  { title: 'Lembrete', time: 'agora', message: 'Seu treino começa em 10 minutos.', badge: '', iconId: null, stack: 0 },
+  { title: 'Ana', time: 'há 5m', message: 'Bora hoje à noite? 😄', badge: '3', iconId: null, stack: 2 },
+  { title: 'Calendário', time: 'há 1h', message: 'Aniversário da Bia amanhã', badge: '', iconId: null, stack: 1 }];
+const PUSH_DEF = { title: 'Título', time: 'agora', message: 'Sua mensagem aqui', badge: '', vp: 75, blur: 15, gray: 20, ts: 15, ms: 15, bold: false, bgId: null, iconId: null, noBg: false,
+  mode: 'uma', list: PUSH_LIST_DEF, vpM: 15, gapPt: 9, header: true, headerText: 'Central de Notificações', closeBtn: true };
+const pushDefaults = () => JSON.parse(JSON.stringify(PUSH_DEF));
+let PU = (() => { try { return { ...pushDefaults(), ...JSON.parse(localStorage.getItem('gs-push') || '{}') }; } catch (e) { return pushDefaults(); } })();
 if (PU.ts > 30 || PU.ms > 30) { PU.ts = 15; PU.ms = 15; }   // versão anterior guardava em pixels
+if (!Array.isArray(PU.list)) PU.list = pushDefaults().list;
 const savePU = () => { try { localStorage.setItem('gs-push', JSON.stringify(PU)); } catch (e) {} };
 function pushDefaultBg(ctx) {
   let g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#b65fd0'); g.addColorStop(0.45, '#8a3fe0'); g.addColorStop(1, '#13b8e6');
@@ -2952,53 +2973,85 @@ const PT = W / 393;   // pixels do story por ponto do iPhone
    com as letras um pouco mais juntas, para ficar mais perto do desenho da SF Pro Text. */
 const APPLE = /iPhone|iPad|iPod|Macintosh|Mac OS X/.test(navigator.userAgent || '');
 const pushTrack = (ctx, size) => { if (!APPLE && 'letterSpacing' in ctx) ctx.letterSpacing = (-0.022 * size).toFixed(3) + 'px'; };
-function pushLayout(P) {
+const SCREEN_PT = 393 * (H / W);   // altura da tela em pontos
+function pushCardLayout(P, it, y) {
   // tudo em pontos (pt); o desenho é ampliado por PT
   const M = 10.5, bw = 393 - 2 * M, padL = 13.8, padR = 16, ic = 38.8, gap = 11.8, R = 21, minH = 62.8, padYmin = 11.5;
   const tS = P.ts, mS = P.ms, lh = Math.max(tS, mS) * 1.2, tmS = Math.round(tS * 0.87 * 10) / 10;
   const cw = bw - padL - ic - gap - padR;
   mctx.font = `400 ${mS}px ${PUSH_FONT}`; pushTrack(mctx, mS);
-  const lines = P.message ? wrapLines(P.message, cw) : [];
+  const lines = it.message ? wrapLines(it.message, cw) : [];
   if ('letterSpacing' in mctx) mctx.letterSpacing = '0px';
   const ch = lh * (1 + lines.length), h = Math.max(minH, ch + 2 * padYmin);
-  const x = M, y = clamp(393 * (H / W) * P.vp / 100, 8, 393 * (H / W) - h - 8);
-  return { M, bw, padL, padR, ic, gap, R, tS, mS, lh, tmS, cw, lines, ch, h, x, y };
+  return { M, bw, padL, padR, ic, gap, R, tS, mS, lh, tmS, cw, lines, ch, h, x: M, y };
 }
-function drawPush(ctx, P, o = {}) {
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
-  const bg = !P.noBg && P.bgId ? img(P.bgId, o.redraw) : null;
-  const paintBg = () => { if (bg) { const r = coverRect(bg, null); drawImg(ctx, bg, r.x, r.y, r.w, r.h, {}); } else pushDefaultBg(ctx); };
-  if (!P.noBg) paintBg();
-  const L = pushLayout(P), X = L.x * PT, Y = L.y * PT, BW = L.bw * PT, BH = L.h * PT, RR = L.R * PT;
-  const tint = `rgba(25,25,30,${0.35 + P.gray / 100 * 0.45})`;
-  // vidro: pedaço do fundo atrás da notificação, reduzido e ampliado (desfoque)
+function pushLayout(P) {
+  const L = pushCardLayout(P, P, 0);
+  L.y = clamp(SCREEN_PT * P.vp / 100, 8, SCREEN_PT - L.h - 8);
+  return L;
+}
+/* várias notificações: título "Central de Notificações" (opcional) e a lista, com as bordinhas
+   das notificações agrupadas (cada camada aparece 8 pt abaixo e 12 pt mais estreita de cada lado) */
+const STACK_DY = 8, STACK_DX = 12, HEAD_H = 48;
+function pushGroupLayout(P) {
+  const head = P.header ? HEAD_H : 0;
+  const cards = (P.list || []).map(it => ({ it, L: pushCardLayout(P, it, 0), st: clamp(Math.round(+it.stack || 0), 0, 2) }));
+  let h = head;
+  cards.forEach((c, i) => { if (i) h += P.gapPt; c.off = h; h += c.L.h + STACK_DY * c.st; });
+  const top = clamp(SCREEN_PT * P.vpM / 100, 8, Math.max(8, SCREEN_PT - h - 8));
+  cards.forEach(c => c.L.y = top + c.off);
+  return { top, h, head, cards };
+}
+let pushBgCache = { key: '', c: null };
+function pushBgCanvas(P, o) {
+  if (P.noBg) return null;
+  const bg = P.bgId ? img(P.bgId, o.redraw) : null, key = (P.bgId || '-') + (bg ? '1' : '0');
+  if (pushBgCache.key === key) return pushBgCache.c;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  if (bg) { const r = coverRect(bg, null); drawImg(g, bg, r.x, r.y, r.w, r.h, {}); } else pushDefaultBg(g);
+  pushBgCache = { key, c }; return c;
+}
+// placa de vidro: fundo desfocado + cinza por cima + borda clara (em pixels do story)
+function pushGlass(ctx, P, bgc, X, Y, BW, BH, RR, a = {}) {
+  const tint = `rgba(25,25,30,${(0.35 + P.gray / 100 * 0.45) * (a.fade || 1)})`;
   let glass = null;
-  if (!P.noBg && P.blur > 0) {
+  if (bgc && P.blur > 0) {
     const k = Math.max(1, P.blur * 1.6), sw = Math.max(1, Math.round(BW / k)), sh = Math.max(1, Math.round(BH / k));
     glass = document.createElement('canvas'); glass.width = sw; glass.height = sh; const gc = glass.getContext('2d');
-    gc.imageSmoothingQuality = 'high'; gc.drawImage(ctx.canvas, X, Y, BW, BH, 0, 0, sw, sh);
+    gc.imageSmoothingQuality = 'high'; gc.drawImage(bgc, X, Y, BW, BH, 0, 0, sw, sh);
   }
-  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.22)'; ctx.shadowBlur = 10 * PT; ctx.shadowOffsetY = 2 * PT;
-  rrect(ctx, X, Y, BW, BH, RR); ctx.fillStyle = P.noBg ? tint : '#000'; ctx.fill(); ctx.restore();
+  ctx.save(); ctx.shadowColor = `rgba(0,0,0,${a.shadow ?? .22})`; ctx.shadowBlur = 10 * PT; ctx.shadowOffsetY = 2 * PT;
+  rrect(ctx, X, Y, BW, BH, RR); ctx.fillStyle = bgc ? '#000' : tint; ctx.fill(); ctx.restore();
   ctx.save(); rrect(ctx, X, Y, BW, BH, RR); ctx.clip();
-  if (!P.noBg) {
-    ctx.clearRect(X, Y, BW, BH); paintBg();
+  if (bgc) {
+    ctx.clearRect(X, Y, BW, BH); ctx.drawImage(bgc, 0, 0);
     if (glass) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; if ('filter' in ctx) ctx.filter = 'saturate(1.8)'; ctx.drawImage(glass, X, Y, BW, BH); if ('filter' in ctx) ctx.filter = 'none'; }
     ctx.fillStyle = tint; ctx.fillRect(X, Y, BW, BH);
   }
-  ctx.fillStyle = 'rgba(255,255,255,.045)'; ctx.fillRect(X, Y, BW, BH);
+  ctx.fillStyle = `rgba(255,255,255,${a.lift ?? .045})`; ctx.fillRect(X, Y, BW, BH);
   ctx.restore();
-  { const g = ctx.createLinearGradient(0, Y, 0, Y + BH); g.addColorStop(0, 'rgba(255,255,255,.26)'); g.addColorStop(0.5, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(255,255,255,.18)');
-    ctx.save(); rrect(ctx, X + 0.75, Y + 0.75, BW - 1.5, BH - 1.5, RR); ctx.strokeStyle = g; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore(); }
-
+  const g = ctx.createLinearGradient(0, Y, 0, Y + BH), r = a.rim || 1;
+  g.addColorStop(0, `rgba(255,255,255,${.26 * r})`); g.addColorStop(0.5, `rgba(255,255,255,${.08 * r})`); g.addColorStop(1, `rgba(255,255,255,${.18 * r})`);
+  ctx.save(); rrect(ctx, X + 0.75, Y + 0.75, BW - 1.5, BH - 1.5, RR); ctx.strokeStyle = g; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+}
+function drawPushCard(ctx, P, it, L, bgc, o, stack = 0) {
+  // bordinhas atrás (a mais funda primeiro)
+  for (let i = stack; i >= 1; i--) {
+    const dx = STACK_DX * i, dy = STACK_DY * i, px = STACK_DX * (i - 1), py = STACK_DY * (i - 1);
+    // só a faixa que aparece embaixo da camada da frente (sem fundo, nada aparece através dela)
+    ctx.save(); rrect(ctx, (L.x + px) * PT, (L.y + py) * PT, (L.bw - 2 * px) * PT, L.h * PT, L.R * PT); ctx.rect(0, 0, W, H); ctx.clip('evenodd');
+    pushGlass(ctx, P, bgc, (L.x + dx) * PT, (L.y + dy) * PT, (L.bw - 2 * dx) * PT, L.h * PT, L.R * PT, { fade: 1 - 0.12 * i, lift: .06 + .02 * i, rim: 1.25, shadow: .14 });
+    ctx.restore();
+  }
+  pushGlass(ctx, P, bgc, L.x * PT, L.y * PT, L.bw * PT, L.h * PT, L.R * PT);
   // daqui para baixo desenha em pontos, como a tela do iPhone (o sistema escolhe a letra do tamanho real)
   ctx.save(); ctx.scale(PT, PT);
   const ix = L.x + L.padL, iy = L.y + (L.h - L.ic) / 2, ir = L.ic * 0.2237;
-  const icon = P.iconId ? img(P.iconId, o.redraw) : null;
+  const icon = it.iconId ? img(it.iconId, o.redraw) : null;
   if (icon) { ctx.save(); rrect(ctx, ix, iy, L.ic, L.ic, ir); ctx.clip(); const s0 = Math.max(L.ic / icon.naturalWidth, L.ic / icon.naturalHeight);
     const iw = icon.naturalWidth * s0, ih = icon.naturalHeight * s0; ctx.drawImage(icon, ix + (L.ic - iw) / 2, iy + (L.ic - ih) / 2, iw, ih); ctx.restore(); }
   else drawDefaultIcon(ctx, ix, iy, L.ic, ir);
-  const bt = String(P.badge || '').trim();
+  const bt = String(it.badge || '').trim();
   if (bt) {   // pílula branca no canto de cima, à direita do ícone
     ctx.font = `600 11px ${PUSH_FONT}`; const bh = 16, bwid = Math.max(bh, ctx.measureText(bt).width + 10), bx = ix + L.ic + 4 - bwid, by = iy - 5;
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 3; rrect(ctx, bx, by, bwid, bh, bh / 2); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.restore();
@@ -3008,50 +3061,131 @@ function drawPush(ctx, P, o = {}) {
   const base = k => ty + L.lh * k + L.lh * 0.5 + L.tS * 0.36;   // linha de base de cada linha
   ctx.textBaseline = 'alphabetic';
   let timeW = 0;
-  if (P.time) { ctx.font = `400 ${L.tmS}px ${PUSH_FONT}`; pushTrack(ctx, L.tmS); ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.textAlign = 'right'; ctx.fillText(P.time, right, base(0)); timeW = ctx.measureText(P.time).width + 8; }
+  if (it.time) { ctx.font = `400 ${L.tmS}px ${PUSH_FONT}`; pushTrack(ctx, L.tmS); ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.textAlign = 'right'; ctx.fillText(it.time, right, base(0)); timeW = ctx.measureText(it.time).width + 8; }
   ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; ctx.font = `${P.bold ? 700 : (APPLE ? 600 : 560)} ${L.tS}px ${PUSH_FONT}`; pushTrack(ctx, L.tS);
-  let title = P.title || ''; const maxT = right - tx - timeW;
+  let title = it.title || ''; const maxT = right - tx - timeW;
   if (ctx.measureText(title).width > maxT) { while (title.length > 1 && ctx.measureText(title + '…').width > maxT) title = title.slice(0, -1); title = title.trimEnd() + '…'; }
   ctx.fillText(title, tx, base(0));
   ctx.font = `400 ${L.mS}px ${PUSH_FONT}`; pushTrack(ctx, L.mS);
   L.lines.forEach((ln, i) => ctx.fillText(ln, tx, base(i + 1)));
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   ctx.restore();
-  ctx.restore();
-  return L;
 }
+// título "Central de Notificações" e o botão X, medidos no print do iPhone
+function drawPushHeader(ctx, P, bgc, top) {
+  const cr = 16.75, cx = 393 - 11 - cr, cy = top + 22.1, baseY = top + 32.5;
+  if (P.closeBtn) {
+    pushGlass(ctx, P, bgc, (cx - cr) * PT, (cy - cr) * PT, 2 * cr * PT, 2 * cr * PT, cr * PT, { shadow: .15 });
+    ctx.save(); ctx.scale(PT, PT); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.1; ctx.lineCap = 'round'; const d = 5.6;
+    ctx.beginPath(); ctx.moveTo(cx - d, cy - d); ctx.lineTo(cx + d, cy + d); ctx.moveTo(cx + d, cy - d); ctx.lineTo(cx - d, cy + d); ctx.stroke(); ctx.restore();
+  }
+  const t = String(P.headerText || '').trim(); if (!t) return;
+  ctx.save(); ctx.scale(PT, PT); ctx.font = `400 28px ${PUSH_FONT}`; pushTrack(ctx, 28);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  const x = 20.5, maxW = (P.closeBtn ? cx - cr - 10 : 393 - 20.5) - x; let s = t;
+  if (ctx.measureText(s).width > maxW) { while (s.length > 1 && ctx.measureText(s + '…').width > maxW) s = s.slice(0, -1); s = s.trimEnd() + '…'; }
+  ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 6; ctx.fillText(s, x, baseY);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  ctx.restore();
+}
+function drawPush(ctx, P, o = {}) {
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+  const bgc = pushBgCanvas(P, o);
+  if (bgc) ctx.drawImage(bgc, 0, 0);
+  let out;
+  if (P.mode === 'varias') {
+    out = pushGroupLayout(P);
+    if (P.header) drawPushHeader(ctx, P, bgc, out.top);
+    out.cards.forEach(c => drawPushCard(ctx, P, c.it, c.L, bgc, o, c.st));
+  } else { out = pushLayout(P); drawPushCard(ctx, P, P, out, bgc, o); }
+  ctx.restore();
+  return out;
+}
+const defaultIconUrl = (() => { let u = ''; return () => { if (!u) { const t = document.createElement('canvas'); t.width = t.height = 112; drawDefaultIcon(t.getContext('2d'), 0, 0, 112, 26); u = t.toDataURL(); } return u; }; })();
+const setIconPv = (el, id) => { el.src = defaultIconUrl(); if (id) loadImg(id).then(i => { if (i) el.src = i.src; }); };
 function renderPush() {
   const cvp = $('#pushCv'), c = cvp.getContext('2d');
   const paint = () => { if (current === 'push') drawPush(c, PU, { redraw: paint }); };
+  const multi = () => PU.mode === 'varias', vpKey = () => multi() ? 'vpM' : 'vp';
   const val = (id, k, show) => { const el = $(id); el.value = PU[k]; if (show) $(show).textContent = PU[k]; };
   const fill = () => {
     val('#puTitle', 'title'); val('#puTime', 'time'); val('#puMsg', 'message'); val('#puBadge', 'badge');
-    val('#puVp', 'vp', '#puVpV'); val('#puBlur', 'blur', '#puBlurV'); val('#puGray', 'gray', '#puGrayV'); val('#puTs', 'ts', '#puTsV'); val('#puMs', 'ms', '#puMsV');
+    val('#puBlur', 'blur', '#puBlurV'); val('#puGray', 'gray', '#puGrayV'); val('#puTs', 'ts', '#puTsV'); val('#puMs', 'ms', '#puMsV');
+    $('#puVp').value = PU[vpKey()]; $('#puVpV').textContent = PU[vpKey()];
+    val('#puHeadText', 'headerText'); val('#puGap', 'gapPt', '#puGapV');
+    $('#puHead').checked = PU.header; $('#puClose').checked = PU.closeBtn;
     $('#puNoBg').checked = PU.noBg; $('#puBold').setAttribute('aria-pressed', String(PU.bold));
-    const ip = $('#puIconPv'); if (PU.iconId) loadImg(PU.iconId).then(i => { if (i) ip.src = i.src; }); else { const t = document.createElement('canvas'); t.width = t.height = 112; drawDefaultIcon(t.getContext('2d'), 0, 0, 112, 26); ip.src = t.toDataURL(); }
-    paint();
+    document.querySelectorAll('#puMode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === (multi() ? 'varias' : 'uma'))));
+    document.querySelectorAll('#v-push .pu-uma').forEach(e => e.hidden = multi());
+    document.querySelectorAll('#v-push .pu-varias').forEach(e => e.hidden = !multi());
+    $('#puHeadText').disabled = !PU.header; $('#puClose').disabled = !PU.header;
+    setIconPv($('#puIconPv'), PU.iconId);
+    fillList(); paint();
   };
   const set = (k, v) => { PU[k] = v; savePU(); paint(); };
-  [['#puTitle', 'title'], ['#puTime', 'time'], ['#puMsg', 'message'], ['#puBadge', 'badge']].forEach(([id, k]) => $(id).oninput = e => set(k, e.target.value));
-  [['#puVp', 'vp', '#puVpV'], ['#puBlur', 'blur', '#puBlurV'], ['#puGray', 'gray', '#puGrayV'], ['#puTs', 'ts', '#puTsV'], ['#puMs', 'ms', '#puMsV']]
+
+  // lista de notificações (modo "várias")
+  const STACK_TXT = ['Nenhuma', '1 bordinha', '2 bordinhas'];
+  const fillList = () => {
+    const box = $('#puList'); box.innerHTML = '';
+    PU.list.forEach((it, i) => {
+      const d = document.createElement('div'); d.className = 'puitem';
+      d.innerHTML = `<div class="puitem-h"><b>Notificação ${i + 1}</b><span class="grow"></span>
+          <button class="btn sm ghost" data-a="up" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button>
+          <button class="btn sm ghost" data-a="down" aria-label="Descer" ${i < PU.list.length - 1 ? '' : 'disabled'}>↓</button>
+          <button class="btn sm ghost" data-a="dup" aria-label="Duplicar">Duplicar</button>
+          <button class="btn sm ghost" data-a="del" aria-label="Remover">✕</button></div>
+        <div class="row"><img class="puicon" alt=""><label class="btn sm filebtn">Trocar ícone<input type="file" accept="image/*" data-a="icon"></label>
+          <button class="btn sm ghost" data-a="icondef">Ícone padrão</button></div>
+        <div class="grid2"><label class="field"><span>Título</span><input type="text" data-k="title"></label>
+          <label class="field"><span>Tempo</span><input type="text" data-k="time"></label></div>
+        <label class="field"><span>Mensagem</span><textarea rows="2" data-k="message"></textarea></label>
+        <div class="grid2"><label class="field"><span>Número no ícone</span><input type="text" maxlength="3" data-k="badge"></label>
+          <label class="field"><span>Bordinhas atrás (várias do mesmo app)</span><select data-k="stack">${STACK_TXT.map((t, n) => `<option value="${n}">${t}</option>`).join('')}</select></label></div>`;
+      setIconPv(d.querySelector('img'), it.iconId);
+      d.querySelectorAll('[data-k]').forEach(el => { el.value = it[el.dataset.k] ?? '';
+        el.oninput = el.onchange = () => { it[el.dataset.k] = el.dataset.k === 'stack' ? +el.value : el.value; savePU(); paint(); }; });
+      const act = (a, fn) => { const el = d.querySelector(`[data-a="${a}"]`); if (el) (a === 'icon' ? (el.onchange = fn) : (el.onclick = fn)); };
+      const redo = () => { savePU(); fillList(); paint(); };
+      act('up', () => { PU.list.splice(i - 1, 0, PU.list.splice(i, 1)[0]); redo(); });
+      act('down', () => { PU.list.splice(i + 1, 0, PU.list.splice(i, 1)[0]); redo(); });
+      act('dup', () => { PU.list.splice(i + 1, 0, { ...it }); redo(); });
+      act('del', () => { PU.list.splice(i, 1); redo(); });
+      act('icon', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; it.iconId = await saveImageFile(f); redo(); });
+      act('icondef', () => { it.iconId = null; redo(); });
+      box.appendChild(d);
+    });
+    $('#puAdd').disabled = PU.list.length >= 12;
+  };
+  $('#puAdd').onclick = () => { const last = PU.list[PU.list.length - 1];
+    PU.list.push({ title: 'Título', time: 'agora', message: 'Sua mensagem aqui', badge: '', iconId: last ? last.iconId : null, stack: 0 }); savePU(); fillList(); paint();
+    const items = document.querySelectorAll('#puList .puitem'); items[items.length - 1]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+  document.querySelectorAll('#puMode button').forEach(b => b.onclick = () => { PU.mode = b.dataset.mode; savePU(); fill(); });
+
+  [['#puTitle', 'title'], ['#puTime', 'time'], ['#puMsg', 'message'], ['#puBadge', 'badge'], ['#puHeadText', 'headerText']].forEach(([id, k]) => $(id).oninput = e => set(k, e.target.value));
+  [['#puBlur', 'blur', '#puBlurV'], ['#puGray', 'gray', '#puGrayV'], ['#puTs', 'ts', '#puTsV'], ['#puMs', 'ms', '#puMsV'], ['#puGap', 'gapPt', '#puGapV']]
     .forEach(([id, k, sh]) => $(id).oninput = e => { $(sh).textContent = e.target.value; set(k, +e.target.value); });
+  $('#puVp').oninput = e => { $('#puVpV').textContent = e.target.value; set(vpKey(), +e.target.value); };
+  $('#puHead').onchange = e => { set('header', e.target.checked); fill(); };
+  $('#puClose').onchange = e => set('closeBtn', e.target.checked);
   $('#puNoBg').onchange = e => set('noBg', e.target.checked);
   $('#puBold').onclick = () => { set('bold', !PU.bold); $('#puBold').setAttribute('aria-pressed', String(PU.bold)); };
   $('#puBg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; PU.noBg = false; set('bgId', await saveImageFile(f)); fill(); };
   $('#puBgDef').onclick = () => { PU.noBg = false; set('bgId', null); fill(); };
   $('#puIcon').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; set('iconId', await saveImageFile(f)); fill(); };
   $('#puIconDef').onclick = () => { set('iconId', null); fill(); };
-  $('#puReset').onclick = () => { PU = { ...PUSH_DEF }; savePU(); fill(); };
-  // arrastar a notificação para cima/baixo
+  $('#puReset').onclick = () => { const m = PU.mode; PU = pushDefaults(); PU.mode = m; savePU(); fill(); };
+  // arrastar a notificação (ou o grupo) para cima/baixo
   let drag = null;
-  cvp.onpointerdown = e => { const r = cvp.getBoundingClientRect(), py = (e.clientY - r.top) * H / r.height, L = pushLayout(PU);
-    if (py < (L.y - 12) * PT || py > (L.y + L.h + 12) * PT) return; drag = { y0: py, vp0: PU.vp }; try { cvp.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); };
+  cvp.onpointerdown = e => { const r = cvp.getBoundingClientRect(), py = (e.clientY - r.top) * H / r.height;
+    let t, b; if (multi()) { const G = pushGroupLayout(PU); t = G.top; b = G.top + G.h; } else { const L = pushLayout(PU); t = L.y; b = L.y + L.h; }
+    if (py < (t - 12) * PT || py > (b + 12) * PT) return; drag = { y0: py, vp0: PU[vpKey()] }; try { cvp.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); };
   cvp.onpointermove = e => { if (!drag) return; const r = cvp.getBoundingClientRect(), py = (e.clientY - r.top) * H / r.height;
-    PU.vp = Math.round(clamp(drag.vp0 + (py - drag.y0) / H * 100, 2, 92)); $('#puVp').value = PU.vp; $('#puVpV').textContent = PU.vp; paint(); };
+    PU[vpKey()] = Math.round(clamp(drag.vp0 + (py - drag.y0) / H * 100, 2, 92)); $('#puVp').value = PU[vpKey()]; $('#puVpV').textContent = PU[vpKey()]; paint(); };
   cvp.onpointerup = cvp.onpointercancel = () => { if (drag) { drag = null; savePU(); } };
-  const blob = async () => { await Promise.all([PU.bgId && loadImg(PU.bgId), PU.iconId && loadImg(PU.iconId)]);
+  const blob = async () => { await Promise.all([PU.bgId && loadImg(PU.bgId), PU.iconId && loadImg(PU.iconId), ...PU.list.map(it => it.iconId && loadImg(it.iconId))]);
     const o = document.createElement('canvas'); o.width = W; o.height = H; drawPush(o.getContext('2d'), PU); return new Promise(r => o.toBlob(r, 'image/png')); };
-  const nome = () => 'push-' + slug(PU.title || 'notificacao');
+  const nome = () => multi() ? 'push-' + slug(PU.header && PU.headerText ? PU.headerText : (PU.list[0]?.title || 'notificacoes')) : 'push-' + slug(PU.title || 'notificacao');
   $('#puDl').onclick = async () => download(await blob(), nome() + '.png');
   const guardar = async () => (await addAssets([new File([await blob()], nome() + '.png', { type: 'image/png' })], null))[0];
   $('#puSave').onclick = guardar;
