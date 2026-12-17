@@ -636,7 +636,7 @@ body.igopen{overflow:hidden}
       <div class="row"><button class="btn primary" id="puApply">Inserir no story</button><button class="btn ghost" id="puCancel">Cancelar</button></div></div>
     <div class="pushwrap">
       <div class="pushstage"><canvas id="pushCv" width="1080" height="1920" aria-label="Prévia da notificação"></canvas>
-        <p class="small muted">Arraste as notificações para cima ou para baixo.</p><p class="small muted" style="opacity:.7">Versão 17/12 (3) · visual novo</p></div>
+        <p class="small muted">Arraste as notificações para cima ou para baixo.</p><p class="small muted" style="opacity:.7">Versão 17/12 (4)</p></div>
       <div class="panel pushpanel">
         <div class="seg" id="puMode" role="group" aria-label="Tipo"><button data-mode="uma" aria-pressed="true">Uma notificação</button><button data-mode="varias" aria-pressed="false">Várias notificações</button></div>
         <section class="sec"><h4>Pushes salvos</h4>
@@ -652,6 +652,7 @@ body.igopen{overflow:hidden}
           <label class="check"><input type="checkbox" id="puHead"> Mostrar o título em cima</label>
           <label class="field"><span>Texto do título</span><input type="text" id="puHeadText" maxlength="40"></label>
           <label class="check"><input type="checkbox" id="puClose"> Botão ✕ ao lado do título</label>
+          <label class="field"><span>Acabou de chegar (acima do título)</span><select id="puRecent"><option value="0">Nenhuma</option><option value="1">1 notificação</option><option value="2">2 notificações</option><option value="3">3 notificações</option></select></label>
           <label class="field"><span>Espaço entre as notificações (<b id="puGapV"></b>)</span><input type="range" id="puGap" min="2" max="24" step="0.5"></label></section>
         <section class="sec pu-varias" hidden><h4>Notificações</h4>
           <p class="small muted">De cima para baixo. "Bordinhas" são as camadas que o iPhone mostra embaixo quando tem várias do mesmo app.</p>
@@ -2849,7 +2850,8 @@ function renderPanel() {
       + `<div class="seg" id="pPuMode"><button data-mode="uma" aria-pressed="${!multi}">Uma notificação</button><button data-mode="varias" aria-pressed="${multi}">Várias</button></div>`
       + (multi ? sec('Central de Notificações', `<label class="check"><input type="checkbox" id="pPuHead" ${P.header ? 'checked' : ''}> Mostrar o título em cima</label>
           ${P.header ? `<label class="field"><span>Texto do título</span><input type="text" id="pPuHeadT" maxlength="40" value="${fv(P.headerText)}"></label>
-          <label class="check"><input type="checkbox" id="pPuClose" ${P.closeBtn ? 'checked' : ''}> Botão ✕ ao lado do título</label>` : ''}`)
+          <label class="check"><input type="checkbox" id="pPuClose" ${P.closeBtn ? 'checked' : ''}> Botão ✕ ao lado do título</label>
+          <label class="field"><span>Acabou de chegar (acima do título)</span><select id="pPuRecent">${[0, 1, 2, 3].filter(n => n < P.list.length).map(n => `<option value="${n}" ${(P.recent ?? 1) === n ? 'selected' : ''}>${n ? n + (n > 1 ? ' notificações' : ' notificação') : 'Nenhuma'}</option>`).join('')}</select></label>` : ''}`)
           + sec('Notificações', `<div class="pulist">${list}</div>${P.list.length < 12 ? '<button class="btn sm" id="pPuAdd">+ Notificação</button>' : ''}`, 'De cima para baixo. Use {nome} para o nome da influencer.')
         : sec('Notificação', card(P, 'm'), 'Use {nome} para o nome da influencer.'))
       + sec('Pushes salvos', `<div class="pchips" id="pPuSaved"></div><button class="btn sm" id="pPushSave">Salvar este push</button>`)
@@ -3025,7 +3027,7 @@ const PUSH_LIST_DEF = [
   { title: 'Ana', time: 'há 5m', message: 'Bora hoje à noite? 😄', badge: '3', iconId: null, stack: 2 },
   { title: 'Calendário', time: 'há 1h', message: 'Aniversário da Bia amanhã', badge: '', iconId: null, stack: 1 }];
 const PUSH_DEF = { title: 'Título', time: 'agora', message: 'Sua mensagem aqui', badge: '', vp: 75, blur: 15, gray: 20, ts: 15, ms: 15, bold: false, bgId: null, iconId: null, noBg: false,
-  mode: 'uma', list: PUSH_LIST_DEF, vpM: 15, gapPt: 9, header: true, headerText: 'Central de Notificações', closeBtn: true };
+  mode: 'uma', list: PUSH_LIST_DEF, vpM: 15, gapPt: 9, header: true, headerText: 'Central de Notificações', closeBtn: true, recent: 1 };
 const pushDefaults = () => JSON.parse(JSON.stringify(PUSH_DEF));
 var PUSH_EDIT = null;   // editando o push de um story (camada): { tplId, si, layerId, back, bgc }
 let PU = (() => { try { return { ...pushDefaults(), ...JSON.parse(localStorage.getItem('gs-push') || '{}') }; } catch (e) { return pushDefaults(); } })();
@@ -3074,11 +3076,17 @@ const STACK_DY = 8, STACK_DX = 12, HEAD_H = 48;
 function pushGroupLayout(P, topFix) {
   const head = P.header ? HEAD_H : 0;
   const cards = (P.list || []).map(it => ({ it, L: pushCardLayout(P, it, 0), st: clamp(Math.round(+it.stack || 0), 0, 2) }));
-  let h = head;
-  cards.forEach((c, i) => { if (i) h += P.gapPt; c.off = h; h += c.L.h + STACK_DY * c.st; });
+  // "acabou de chegar": as primeiras ficam acima da Central de Notificações, como no iPhone
+  const nr = head ? clamp(Math.round(+(P.recent ?? 1) || 0), 0, Math.max(0, cards.length - 1)) : 0;
+  let h = 0, headOff = 0;
+  cards.forEach((c, i) => {
+    if (i === nr && head) { if (i) h += P.gapPt + 4; headOff = h; h += head; }
+    else if (i) h += P.gapPt;
+    c.off = h; h += c.L.h + STACK_DY * c.st;
+  });
   const top = topFix ?? clamp(SCREEN_PT * P.vpM / 100, 8, Math.max(8, SCREEN_PT - h - 8));
   cards.forEach(c => c.L.y = top + c.off);
-  return { top, h, head, cards };
+  return { top, h, head, cards, headTop: top + headOff, nr };
 }
 let pushBgCache = { key: '', c: null };
 function pushBgCanvas(P, o) {
@@ -3194,7 +3202,7 @@ function drawPushHeader(ctx, P, bgc, top) {
 function drawPushBlock(ctx, P, bgc, o, topFix) {
   if (P.mode === 'varias') {
     const G = pushGroupLayout(P, topFix);
-    if (P.header) drawPushHeader(ctx, P, bgc, G.top);
+    if (P.header) drawPushHeader(ctx, P, bgc, G.headTop);
     G.cards.forEach(c => drawPushCard(ctx, P, c.it, c.L, bgc, o, c.st));
     return G;
   }
@@ -3209,7 +3217,7 @@ function drawPush(ctx, P, o = {}) {
   return out;
 }
 /* ---- push como camada de um story (editável; a foto de fundo do story aparece no vidro) ---- */
-const PUSH_KEYS = ['mode', 'title', 'time', 'message', 'badge', 'iconId', 'list', 'vp', 'vpM', 'gapPt', 'header', 'headerText', 'closeBtn', 'blur', 'gray', 'ts', 'ms', 'bold'];
+const PUSH_KEYS = ['mode', 'title', 'time', 'message', 'badge', 'iconId', 'list', 'vp', 'vpM', 'gapPt', 'header', 'headerText', 'closeBtn', 'recent', 'blur', 'gray', 'ts', 'ms', 'bold'];
 const pushProps = P => { const o = {}; PUSH_KEYS.forEach(k => { const v = P[k] ?? PUSH_DEF[k]; o[k] = v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; }); return o; };
 const pushIconIds = P => [P.iconId, ...(P.mode === 'varias' ? (P.list || []).map(i => i.iconId) : [])].filter(Boolean);
 function pushHeightPt(P) { return P.mode === 'varias' ? pushGroupLayout(P, 0).h : pushCardLayout(P, P, 0).h; }
@@ -3243,7 +3251,7 @@ function renderPush() {
     val('#puBlur', 'blur', '#puBlurV'); val('#puGray', 'gray', '#puGrayV'); val('#puTs', 'ts', '#puTsV'); val('#puMs', 'ms', '#puMsV');
     $('#puVp').value = PU[vpKey()]; $('#puVpV').textContent = PU[vpKey()];
     val('#puHeadText', 'headerText'); val('#puGap', 'gapPt', '#puGapV');
-    $('#puHead').checked = PU.header; $('#puClose').checked = PU.closeBtn;
+    $('#puHead').checked = PU.header; $('#puClose').checked = PU.closeBtn; $('#puRecent').value = String(PU.recent ?? 1); $('#puRecent').disabled = !PU.header;
     $('#puNoBg').checked = PU.noBg; $('#puBold').setAttribute('aria-pressed', String(PU.bold));
     document.querySelectorAll('#puMode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === (multi() ? 'varias' : 'uma'))));
     document.querySelectorAll('#v-push .pu-uma').forEach(e => e.hidden = multi());
@@ -3298,6 +3306,7 @@ function renderPush() {
   $('#puVp').oninput = e => { $('#puVpV').textContent = e.target.value; set(vpKey(), +e.target.value); };
   $('#puHead').onchange = e => { set('header', e.target.checked); fill(); };
   $('#puClose').onchange = e => set('closeBtn', e.target.checked);
+  $('#puRecent').onchange = e => set('recent', +e.target.value);
   $('#puNoBg').onchange = e => set('noBg', e.target.checked);
   $('#puBold').onclick = () => { set('bold', !PU.bold); $('#puBold').setAttribute('aria-pressed', String(PU.bold)); };
   $('#puBg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; PU.noBg = false; set('bgId', await saveImageFile(f)); fill(); };
@@ -3368,6 +3377,7 @@ function wirePushPanel(p, l) {
   if ($('#pPuHead')) $('#pPuHead').onchange = e => keep(() => { P.header = e.target.checked; });
   bind('pPuHeadT', t => { P.headerText = t.value; }); bind('pPuClose', t => { P.closeBtn = t.checked; }, 'change');
   bind('pPuBold', t => { P.bold = t.checked; }, 'change');
+  if ($('#pPuRecent')) $('#pPuRecent').onchange = e => keep(() => { P.recent = +e.target.value; });
   [['pPuBlur', 'blur'], ['pPuGray', 'gray'], ['pPuTs', 'ts'], ['pPuMs', 'ms'], ['pPuGap', 'gapPt']].forEach(([id, k]) => bind(id, t => { P[k] = +t.value; }));
   const fillSaved = async () => { const ps = await allPresets('push'), box = $('#pPuSaved'); if (!box) return;
     box.innerHTML = ps.length ? ps.map(x => `<span class="pchip"><button data-p="${x.id}" title="Usar este push">${esc(x.name)}</button></span>`).join('') : '<p class="small muted">Nenhum push salvo ainda.</p>';
