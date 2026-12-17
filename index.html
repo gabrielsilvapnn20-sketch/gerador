@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Schibsted+Grotesk:wght@400;500;600;700&family=Figtree:wght@400;500;600;700;800&family=Montserrat:wght@400;700;800&family=Poppins:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@700&family=Baloo+2:wght@800&family=Space+Mono:wght@400;700&family=Archivo+Black&family=Space+Grotesk:wght@500;600&family=Inter:opsz,wght@14..32,400..700&family=Bebas+Neue&family=Pacifico&family=Oswald:wght@500;600;700&family=Courier+Prime:wght@400;700&family=Yellowtail&family=Anton&display=swap">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('gs-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<meta name="theme-color" content="#0a0a0c">
 <script src="jszip.min.js"></script>
 <style>
 /* Estúdio de stories
@@ -16,27 +18,33 @@
    Títulos em Big Shoulders Display (estreita e alta, como o 9:16); interface em Schibsted Grotesk.
    No computador: menu lateral fixo. No celular: abas embaixo. O editor usa a tela toda. */
 :root{
-  --bg:#f3f1f7; --surface:#ffffff; --surface-2:#ebe7f2; --surface-3:#ddd7e8;
-  --fg:#1e1830; --muted:#6c6680; --line:#e0dbe9; --line-2:#cbc4d9; --field-line:#8b829e;
-  --accent:#d81f63; --accent-fg:#ffffff; --accent-soft:#fbe3ec; --accent-ink:#a3134a;
-  --seg-1:#ffb23e; --seg-2:#d81f63;
-  --danger:#c42018; --ok:#127046;
+  --bg:#f4f2ed; --surface:#ffffff; --surface-2:#ece9e2; --surface-3:#e0dcd3;
+  --fg:#121214; --muted:#66636d; --line:#e3dfd7; --line-2:#cfcac0; --field-line:#8a8690;
+  --accent:#cc3f0c; --accent-fg:#ffffff; --accent-soft:#fbe4d9; --accent-ink:#a3320a;
+  --lime:#4f8a00; --seg-1:#7cc400; --seg-2:#e8480f;
+  --hero:#121214; --hero-fg:#f5f3ef; --hero-shape:#ff5a1f;
+  --danger:#c42018; --ok:#3f7d00; --shadow:0 1px 2px rgba(18,18,20,.06),0 8px 24px rgba(18,18,20,.06);
   --f-display:"Big Shoulders Display", "Schibsted Grotesk", system-ui, sans-serif;
   --f-body:"Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --r-lg:18px; --r:14px; --r-sm:10px;
   --rail:236px;
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#14111c; --surface:#1d1828; --surface-2:#272135; --surface-3:#342c46;
-  --fg:#f2eef8; --muted:#a59cb8; --line:#2e2740; --line-2:#433a5a; --field-line:#776d92;
-  --accent:#ff4d8d; --accent-fg:#1a0b12; --accent-soft:#3a1a2b; --accent-ink:#ff86b1;
-  --danger:#ff7a6b; --ok:#5ed39a; color-scheme:dark } }
+/* tema: escuro (padrão), claro ou automático (segue o aparelho) */
+@media (prefers-color-scheme: dark){ :root[data-theme="auto"]{
+  --bg:#0a0a0c; --surface:#121215; --surface-2:#1b1b20; --surface-3:#25252c;
+  --fg:#f5f3ef; --muted:#9c99a6; --line:#232329; --line-2:#34343d; --field-line:#5a5964;
+  --accent:#ff5a1f; --accent-fg:#0a0a0c; --accent-soft:#2b160b; --accent-ink:#ff8a5c;
+  --lime:#c6f432; --seg-1:#c6f432; --seg-2:#ff5a1f;
+  --hero:#ff5a1f; --hero-fg:#0a0a0c; --hero-shape:#0a0a0c;
+  --danger:#ff6b5e; --ok:#b6f23a; --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 12px 32px rgba(0,0,0,.35); color-scheme:dark } }
 :root[data-theme="dark"]{
-  --bg:#14111c; --surface:#1d1828; --surface-2:#272135; --surface-3:#342c46;
-  --fg:#f2eef8; --muted:#a59cb8; --line:#2e2740; --line-2:#433a5a; --field-line:#776d92;
-  --accent:#ff4d8d; --accent-fg:#1a0b12; --accent-soft:#3a1a2b; --accent-ink:#ff86b1;
-  --danger:#ff7a6b; --ok:#5ed39a; color-scheme:dark }
+  --bg:#0a0a0c; --surface:#121215; --surface-2:#1b1b20; --surface-3:#25252c;
+  --fg:#f5f3ef; --muted:#9c99a6; --line:#232329; --line-2:#34343d; --field-line:#5a5964;
+  --accent:#ff5a1f; --accent-fg:#0a0a0c; --accent-soft:#2b160b; --accent-ink:#ff8a5c;
+  --lime:#c6f432; --seg-1:#c6f432; --seg-2:#ff5a1f;
+  --hero:#ff5a1f; --hero-fg:#0a0a0c; --hero-shape:#0a0a0c;
+  --danger:#ff6b5e; --ok:#b6f23a; --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 12px 32px rgba(0,0,0,.35); color-scheme:dark }
 
 [hidden]{display:none!important}
 *{box-sizing:border-box}
@@ -91,7 +99,7 @@ main{margin-left:var(--rail);padding:34px clamp(16px,4vw,48px) 80px;max-width:ca
 .btn.danger.solid{background:var(--danger);border-color:var(--danger);color:#fff}
 .btn.sm{min-height:38px;padding:0 12px;font-size:14px;border-radius:10px}
 .btn.icon{width:40px;min-height:40px;padding:0}
-.soon{opacity:.55}.soonb{display:inline-block;margin-left:8px;font:600 10px/1 var(--f-body);letter-spacing:.04em;text-transform:uppercase;padding:4px 6px;border-radius:6px;background:var(--surface-2);color:var(--muted);vertical-align:middle}
+.soon{opacity:.55}.navl .soon{white-space:nowrap;min-width:0;gap:10px;padding-right:8px}.rail .foot .row{flex-wrap:nowrap;gap:4px}.topbar .themebtn .tl{display:none}.topbar .themebtn{min-width:40px;padding:0 10px}.navl .soonb{font-size:8.5px;padding:3px 4px;margin-left:auto;flex:none}.soonb{display:inline-block;margin-left:8px;font:600 10px/1 var(--f-body);letter-spacing:.04em;text-transform:uppercase;padding:4px 6px;border-radius:6px;background:var(--surface-2);color:var(--muted);vertical-align:middle}
 .btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.full{width:100%}
@@ -132,6 +140,8 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .hero h1{font-size:clamp(2.8rem,7vw,5.2rem);max-width:12ch}
 .hero p{font-size:1.08rem;color:var(--muted);max-width:52ch}
 .creates{display:grid;grid-template-columns:1.25fr repeat(4,1fr);gap:12px}
+.create.soon{grid-column:1 / -1;flex-direction:row;align-items:center;gap:14px;padding:12px 16px;min-height:0;cursor:not-allowed}
+.create.soon .shape{margin:0;height:30px}.create.soon .shape i{width:18px;height:30px}.create.soon b{font-size:1.15rem;white-space:nowrap}
 .create{display:flex;flex-direction:column;gap:10px;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--fg);
   border-radius:var(--r-lg);padding:18px;cursor:pointer;font:inherit;min-height:168px;transition:border-color .15s,transform .15s}
 .create:hover{border-color:var(--fg)}
@@ -142,9 +152,10 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .create .shape i+i{opacity:.55} .create .shape i+i+i{opacity:.3}
 .create .shape.img i{width:46px;height:34px;border-radius:8px}
 .create .shape.cutshape i{border-style:dashed;background:repeating-conic-gradient(currentColor 0 25%,transparent 0 50%) 0 0/8px 8px;opacity:.55}
-.create.main{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.create.main{background:var(--hero);border-color:var(--hero);color:var(--hero-fg)}
+.create.main:hover{border-color:var(--hero-fg)}
 .create.main span{color:inherit;opacity:.72}
-.create.main .shape i{border-color:var(--accent)}
+.create.main .shape i{border-color:var(--hero-shape)}
 .shead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px}
 .shead h2{font-size:1.7rem}
 .recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,140px));gap:12px}
@@ -242,7 +253,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .cut-sm{display:none}
 .cut-stage{display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}
 .cut-stage{position:relative}
-.cutsel{position:absolute;border:2px dashed var(--accent);background:rgba(216,31,99,.15);pointer-events:none;border-radius:4px}
+.cutsel{position:absolute;border:2px dashed var(--accent);background:rgba(255,90,31,.15);pointer-events:none;border-radius:4px}
 .cutsel.keep{border-color:#12a150;background:rgba(18,161,80,.15)}
 .cutwrap{position:relative;display:block}
 .cutwrap #cutOv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;box-shadow:none}
@@ -553,12 +564,12 @@ body.igopen{overflow:hidden}
     <button data-view="gerar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 17c.8-2 2-3 3.5-3s2.7 1 3.5 3"/></svg>Gerar</button>
     <button data-view="push"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><rect x="8" y="6" width="8" height="4" rx="1.2"/></svg>Criar push</button>
     <button data-view="historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v6h16v-6"/><path d="M12 3v11"/><path d="m8 10 4 4 4-4"/></svg>Prontos</button>
-    <button data-view="remover" class="soon" title="Em desenvolvimento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 7.8 20 19M8.2 16.2 20 5"/></svg>Remover fundo<span class="soonb">Em breve</span></button>
+    <button data-view="remover" class="soon" title="Em desenvolvimento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 7.8 20 19M8.2 16.2 20 5"/></svg>Remover fundo<span class="soonb">Breve</span></button>
   </nav>
-  <div class="foot"><p class="cloudpill" id="cloudPill"></p><button class="btn sm ghost" id="btnHelp">Como usar</button></div>
+  <div class="foot"><p class="cloudpill" id="cloudPill"></p><div class="row"><button class="btn sm ghost" id="btnHelp">Como usar</button><button class="btn sm ghost themebtn" data-theme-btn aria-label="Trocar tema"></button></div></div>
 </aside>
 <header class="topbar"><a class="brand" href="#" data-go="modelos"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Estúdio</a>
-  <button class="btn sm ghost" id="btnHelp2">Como usar</button><button class="btn sm primary" data-new><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Criar</button></header>
+  <button class="btn sm ghost themebtn" data-theme-btn aria-label="Trocar tema"></button><button class="btn sm ghost" id="btnHelp2">Como usar</button><button class="btn sm primary" data-new><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Criar</button></header>
 
 <main>
   <!-- INÍCIO -->
@@ -624,7 +635,7 @@ body.igopen{overflow:hidden}
       <div class="row"><button class="btn primary" id="puApply">Inserir no story</button><button class="btn ghost" id="puCancel">Cancelar</button></div></div>
     <div class="pushwrap">
       <div class="pushstage"><canvas id="pushCv" width="1080" height="1920" aria-label="Prévia da notificação"></canvas>
-        <p class="small muted">Arraste as notificações para cima ou para baixo.</p><p class="small muted" style="opacity:.7">Versão 17/12 (2) · desfoque gradual</p></div>
+        <p class="small muted">Arraste as notificações para cima ou para baixo.</p><p class="small muted" style="opacity:.7">Versão 17/12 (3) · visual novo</p></div>
       <div class="panel pushpanel">
         <div class="seg" id="puMode" role="group" aria-label="Tipo"><button data-mode="uma" aria-pressed="true">Uma notificação</button><button data-mode="varias" aria-pressed="false">Várias notificações</button></div>
         <section class="sec"><h4>Pushes salvos</h4>
@@ -775,11 +786,14 @@ body.igopen{overflow:hidden}
     <li>O print entra igual ao arquivo enviado e fica travado. Para apagar o fundo preto, selecione o print e toque em <b>Sem fundo</b>. Em <b>Recortar</b> você separa ou apaga um pedaço.</li>
     <li><b>Quadro de foto:</b> toque em <b>Quadro</b> e em <b>Escolher a foto no print</b>. O app marca as fotos que achou no print e o quadro sai do tamanho da que você tocar. Ele fica preso ao print. Depois, em <b>Encaixar uma imagem</b>, envie a foto nova (pode ser até um print): o app acha a parte certa dela e recorta no tamanho do quadro.</li>
     <li><b>Story pronto vira modelo (em desenvolvimento, ainda trancado):</b> no Início ou no menu, toque em <b>Remover fundo</b> e envie o print ou o vídeo do story. O app tira a foto de fundo e mantém legendas, adesivos e setas. O app contorna os elementos que achou: toque em cada um que deve ficar (ou em <b>Marcar todas as sugestões</b> e desmarque o que não quer). O que não for escolhido sai. <b>Manter área</b> e os pincéis cuidam do que não foi sugerido. Ao gerar, você troca só a foto de fundo.</li>
-    <li><b>Vídeo:</b> onde dá para enviar imagem, dá para enviar a gravação de tela de um story (com música ou figurinha animada). Escolha o momento e ele vira imagem, sem o som.</li>
+    <li><b>Story em vídeo:</b> em <b>1. Fundo</b>, escolha <b>Vídeo</b> e envie o vídeo. Em <b>Intacto</b> ele sai exatamente igual ao arquivo, sem perder qualidade. Em <b>Com o que está por cima</b> o app regrava o vídeo com os textos, o push e a enquete por cima (com o som); demora o tempo do vídeo e a qualidade fica muito boa, mas não idêntica.</li>
+    <li><b>Print de vídeo:</b> onde dá para enviar imagem, dá para enviar a gravação de tela de um story. Escolha o momento e ele vira imagem, sem o som.</li>
     <li>Escreva <b>{nome}</b> nos textos onde entra o nome da influencer. As faixas azuis são as partes que o Instagram cobre.</li>
     <li><b>Texto como no Instagram:</b> ao adicionar um texto, ou com dois toques num texto, abre a tela do Instagram: escreva, escolha o estilo (Classic, Modern, Signature, Editor, Poster, Bubble, Deco, Squeeze, Typewriter, Strong, Meme, Elegant, Directional), a cor, o fundo (botão A) e o alinhamento, e use a barra da esquerda para o tamanho. No story, com dois dedos você aumenta, diminui e gira o texto, a imagem ou a enquete.</li>
     <li><b>Legenda na hora de gerar:</b> em <b>Gerar</b>, toque em ✎ embaixo do story (ou dois toques na legenda) para mudar o texto com os estilos do Instagram, e arraste a legenda para mudar de lugar. Isso vale só para as imagens daquela vez; o modelo salvo não muda. Se for um texto para usar de novo, toque em <b>Salvar como modelo novo</b>. Legenda que foi salva como imagem (print) não dá para editar: refaça ela como texto no editor.</li>
     <li><b>Criar push:</b> no menu, monte uma notificação no estilo do iPhone com o seu texto: fundo, ícone, título, tempo, mensagem e número no ícone, mais posição, desfoque, cinza e tamanhos. Arraste a notificação na prévia para subir ou descer. Marque <b>Só a notificação</b> para gerar uma camada transparente que vai por cima da foto de cada influencer, e use <b>Criar story com ela</b> para abrir no editor. Em <b>Várias notificações</b> você monta uma lista (com as bordinhas de quando há várias do mesmo app) e pode mostrar o título <b>Central de Notificações</b> com o botão ✕; tudo editável.</li>
+    <li><b>Push dentro da sequência:</b> no editor, toque em <b>Push</b>. Escolha montar um novo, usar o que está aberto no Criar push ou um dos <b>Pushes salvos</b>. Antes de inserir você muda qualquer texto e as notificações; depois é só tocar em <b>Inserir no story</b>. O push fica como camada: arraste para subir ou descer, e com dois toques volta a editar. Ao gerar, o vidro do push desfoca a foto de cada influencer e o {nome} é trocado.</li>
+    <li><b>Pushes salvos:</b> no Criar push, ou com o push selecionado no editor, toque em <b>Salvar nos pushes salvos</b> para usar de novo em outras sequências.</li>
     <li><b>Padrões:</b> com um texto ou enquete selecionado, toque em <b>Salvar como padrão</b> para guardar estilo, tamanho e posição. Depois toque no padrão para aplicar, ou em <b>Aplicar em vários…</b> para usar nesta sequência, nas que você escolher ou em todas, inclusive as já salvas. O selo de publicidade nunca muda, e a posição vai para o primeiro texto de cada story.</li>
   </ol>
   <h3>Guardar e organizar</h3>
@@ -789,6 +803,7 @@ body.igopen{overflow:hidden}
     <li>Na <b>Biblioteca</b> ficam as sequências, os stories e as imagens, separados em pastas. O botão de mais ações de cada item move, renomeia, duplica, baixa ou exclui.</li>
     <li><b>Enviar imagens</b> guarda prints e fotos na biblioteca. Depois é só usar em <b>Imagem</b> no editor ou tocar em <b>Criar story</b> na própria imagem.</li>
     <li>A biblioteca é da equipe: o que alguém salva aparece para todo mundo. Excluir também exclui para todos.</li>
+    <li><b>Tema:</b> o botão ao lado de <b>Como usar</b> troca entre escuro, claro e automático (segue o celular). Fica salvo neste aparelho.</li>
   </ol>
   <h3>Gerar para uma influencer</h3>
   <ol>
@@ -1293,7 +1308,7 @@ function drawStory(ctx, st, o) {
   if (st.refOnTop) drawRef();
   if (o.guides) drawSafe(ctx);
   if (o.selId) { const l = st.layers.find(x => x.id === o.selId); if (l) drawSel(ctx, l, o); }
-  if (o.snap) { ctx.strokeStyle = '#ff3d8b'; ctx.lineWidth = 3; ctx.setLineDash([]);
+  if (o.snap) { ctx.strokeStyle = '#ff5a1f'; ctx.lineWidth = 3; ctx.setLineDash([]);
     if (o.snap.x) { ctx.beginPath(); ctx.moveTo(540, 0); ctx.lineTo(540, H); ctx.stroke(); }
     if (o.snap.y) { ctx.beginPath(); ctx.moveTo(0, 960); ctx.lineTo(W, 960); ctx.stroke(); } }
   ctx.restore();
@@ -1317,9 +1332,9 @@ function drawLinkMark(ctx, l) {
 function drawSel(ctx, l, o) {
   const h = layerH(l, o.vals), hs = o.hs || 2;
   ctx.save(); ctx.translate(l.x, l.y); ctx.rotate((l.rot || 0) * Math.PI / 180);
-  ctx.strokeStyle = '#ff3d8b'; ctx.lineWidth = 2.5 * hs; ctx.setLineDash([10 * hs, 6 * hs]); ctx.strokeRect(-l.w / 2, -h / 2, l.w, h); ctx.setLineDash([]);
+  ctx.strokeStyle = '#ff5a1f'; ctx.lineWidth = 2.5 * hs; ctx.setLineDash([10 * hs, 6 * hs]); ctx.strokeRect(-l.w / 2, -h / 2, l.w, h); ctx.setLineDash([]);
   ctx.beginPath(); ctx.moveTo(0, -h / 2); ctx.lineTo(0, -h / 2 - 34 * hs); ctx.stroke();
-  const dot = (x, y, label) => { ctx.fillStyle = '#ff3d8b'; ctx.beginPath(); ctx.arc(x, y, 14 * hs, 0, Math.PI * 2); ctx.fill();
+  const dot = (x, y, label) => { ctx.fillStyle = '#ff5a1f'; ctx.beginPath(); ctx.arc(x, y, 14 * hs, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.font = `700 ${16 * hs}px Figtree, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, x, y + hs); };
   if (l.type === 'push') { ctx.restore(); return; }   // push: só arrastar para cima/baixo
   dot(l.w / 2, h / 2, '⤡'); dot(0, -h / 2 - 34 * hs, '↻'); dot(-l.w / 2, -h / 2, '✎');
@@ -1855,8 +1870,8 @@ function drawPickCands(ctx, hs) {
   E.pick.cands.forEach((c, k) => {
     const g = c.g; ctx.save(); ctx.translate(g.x, g.y); ctx.rotate((g.rot || 0) * Math.PI / 180);
     ctx.fillStyle = 'rgba(255,61,139,.18)'; rrect(ctx, -g.w / 2, -g.h / 2, g.w, g.h, g.radius); ctx.fill();
-    ctx.strokeStyle = '#ff3d8b'; ctx.lineWidth = 3 * hs; ctx.setLineDash([10 * hs, 6 * hs]); rrect(ctx, -g.w / 2, -g.h / 2, g.w, g.h, g.radius); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = '#ff3d8b'; ctx.beginPath(); ctx.arc(0, 0, 22 * hs, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ff5a1f'; ctx.lineWidth = 3 * hs; ctx.setLineDash([10 * hs, 6 * hs]); rrect(ctx, -g.w / 2, -g.h / 2, g.w, g.h, g.radius); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#ff5a1f'; ctx.beginPath(); ctx.arc(0, 0, 22 * hs, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.font = `800 ${22 * hs}px Figtree, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(k + 1), 0, hs);
     ctx.restore();
   });
@@ -4069,6 +4084,31 @@ async function seedExample() {
   await DB.put('templates', t);
   try { localStorage.setItem('gs-seeded', '1'); } catch (e) {}
 }
+// segundo exemplo (push dentro da sequência + enquete): entra uma vez por aparelho, não vai para a equipe
+async function seedExamplePush() {
+  let seeded = false; try { seeded = localStorage.getItem('gs-seeded-push') === '1'; } catch (e) {}
+  if (seeded) return;
+  try { localStorage.setItem('gs-seeded-push', '1'); } catch (e) {}
+  const c = document.createElement('canvas'); c.width = 900; c.height = 1600; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 900, 1600); g.addColorStop(0, '#f0b27a'); g.addColorStop(0.55, '#c0587e'); g.addColorStop(1, '#2c2140'); x.fillStyle = g; x.fillRect(0, 0, 900, 1600);
+  x.fillStyle = 'rgba(255,255,255,.22)'; x.beginPath(); x.arc(450, 640, 200, 0, 7); x.fill(); x.beginPath(); x.ellipse(450, 1260, 370, 410, 0, 0, 7); x.fill();
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9)), sampleId = uid();
+  await DB.put('images', { id: sampleId, blob });
+  const t = newTemplate('Exemplo · Push + enquete'); t.sampleImageId = sampleId; t.previewName = 'Ana'; t.example = true;
+  t.stories = [newStory(), newStory(), newStory()];
+  const P1 = { ...pushDefaults(), mode: 'uma', title: 'Mensagens', time: 'agora', message: '{nome}, chegou uma novidade pra você 👀', vp: 20 };
+  const P2 = { ...pushDefaults(), mode: 'varias', vpM: 21, list: [
+    { title: 'Lembrete', time: 'agora', message: 'Abrir o link dos stories da {nome}', badge: '', iconId: null, stack: 0 },
+    { title: 'Mensagens', time: 'há 2m', message: 'Já viu o que ela mostrou? 😍', badge: '2', iconId: null, stack: 1 },
+    { title: 'Calendário', time: 'há 1h', message: 'Hoje: dia de novidade', badge: '', iconId: null, stack: 0 }] };
+  const pl = P => ({ id: uid(), type: 'push', x: W / 2, y: Math.round((pushTopPt(P) + pushHeightPt(P) / 2) * PT), w: W, rot: 0, opacity: 1, p: pushProps(P) });
+  t.stories[0].layers.unshift(pl(P1));
+  t.stories[0].layers.push(textLayer({ text: 'Olha o que acabou de chegar 👀', y: 1250, size: 60 }));
+  t.stories[1].layers.unshift(pl(P2));
+  t.stories[1].layers.push(textLayer({ text: 'Eu também fiquei assim', bg: 'pill', bgColor: '#ffffff', color: '#6d1233', font: 'Poppins', weight: 600, size: 56, y: 1300 }));
+  t.stories[2].layers.push(textLayer({ text: 'E aí, vocês querem ver?', y: 900, size: 60 }), Object.assign(pollLayer(), { question: 'Mostro tudo amanhã?', options: ['Sim!', 'Quero agora'], y: 1180 }));
+  await DB.put('templates', t);
+}
 
 /* ---------------- API para integrar com outro app ---------------- */
 window.GeradorStories = {
@@ -4095,11 +4135,20 @@ window.addEventListener('error', e => { console.error(e.error || e.message); toa
 window.addEventListener('unhandledrejection', e => { if (e.reason && (e.reason.name === 'Cancelado' || e.reason.avisado)) { e.preventDefault(); return; } console.error(e.reason); toast('Algo deu errado. Recarregue a página e tente de novo.'); });
 function openHelp() { $('#help').hidden = false; $('.help-box').scrollTop = 0; $('#helpOk').focus({ preventScroll: true }); }
 $('#btnHelp').onclick = openHelp; $('#btnHelp2').onclick = openHelp;
+/* tema escuro / claro / automático */
+const THEMES = [['dark', '☾', 'Escuro'], ['light', '☀', 'Claro'], ['auto', '◐', 'Automático']];
+function paintThemeBtns() { const t = document.documentElement.dataset.theme || 'dark', k = THEMES.find(x => x[0] === t) || THEMES[0];
+  document.querySelectorAll('[data-theme-btn]').forEach(b => { b.innerHTML = `<span aria-hidden="true">${k[1]}</span><span class="tl"> ${k[2]}</span>`; b.title = 'Tema: ' + k[2] + ' (toque para trocar)'; });
+  const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.querySelector('meta[name=theme-color]').content = dark ? '#0a0a0c' : '#f4f2ed'; }
+document.querySelectorAll('[data-theme-btn]').forEach(b => b.onclick = () => { const t = document.documentElement.dataset.theme || 'dark', i = THEMES.findIndex(x => x[0] === t);
+  const n = THEMES[(i + 1) % THEMES.length][0]; document.documentElement.dataset.theme = n; try { localStorage.setItem('gs-theme', n); } catch (e) {} paintThemeBtns(); toast('Tema: ' + THEMES.find(x => x[0] === n)[2]); });
+paintThemeBtns();
 $('#helpOk').onclick = () => { $('#help').hidden = true; try { localStorage.setItem('gs-help', '1'); } catch (e) {} };
 $('#help').onclick = e => { if (e.target.id === 'help') $('#helpOk').click(); };
 (async () => { await DB.open(); show('modelos');
   // a nuvem sincroniza por trás; a tela não espera a internet. O exemplo só nasce se não houver nada nem na nuvem.
-  cloudSync().then(async () => { await seedExample(); renderTplList(); });
+  cloudSync().then(async () => { await seedExample(); await seedExamplePush(); renderTplList(); });
   let seen = false; try { seen = localStorage.getItem('gs-help') === '1'; } catch (e) {} if (!seen) openHelp(); document.fonts && document.fonts.ready.then(() => current === 'editor' && draw()); })();
 </script>
 </body>
