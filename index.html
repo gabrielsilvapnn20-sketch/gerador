@@ -106,7 +106,7 @@ main{margin-left:var(--rail);padding:34px clamp(16px,4vw,48px) 80px;max-width:ca
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .field>span{font-size:.85rem;font-weight:600;color:var(--muted)}
-input[type=text],input[type=url],input[type=number],input[type=search],select,textarea{width:100%;font:16px var(--f-body);color:var(--fg);background:var(--surface);
+input[type=text],input[type=url],input[type=tel],input[type=number],input[type=search],select,textarea{width:100%;font:16px var(--f-body);color:var(--fg);background:var(--surface);
   border:1px solid var(--field-line);border-radius:12px;padding:11px 14px;min-height:46px}
 input[type=search]{padding-left:40px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23888' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E") no-repeat 14px 50%}
 textarea{min-height:90px;resize:vertical}
@@ -307,6 +307,13 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .sheetlist button:hover{background:var(--surface-2)}
 .sheetlist button.danger{color:var(--danger)}
 .sheetlist button[aria-current="true"]{background:var(--accent-soft)}
+.wa-list{display:flex;flex-direction:column;gap:10px;max-height:44vh;overflow-y:auto;padding-right:4px}
+.wa-row{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:center}
+.wa-row img,.wa-row video{width:54px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;display:block;background:var(--surface-2)}
+.wa-row .field{margin:0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.chips button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:600 .85rem var(--f-body);padding:8px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.chips button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:46vh;overflow-y:auto}
 .pickgrid button{border:1px solid var(--line);background:repeating-conic-gradient(var(--surface-2) 0 25%,var(--surface) 0 50%) 0 0/14px 14px;border-radius:10px;padding:0;cursor:pointer;overflow:hidden;aspect-ratio:3/4}
 .pickgrid button:hover{border-color:var(--fg)}
@@ -421,7 +428,11 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;max-width:calc(100% - 32px);box-shadow:0 12px 30px rgba(0,0,0,.25)}
 .busy{position:fixed;inset:0;background:rgba(14,8,28,.5);z-index:55;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:1.05rem;padding:20px;text-align:center;backdrop-filter:blur(2px)}
 
-@media (max-width:1180px){ .editor{grid-template-columns:200px minmax(0,1fr)} .editor .side{grid-column:1 / -1} .creates{grid-template-columns:1fr 1fr} .create.main{grid-column:1 / -1} }
+@media (min-width:861px){
+  body[data-view="editor"] .stage,body[data-view="editor"] .strip,body[data-view="editor"] .side{position:sticky;top:12px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+  body[data-view="editor"] .strip,body[data-view="editor"] .side{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:4px}
+}
+@media (max-width:1180px){ .editor{grid-template-columns:150px minmax(0,1fr) 310px} .sthumb{flex-direction:column;align-items:flex-start;gap:4px} .creates{grid-template-columns:1fr 1fr} .create.main{grid-column:1 / -1} }
 #propPanel.flash{box-shadow:0 0 0 3px var(--accent)}
 .ednav{display:none}
 
@@ -709,13 +720,13 @@ body.igopen{overflow:hidden}
       <div class="stage">
         <div class="toolbar">
           <div class="tgroup" id="tAdd"><span class="label">Adicionar</span><div class="row">
+            <button class="btn sm" id="addPush">Push</button>
             <button class="btn sm" id="addText">Texto</button>
             <button class="btn sm" id="addImg">Imagem</button><input type="file" id="inLayerImg" accept="image/*,video/*" hidden>
             <button class="btn sm" id="addPoll">Enquete</button>
             <button class="btn sm" id="addFrame">Quadro de foto</button>
             <button class="btn sm" id="addLink">Lugar do link</button>
-            <button class="btn sm" id="addTpl">Modelo pronto</button>
-            <button class="btn sm" id="addPush">Push</button></div></div>
+            <button class="btn sm" id="addTpl">Modelo pronto</button></div></div>
           <div class="tgroup"><span class="label">Mostrar no editor</span><div class="row">
             <button class="btn sm on" id="tgRef" aria-pressed="true">Molde</button>
             <button class="btn sm on" id="tgSafe" aria-pressed="true">Áreas seguras</button></div></div>
@@ -765,7 +776,8 @@ body.igopen{overflow:hidden}
       <span class="label">Imagens prontas</span>
       <p class="small muted" id="gPrepInfo">Também ficam em Prontos, para baixar de novo depois.</p>
       <div class="row">
-        <button class="btn primary" id="gShare" hidden>Compartilhar</button>
+        <button class="btn primary" id="gWa" hidden>Enviar pelo WhatsApp</button>
+        <button class="btn" id="gShare" hidden>Compartilhar</button>
         <button class="btn" id="gZip" hidden>Baixar tudo (.zip)</button>
       </div>
       <div class="outs" id="gOuts"></div>
@@ -796,7 +808,9 @@ body.igopen{overflow:hidden}
     <li>No editor, cada story tem 3 passos: <b>1. Fundo</b> (foto da influencer ou imagem fixa), <b>2. Print por cima</b> e <b>3. Adicionar</b> (texto, imagem, enquete, quadro de foto, lugar do link).</li>
     <li>Dá para ter vários prints no mesmo story (ex.: legenda e enquete em prints separados): use <b>＋ Adicionar outro print neste story</b>, ou envie vários e escolha <b>Todos neste story</b>. Cada um anda sozinho.</li>
     <li>O print entra igual ao arquivo enviado e fica travado. Para apagar o fundo preto, selecione o print e toque em <b>Sem fundo</b>. Em <b>Recortar</b> você separa ou apaga um pedaço.</li>
-    <li><b>Quadro de foto:</b> toque em <b>Quadro</b> e em <b>Escolher a foto no print</b>. O app marca as fotos que achou no print e o quadro sai do tamanho da que você tocar. Ele fica preso ao print. Depois, em <b>Encaixar uma imagem</b>, envie a foto nova (pode ser até um print): o app acha a parte certa dela e recorta no tamanho do quadro.</li>
+    <li><b>Quadro de foto:</b> toque em <b>Quadro</b> e em <b>Escolher a foto no print</b>. O app marca as fotos que achou no print e o quadro sai do tamanho da que você tocar. Ele fica preso ao print. Depois, em <b>Escolher foto</b>, pegue uma imagem das pastas da biblioteca ou envie do aparelho (pode ser até um print): o app acha a parte certa dela e recorta no tamanho do quadro.</li>
+    <li><b>Salvar:</b> escolha a pasta da influenciadora (ou crie uma com o nome dela). As fotos de fundo da sequência ficam guardadas na pasta.</li>
+    <li><b>WhatsApp:</b> depois de gerar, toque em <b>Enviar pelo WhatsApp</b>. Escreva a legenda de cada story ("posta esse primeiro"…) e mande tudo de uma vez ou um por um. As legendas e o número dela ficam salvos para a próxima vez.</li>
     <li><b>Story pronto vira modelo (em desenvolvimento, ainda trancado):</b> no Início ou no menu, toque em <b>Remover fundo</b> e envie o print ou o vídeo do story. O app tira a foto de fundo e mantém legendas, adesivos e setas. O app contorna os elementos que achou: toque em cada um que deve ficar (ou em <b>Marcar todas as sugestões</b> e desmarque o que não quer). O que não for escolhido sai. <b>Manter área</b> e os pincéis cuidam do que não foi sugerido. Ao gerar, você troca só a foto de fundo.</li>
     <li><b>Story em vídeo:</b> em <b>1. Fundo</b>, escolha <b>Vídeo</b> e envie o vídeo. Em <b>Intacto</b> ele sai exatamente igual ao arquivo, sem perder qualidade. Em <b>Com o que está por cima</b> o app regrava o vídeo com os textos, o push e a enquete por cima (com o som); demora o tempo do vídeo e a qualidade fica muito boa, mas não idêntica.</li>
     <li><b>Print de vídeo:</b> onde dá para enviar imagem, dá para enviar a gravação de tela de um story. Escolha o momento e ele vira imagem, sem o som.</li>
@@ -1700,7 +1714,7 @@ async function renderRecent() {
     const r = document.createElement('button'); r.className = 'rc';
     r.innerHTML = `<img alt=""><b>${esc(title)}</b><span>${h.fileIds.length} ${h.fileIds.length === 1 ? 'imagem' : 'imagens'}, ${dateBR(h.date)}</span>`;
     DB.get('images', h.fileIds[0].imageId).then(rec => { if (rec) r.querySelector('img').src = URL.createObjectURL(rec.blob); });
-    r.onclick = async () => showFiles(title, await entryFiles(h), `${slug(title)}_stories.zip`, h.kind === 'camadas');
+    r.onclick = async () => showFiles(title, await entryFiles(h), `${slug(title)}_stories.zip`, h.kind === 'camadas', undefined, h.templateId ? await DB.get('templates', h.templateId) : null, h.nome);
     box.appendChild(r);
   }
 }
@@ -2443,23 +2457,31 @@ $('#addTpl').onclick = () => addFromTemplate();
 $('#addPoll').onclick = () => { pushUndo(true); const l = pollLayer(); curStory().layers.push(l); E.sel = l.id; changed(); renderPanel(); renderLayers(); afterAdd(); };
 $('#inLayerImg').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) addImageFile(f); };
 /* imagem no editor: da biblioteca ou do aparelho (e já guarda na biblioteca) */
-async function openImagePicker() {
-  const as = await allAssets();
-  $('#dlT').textContent = 'Adicionar imagem';
+/* o: { title, onPick(imageId), tpl (mostra "Usar um modelo pronto") } */
+async function openImagePicker(o = {}) {
+  const as = await allAssets(), fs = await allFolders(), onPick = o.onPick || addImageId;
+  const used = fs.filter(f => as.some(a => a.folderId === f.id));
+  let fd = E.tpl && E.tpl.folderId && used.some(f => f.id === E.tpl.folderId) ? E.tpl.folderId : '';
+  $('#dlT').textContent = o.title || 'Adicionar imagem';
   $('#dlBody').innerHTML = `<div class="grid2"><label class="btn primary filebtn">Enviar do aparelho<input type="file" id="ipFile" accept="image/*,video/*"></label>
-    <button class="btn" id="ipTpl">Usar um modelo pronto</button></div>
+    ${o.tpl === false ? '' : '<button class="btn" id="ipTpl">Usar um modelo pronto</button>'}</div>
     <label class="check"><input type="checkbox" id="ipKeep" checked> Guardar também na biblioteca</label>
-    ${as.length ? `<div class="field"><span>Da biblioteca</span>${as.length > 8 ? '<input type="search" id="ipQ" placeholder="Buscar imagem" aria-label="Buscar imagem">' : ''}<div class="pickgrid" id="ipGrid"></div></div>`
+    ${as.length ? `<div class="field"><span>Da biblioteca</span>
+      ${used.length ? `<div class="chips" id="ipFd"><button data-f="" aria-pressed="${!fd}">Todas</button>${used.map(f => `<button data-f="${f.id}" aria-pressed="${f.id === fd}">📁 ${esc(f.name)}</button>`).join('')}</div>` : ''}
+      ${as.length > 8 ? '<input type="search" id="ipQ" placeholder="Buscar imagem" aria-label="Buscar imagem">' : ''}<div class="pickgrid" id="ipGrid"></div></div>`
       : '<p class="small muted">Sua biblioteca ainda não tem imagens. As que você enviar aqui ficam guardadas nela.</p>'}`;
   $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
-  const fill = (q = '') => { const g = $('#ipGrid'); if (!g) return; g.innerHTML = '';
-    as.filter(a => !q || a.name.toLowerCase().includes(q)).forEach(a => { const b = document.createElement('button'); b.title = a.name; b.setAttribute('aria-label', a.name);
+  let q = '';
+  const fill = () => { const g = $('#ipGrid'); if (!g) return; g.innerHTML = '';
+    as.filter(a => (!fd || a.folderId === fd) && (!q || a.name.toLowerCase().includes(q))).forEach(a => { const b = document.createElement('button'); b.title = a.name; b.setAttribute('aria-label', a.name);
       b.innerHTML = '<img alt="">'; loadImg(a.imageId).then(i => { if (i) b.querySelector('img').src = i.src; });
-      b.onclick = () => { $('#dlModal').hidden = true; addImageId(a.imageId); }; g.appendChild(b); }); };
-  fill(); if ($('#ipQ')) $('#ipQ').oninput = e => fill(e.target.value.trim().toLowerCase());
-  $('#ipTpl').onclick = () => { $('#dlModal').hidden = true; addFromTemplate(); };
+      b.onclick = () => { $('#dlModal').hidden = true; onPick(a.imageId); }; g.appendChild(b); }); };
+  fill(); if ($('#ipQ')) $('#ipQ').oninput = e => { q = e.target.value.trim().toLowerCase(); fill(); };
+  document.querySelectorAll('#ipFd button').forEach(b => b.onclick = () => { fd = b.dataset.f;
+    document.querySelectorAll('#ipFd button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); fill(); });
+  if ($('#ipTpl')) $('#ipTpl').onclick = () => { $('#dlModal').hidden = true; addFromTemplate(); };
   $('#ipFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; const keep = $('#ipKeep').checked; $('#dlModal').hidden = true;
-    if (keep) { const [a] = await addAssets([f], E.tpl.folderId || null); addImageId(a.imageId); } else addImageFile(f); };
+    if (keep) { const [a] = await addAssets([f], (E.tpl && E.tpl.folderId) || null); onPick(a.imageId); } else onPick(await saveImageFile(f)); };
 }
 $('#addImg').onclick = () => openImagePicker();
 async function addImageFile(f) { addImageId(await saveImageFile(f)); }
@@ -2785,6 +2807,7 @@ function renderPanel() {
           <button id="mFoto" aria-pressed="${!pronta && !video}">Foto da influencer</button>
           <button id="mPronta" aria-pressed="${pronta}">Imagem fixa</button>
           <button id="mVideo" aria-pressed="${video}">Vídeo</button></div>
+        <button class="btn sm" data-add="addPush">📲 Push (notificação) neste story</button>
         ${video ? `<label class="btn sm ${st.videoId ? '' : 'primary'} filebtn">${st.videoId ? 'Trocar' : 'Enviar'} vídeo<input type="file" id="inVid" accept="video/*"></label>
           ${st.videoId ? `<p class="small muted">${esc(st.videoName || 'Vídeo')}${st.videoDur ? ` · ${Math.round(st.videoDur)} s` : ''}${st.videoMB ? ` · ${st.videoMB} MB` : ''}</p>
           <div class="seg" id="vOut"><button data-v="0" aria-pressed="${!st.videoText}">Intacto</button><button data-v="1" aria-pressed="${!!st.videoText}">Com o que está por cima</button></div>
@@ -2804,8 +2827,7 @@ function renderPanel() {
           <button class="btn sm" data-add="addPoll">Enquete</button>
           <button class="btn sm" data-add="addFrame">Quadro</button>
           <button class="btn sm" data-add="addLink">Link</button>
-          <button class="btn sm" data-add="addTpl">Modelo pronto</button>
-          <button class="btn sm" data-add="addPush">Push</button></div>`)}
+          <button class="btn sm" data-add="addTpl">Modelo pronto</button></div>`)}
       ${more('opcoes', 'Mais opções', `<label class="field"><span>Nome de teste para {nome}</span><input type="text" id="pvName" value="${esc(E.tpl.previewName || '')}"></label>
         <div class="field"><span>Molde de referência (não sai na imagem)</span>
         <div class="row"><label class="btn sm filebtn">${st.refImageId ? 'Trocar' : 'Enviar'} molde<input type="file" id="inRef" accept="image/*,video/*"></label>
@@ -2890,31 +2912,27 @@ function renderPanel() {
     bind('pOp', t => l.opacity = +t.value);
   } else if (l.type === 'frame') {
     const z = (l.fit || DEF_FIT).zoom;
-    p.innerHTML = head('Quadro de foto', 'Fica em cima da foto antiga do print. A foto nova é recortada sozinha.')
-      + (printLayers().length ? sec('Encaixe', `${l.anchor && curStory().layers.some(x => x.id === l.anchor.id) ? `<p class="note">📌 Preso ao print: anda, cresce e gira junto com ele.</p>
-          <button class="btn sm" id="fUnpin">Soltar do print</button>` : ''}
-        <button class="btn sm" id="fRefit">👆 Encaixar numa foto do print</button>`) : '')
-      + sec('Imagem do quadro', `<label class="btn sm primary filebtn">✨ ${l.imageId ? 'Encaixar outra imagem' : 'Encaixar uma imagem'}<input type="file" id="fImg" accept="image/*,video/*"></label>
-        ${l.imageId ? '<button class="btn sm" id="fEdit">Ajustar a imagem no quadro</button>' : ''}
+    p.innerHTML = head('Quadro de foto', 'A foto que você escolher é recortada e encaixada sozinha.')
+      + sec('Foto do quadro', `<div class="grid2"><button class="btn sm primary" id="fPick">${l.imageId ? 'Trocar foto' : 'Escolher foto'}</button>
+        ${l.imageId ? '<button class="btn sm" id="fEdit">Ajustar</button>' : ''}</div>
         <label class="check"><input type="checkbox" id="fInf" ${l.useInfluencer ? 'checked' : ''}> Usar a foto da influencer</label>
-        <label class="check"><input type="checkbox" id="fSlot" ${l.slot ? 'checked' : ''}> Poder trocar a foto na hora de gerar</label>`,
-        'Envie qualquer imagem, até um print: o app acha a foto dentro dela e recorta no tamanho do quadro.')
-      + sec('Enquadrar', `<button class="btn sm ${E.fitMode ? 'on' : ''}" id="fFit">${E.fitMode ? '✓ Arraste a foto. Toque aqui para sair' : 'Mover a foto dentro do quadro'}</button>
-        <label class="field"><span>Zoom da foto</span><input type="range" id="fZoom" min="1" max="8" step="0.01" value="${z}"></label>`)
-      + more('formato', 'Tamanho padrão, cantos e nome', `<label class="field"><span>Nome do quadro (aparece na tela Gerar)</span><input type="text" id="fLabel" value="${esc(l.label || '')}"></label>
+        <label class="check"><input type="checkbox" id="fSlot" ${l.slot ? 'checked' : ''}> Poder trocar a foto na hora de gerar</label>`)
+      + more('formato', 'Mais opções do quadro', `<label class="field"><span>Zoom da foto</span><input type="range" id="fZoom" min="1" max="8" step="0.01" value="${z}"></label>
+        <button class="btn sm ${E.fitMode ? 'on' : ''}" id="fFit">${E.fitMode ? '✓ Arraste a foto. Toque aqui para sair' : 'Mover a foto com o dedo'}</button>
+        ${printLayers().length ? '<button class="btn sm" id="fRefit">Escolher outra foto do print para cobrir</button>' : ''}
+        <label class="field"><span>Nome do quadro (aparece na tela Gerar)</span><input type="text" id="fLabel" value="${esc(l.label || '')}"></label>
         <button class="btn sm" id="fDef">Usar este tamanho nos próximos quadros</button>
         <label class="field"><span>Cantos arredondados</span><input type="range" id="fRad" min="0" max="200" step="1" value="${l.radius || 0}"></label>${rot}`)
       + acts;
     const fi = () => img(frameImgId(l, edO()));
     $('#fLabel').oninput = e => { l.label = e.target.value; changed(); renderLayersSoon(); };
     const applyFrame = (id, fit) => { pushUndo(true); l.imageId = id; l.fit = fit; l.useInfluencer = false; changed(); renderPanel(); toast('Imagem encaixada no quadro'); };
-    $('#fImg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; openFrameEditor({ l, imageId: await saveImageFile(f), onApply: applyFrame }); };
+    $('#fPick').onclick = () => openImagePicker({ title: 'Foto do quadro', tpl: false, onPick: id => openFrameEditor({ l, imageId: id, onApply: applyFrame }) });
     if ($('#fEdit')) $('#fEdit').onclick = () => openFrameEditor({ l, imageId: l.imageId, fit: l.fit || DEF_FIT, onApply: applyFrame });
     bind('fInf', t => { l.useInfluencer = t.checked; l.fit = { ...DEF_FIT }; }, 'change');
     bind('fSlot', t => l.slot = t.checked, 'change');
     $('#fFit').onclick = () => { E.fitMode = !E.fitMode; renderPanel(); };
     if ($('#fRefit')) $('#fRefit').onclick = () => startPick(l.id);
-    if ($('#fUnpin')) $('#fUnpin').onclick = () => { pushUndo(true); delete l.anchor; changed(); renderPanel(); toast('Quadro solto: agora ele não acompanha o print'); };
     bind('fZoom', t => { l.fit ||= { ...DEF_FIT }; l.fit.zoom = +t.value; clampFit(fi(), l, l.fit); });
     bind('fRad', t => l.radius = +t.value);
     $('#fDef').onclick = () => { const d = { w: Math.round(l.w), h: Math.round(l.h), radius: l.radius || 0 }; E.tpl.frameDefault = d;
@@ -3794,14 +3812,14 @@ async function generateFiles(tpl, opts) {
     if (st.mode === 'video' && !opts.transparent) {   // vídeo: o arquivo original, ou regravado com o que está por cima
       const vb = await getMediaBlob(st.videoId); if (!vb) throw new Error(`Falta o vídeo do story ${i + 1}`);
       const blob = st.videoText ? await renderVideoStory(st, vb, { adj: a, frames: a.frames, vals: v }, opts.onProgress) : vb;
-      out.push({ name: `${num}_${base}.${videoExt(blob)}`, blob }); continue;
+      out.push({ name: `${num}_${base}.${videoExt(blob)}`, blob, sid: st.id }); continue;
     }
     const photoId = opts.sample ? (st.sampleImageId || tpl.sampleImageId) : (a.photoId || opts.photoId || st.sampleImageId || tpl.sampleImageId);
     await Promise.all(storyImageIds(st, [photoId, ...Object.values(a.frames || {}).map(f => f.imageId)]).map(loadImg)); await fontsFor(st, v);
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     drawStory(c.getContext('2d'), st, { photoId, adj: a, frames: a.frames, vals: v, guides: false, showRef: false, editor: false, transparent: !!opts.transparent });
     const blob = await new Promise(r => c.toBlob(r, 'image/png')); c.width = c.height = 1;
-    out.push({ name: `${num}_${base}.png`, blob });
+    out.push({ name: `${num}_${base}.png`, blob, sid: st.id });
   }
   return out;
 }
@@ -3827,7 +3845,7 @@ function renderOuts() {
   $('#gPrep').textContent = has ? 'Gerar de novo' : 'Gerar e salvar imagens'; updPrep();
   if (has) $('#gZip').classList.toggle('primary', !canShareFiles(G.files.map(f => new File([f.blob], f.name, { type: f.blob.type || 'image/png' }))));
   const files = has ? G.files.map(f => new File([f.blob], f.name, { type: f.blob.type || 'image/png' })) : [];
-  $('#gShare').hidden = !(has && canShareFiles(files));
+  $('#gShare').hidden = !(has && canShareFiles(files)); $('#gWa').hidden = !has;
   if (!has) return;
   G.files.forEach(f => {
     const d = document.createElement('div'); d.className = 'out';
@@ -3840,6 +3858,60 @@ $('#gShare').onclick = async () => {
   try { await navigator.share({ files }); } catch (e) { if (e.name !== 'AbortError') toast('O compartilhamento não abriu. Use Baixar.'); }
 };
 $('#gZip').onclick = () => zipFiles(G.files, `${slug(G.nome)}_stories.zip`);
+$('#gWa').onclick = () => openWhats(G.tpl, G.files, G.nome.trim());
+
+/* ---------------- enviar pelo WhatsApp ----------------
+   Manda a sequência na ordem, com uma legenda em cada story ("posta esse primeiro..."). As legendas ficam salvas
+   no modelo (tpl.wa), então quem usar a sequência depois já encontra tudo escrito. O número fica na pasta da influenciadora. */
+const WA_INTRO = 'Oi, {nome}! Seguem os stories na ordem certinha 👇';
+const waDefault = (k, n) => n === 1 ? 'Posta esse story' : k === 0 ? 'Posta esse primeiro' : k === n - 1 ? 'Por último, esse' : 'Em seguida, esse';
+const waPhone = v => { let d = String(v || '').replace(/\D/g, ''); if (d.length === 10 || d.length === 11) d = '55' + d; return d; };
+const waName = (k, msg, f) => `${k + 1} - ${(msg || 'story').replace(/[\\/:*?"<>|\n\r]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60)}.${(f.name.match(/\.([a-z0-9]+)$/i) || [, 'png'])[1]}`;
+async function openWhats(tpl, files, nome) {
+  if (!files || !files.length) { toast('Gere as imagens primeiro.'); return; }
+  files = files.map(f => f.sid ? f : Object.assign({}, f, { sid: (tpl.stories[parseInt(f.name, 10) - 1] || {}).id }));   // arquivos antigos: o número do nome diz o story
+  const n = files.length, wa = tpl.wa || {}, msgs = wa.msgs || {};
+  const folder = tpl.folderId ? (await allFolders()).find(f => f.id === tpl.folderId) : null;
+  const urls = files.map(f => URL.createObjectURL(f.blob)); nome = nome || (folder && folder.name) || '';
+  $('#dlT').textContent = 'Enviar pelo WhatsApp';
+  $('#dlBody').innerHTML = `<label class="field"><span>Mensagem de abertura ({nome} vira o nome dela)</span><textarea id="waIntro" rows="2">${esc(wa.intro || WA_INTRO)}</textarea></label>
+    <div class="wa-list">${files.map((f, k) => `<div class="wa-row">${mediaTag(urls[k], f)}<label class="field"><span>Legenda do story ${k + 1}</span>
+      <input type="text" data-wa="${k}" value="${esc(msgs[f.sid] ?? waDefault(k, n))}"></label></div>`).join('')}</div>
+    <label class="field"><span>WhatsApp da influenciadora (opcional)</span><input type="tel" id="waTel" inputmode="tel" placeholder="Ex.: 11 91234-5678" value="${esc(folder && folder.phone || '')}"></label>
+    <label class="check"><input type="checkbox" id="waKeep" checked> Salvar estas legendas na sequência (a equipe usa da próxima vez)</label>
+    <div class="grid2"><button class="btn primary" id="waAll">Tudo de uma vez</button><button class="btn" id="waOne">Um por um</button></div>
+    <p class="small muted" id="waTip">De uma vez: vão todos os stories e uma mensagem com a ordem. Um por um: cada story vai com a sua legenda (você escolhe a conversa a cada envio).</p>
+    <div class="grid2"><button class="btn sm" id="waZip">Baixar tudo (.zip)</button><button class="btn sm" id="waOpen">Abrir a conversa</button></div>`;
+  $('#dlModal').hidden = false;
+  $('#dlClose').onclick = () => { $('#dlModal').hidden = true; urls.forEach(u => URL.revokeObjectURL(u)); };
+  const cap = k => $(`[data-wa="${k}"]`).value.trim();
+  const intro = () => (nome ? fill($('#waIntro').value.trim(), { nome, link: '' }) : $('#waIntro').value.replace(/,?\s*\{nome\}/gi, '')).trim();
+  const text = () => [intro(), files.map((f, k) => `${k + 1}. ${cap(k) || 'story ' + (k + 1)}`).join('\n')].filter(Boolean).join('\n\n');
+  const asFiles = () => files.map((f, k) => new File([f.blob], waName(k, cap(k), f), { type: f.blob.type || 'image/png' }));
+  const keep = async () => {
+    if ($('#waKeep').checked) { const t = await DB.get('templates', tpl.id);
+      if (t) { const m = Object.assign({}, (t.wa || {}).msgs); files.forEach((f, k) => { if (f.sid) m[f.sid] = cap(k); });
+        t.wa = { intro: $('#waIntro').value.trim(), msgs: m }; t.updatedAt = Date.now(); tpl.wa = t.wa; await DB.put('templates', t);
+        if (E.tpl && E.tpl.id === t.id) { E.tpl.wa = t.wa; E.tpl.updatedAt = t.updatedAt; } } }
+    const tel = waPhone($('#waTel').value);
+    if (folder && tel !== (folder.phone || '')) { folder.phone = tel; folder.updatedAt = Date.now(); await DB.put('folders', folder); }
+    return tel;
+  };
+  const openChat = tel => window.open(`https://wa.me/${tel}?text=${encodeURIComponent(text())}`, '_blank');
+  const share = async data => { try { await navigator.share(data); return true; } catch (e) { if (e.name !== 'AbortError') toast('O WhatsApp não abriu por aqui. Use Baixar tudo e Abrir a conversa.'); return false; } };
+  const can = canShareFiles(asFiles());
+  if (!can) { $('#waAll').hidden = $('#waOne').hidden = true; $('#waZip').classList.add('primary');
+    $('#waTip').textContent = 'Neste navegador não dá para mandar os arquivos direto. Baixe o .zip, abra a conversa (a mensagem já vai escrita) e anexe os arquivos como documento.'; }
+  $('#waAll').onclick = async () => { const tel = await keep(); const fl = asFiles();
+    if (await share({ files: fl, text: text() })) toast('Enviado. Confira a ordem na conversa.'); else if (tel) openChat(tel); };
+  let step = 0;
+  $('#waOne').onclick = async () => { if (step === 0) await keep();
+    const f = asFiles()[step]; await share({ files: [f], text: cap(step) });
+    step = (step + 1) % n; $('#waOne').textContent = step ? `Enviar o ${step + 1} de ${n}` : 'Um por um';
+    if (!step) toast('Todos os stories foram enviados.'); };
+  $('#waZip').onclick = async () => { await keep(); zipFiles(files.map((f, k) => ({ name: waName(k, cap(k), f), blob: f.blob })), `${slug(nome || tpl.name)}_stories.zip`); };
+  $('#waOpen').onclick = async () => { const tel = await keep(); try { await navigator.clipboard.writeText(text()); } catch (e) {} openChat(tel); };
+}
 
 /* ---------------- salvos: modelos + imagens prontas guardadas ---------------- */
 async function saveEntry(h, files) {
@@ -3856,10 +3928,11 @@ async function zipFiles(files, name) {
   download(await z.generateAsync({ type: 'blob' }), name);
 }
 /* janela com as imagens prontas: compartilhar, baixar tudo ou uma a uma */
-function showFiles(title, files, zipName, transparent, folderId) {
+function showFiles(title, files, zipName, transparent, folderId, tpl, nome) {
   const fl = files.map(f => new File([f.blob], f.name, { type: f.blob.type || 'image/png' })), urls = [];
   $('#dlT').textContent = title;
   $('#dlBody').innerHTML = `<p class="small muted">Também ficam em <b>Prontos</b>, para baixar de novo depois.</p>
+    ${tpl && !transparent ? '<button class="btn primary" id="dlWa">Enviar pelo WhatsApp</button>' : ''}
     <button class="btn" id="dlLib">Guardar na biblioteca como imagens</button>
     <div class="grid2">${canShareFiles(fl) ? '<button class="btn primary" id="dlShare">Compartilhar / salvar na galeria</button>' : ''}
     <button class="btn ${canShareFiles(fl) ? '' : 'primary'}" id="dlZip">Baixar tudo (.zip)</button></div>
@@ -3868,6 +3941,7 @@ function showFiles(title, files, zipName, transparent, folderId) {
   $('#dlModal').hidden = false;
   if ($('#dlShare')) $('#dlShare').onclick = async () => { try { await navigator.share({ files: fl }); } catch (e) { if (e.name !== 'AbortError') toast('O compartilhamento não abriu. Use Baixar.'); } };
   $('#dlZip').onclick = () => zipFiles(files, zipName);
+  if ($('#dlWa')) $('#dlWa').onclick = () => { urls.forEach(u => URL.revokeObjectURL(u)); openWhats(tpl, files, nome || ''); };
   $('#dlLib').onclick = async () => {
     const ids = []; for (const f of files) { if (isVidBlob(f.blob)) continue; const id = uid(); await DB.put('images', { id, blob: f.blob }); loaded.set(id, await blobToImage(f.blob)); ids.push({ imageId: id, name: f.name }); }
     await addAssets(ids, folderId ?? null); $('#dlLib').disabled = true; $('#dlLib').textContent = 'Guardadas na biblioteca';
@@ -3892,7 +3966,7 @@ function openDownload(tpl) {
       const base = slug(tpl.name) + (transparent ? '_camadas' : '');
       const files = await generateFiles(tpl, { nome: tpl.previewName || 'Ana', link: '', sample: true, transparent, base, adj: {}, only, onProgress: t => busyMsg(t) });
       await saveEntry({ kind: transparent ? 'camadas' : 'modelo', templateId: tpl.id, templateName: tpl.name, nome: '' }, files);
-      showFiles(transparent ? 'Camadas prontas' : 'Stories prontos', files, base + '.zip', transparent, tpl.folderId || null);
+      showFiles(transparent ? 'Camadas prontas' : 'Stories prontos', files, base + '.zip', transparent, tpl.folderId || null, tpl, '');
     } catch (e) { console.error(e); toast('Não consegui gerar as imagens.'); }
     finally { $('#busy').hidden = true; }
   });
@@ -3902,20 +3976,40 @@ function cloneTpl(t, name) {
   n.stories.forEach(s => { s.id = uid(); remapIds(s.layers); }); return n;
 }
 /* salvar o modelo com nome: guarda prints, textos, enquetes e quadros; depois é só pôr a foto de fundo */
+/* fotos de fundo usadas na sequência (foto de teste da influencer e imagens fixas), para guardar na pasta dela */
+const tplBgIds = t => [...new Set(t.stories.map(st => st.mode === 'pronta' ? st.bgImageId : st.mode === 'video' ? null : st.sampleImageId || t.sampleImageId).filter(Boolean))];
+async function keepBgsInFolder(t, folderId) {
+  if (!folderId) return 0;
+  const have = new Set((await allAssets()).filter(a => a.folderId === folderId).map(a => a.imageId));
+  const ids = tplBgIds(t).filter(id => !have.has(id)).map((imageId, k) => ({ imageId, name: `${t.name} · fundo ${k + 1}` }));
+  if (ids.length) await addAssets(ids, folderId);
+  return ids.length;
+}
 $('#edSave').onclick = async () => {
-  await saveNow(); const fs = await allFolders();
+  await saveNow(); const fs = await allFolders(), bgs = tplBgIds(E.tpl).length;
   $('#dlT').textContent = 'Salvar';
   $('#dlBody').innerHTML = `<label class="field"><span>Nome</span><input type="text" id="svName" value="${esc(E.tpl.name)}"></label>
-    <label class="field"><span>Pasta</span><select id="svFolder"><option value="">Sem pasta</option>${fs.map(f => `<option value="${f.id}" ${f.id === E.tpl.folderId ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>
-    <p class="small muted">Guarda os prints, textos, enquetes e quadros${E.tpl.stories.length > 1 ? ` dos ${E.tpl.stories.length} stories` : ''}. Para usar com uma influencer, é só trocar a foto em <b>Gerar</b>.</p>
+    <label class="field"><span>Pasta da influenciadora</span><select id="svFolder"><option value="">Sem pasta</option>${fs.map(f => `<option value="${f.id}" ${f.id === E.tpl.folderId ? 'selected' : ''}>📁 ${esc(f.name)}</option>`).join('')}
+      <option value="+">＋ Criar pasta nova…</option></select></label>
+    <label class="field" id="svNewW" hidden><span>Nome da influenciadora (vira o nome da pasta)</span><input type="text" id="svNew" placeholder="Ex.: Ana Souza" autocomplete="off"></label>
+    ${bgs ? `<label class="check"><input type="checkbox" id="svBgs" checked> Guardar na pasta ${bgs > 1 ? `as ${bgs} fotos de fundo` : 'a foto de fundo'} desta sequência</label>` : ''}
     <div class="grid2"><button class="btn primary" id="svOk">Salvar</button><button class="btn" id="svCopy">Salvar como novo</button></div>`;
   $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
-  const nm = () => $('#svName').value.trim() || 'Sem nome', fd = () => $('#svFolder').value || null;
-  $('#svOk').onclick = async () => { E.tpl.name = nm(); E.tpl.folderId = fd(); $('#edName').value = E.tpl.name; E.tpl.updatedAt = Date.now(); await saveNow(); $('#dlModal').hidden = true; toast(`"${E.tpl.name}" salvo`); };
-  $('#svCopy').onclick = async () => {
-    const n = cloneTpl(E.tpl, nm() === E.tpl.name ? nm() + ' (cópia)' : nm()); n.folderId = fd(); await DB.put('templates', n);
-    $('#dlModal').hidden = true; await openEditor(n.id); toast(`"${n.name}" criado como novo`);
-  };
+  if (!E.tpl.folderId && fs.length === 0) { $('#svFolder').value = '+'; $('#svNewW').hidden = false; }
+  $('#svFolder').onchange = () => { $('#svNewW').hidden = $('#svFolder').value !== '+'; if ($('#svFolder').value === '+') $('#svNew').focus(); };
+  const nm = () => $('#svName').value.trim() || 'Sem nome';
+  const fd = async () => { const v = $('#svFolder').value; if (v !== '+') return v || null;
+    const n = $('#svNew').value.trim(); if (!n) return undefined;
+    const ex = fs.find(f => f.name.trim().toLowerCase() === n.toLowerCase()); if (ex) return ex.id;
+    const f = { id: uid(), name: n, createdAt: Date.now(), updatedAt: Date.now() }; await DB.put('folders', f); return f.id; };
+  const finish = async (t, verb) => { const k = $('#svBgs') && $('#svBgs').checked ? await keepBgsInFolder(t, t.folderId) : 0;
+    const f = t.folderId && (await allFolders()).find(x => x.id === t.folderId);
+    $('#dlModal').hidden = true; toast(`"${t.name}" ${verb}${f ? ` na pasta ${f.name}` : ''}${k ? ` com ${k > 1 ? k + ' fotos' : 'a foto'} de fundo` : ''}`); };
+  const go = async copy => { const f = await fd(); if (f === undefined) { toast('Escreva o nome da influenciadora.'); $('#svNew').focus(); return; }
+    if (!copy) { E.tpl.name = nm(); E.tpl.folderId = f; $('#edName').value = E.tpl.name; E.tpl.updatedAt = Date.now(); await saveNow(); await finish(E.tpl, 'salvo'); return; }
+    const n = cloneTpl(E.tpl, nm() === E.tpl.name ? nm() + ' (cópia)' : nm()); n.folderId = f; await DB.put('templates', n);
+    await finish(n, 'criado como novo'); await openEditor(n.id); };
+  $('#svOk').onclick = () => go(false); $('#svCopy').onclick = () => go(true);
 };
 $('#edDl').onclick = async () => { await saveNow(); openDownload(E.tpl); };
 
@@ -3942,7 +4036,7 @@ async function renderHist() {
       i.src = URL.createObjectURL(rec.blob) + (vid ? '#t=0.1' : ''); th.appendChild(i); });
     else if (t) { const st = t.stories[0], a = h.adj?.[st.id], c = document.createElement('canvas'); th.appendChild(c); c.width = 216; c.height = 384;
       const dr = () => { const x = c.getContext('2d'); x.setTransform(216 / W, 0, 0, 384 / H, 0, 0); drawStory(x, st, { photoId: a?.photoId || h.photoId, adj: a, vals: { nome: h.nome, link: h.link }, redraw: dr }); }; dr(); }
-    if (r.querySelector('[data-a=v]')) r.querySelector('[data-a=v]').onclick = async () => showFiles(title, await entryFiles(h), `${slug(title)}_stories.zip`, h.kind === 'camadas');
+    if (r.querySelector('[data-a=v]')) r.querySelector('[data-a=v]').onclick = async () => showFiles(title, await entryFiles(h), `${slug(title)}_stories.zip`, h.kind === 'camadas', undefined, t, h.nome);
     if (r.querySelector('[data-a=o]')) r.querySelector('[data-a=o]').onclick = () => { Object.assign(G, { tpl: null, tplId: h.templateId, nome: h.nome, link: h.link || '', photoId: h.photoId, adj: JSON.parse(JSON.stringify(h.adj || {})), files: null, extra: h.extra, skip: new Set() }); show('gerar'); };
     r.querySelector('[data-a=d]').onclick = async () => {
       if (!await ask(`Excluir "${title}" de Prontos?`)) return;
