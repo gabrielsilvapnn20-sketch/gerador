@@ -4068,20 +4068,20 @@ async function cloudSync() {
     const r = await fetch(`${CLOUD}?a=list`, { cache: 'no-store', signal: ac.signal }).finally(() => clearTimeout(to)); if (!r.ok) throw 0;
     const d = await r.json(); if (!d || !Array.isArray(d.templates)) throw 0;
     cloudOK = true; lastSync = Date.now();
-    const open = current === 'editor' && E.tpl ? E.tpl.id : null;
+    const open = current === 'editor' && E.tpl ? E.tpl.id : null; let ch = false;
     for (const [store, k] of Object.entries(COLS)) {
       if (!Array.isArray(d[k.list])) { CLOUD_SEM.add(store); continue; }   // servidor antigo: não envia para não travar a fila
       CLOUD_SEM.delete(store);
       const remote = d[k.list] || [], del = new Set(d[k.del] || []), local = await DB.all(store);
-      for (const l of local) if (del.has(l.id) && l.id !== open) await DB.del(store, l.id, true);
+      for (const l of local) if (del.has(l.id) && l.id !== open) { await DB.del(store, l.id, true); ch = true; }
       for (const t of remote) { const l = local.find(x => x.id === t.id);
-        if (t.id !== open && (!l || (t.updatedAt || 0) > (l.updatedAt || 0))) await DB.put(store, t, true); }
+        if (t.id !== open && (!l || (t.updatedAt || 0) > (l.updatedAt || 0))) { await DB.put(store, t, true); ch = true; } }
       for (const l of local) {
         if (store === 'templates' && !l.example && l.name === 'Exemplo · Indicação em 3 stories' && !remote.some(x => x.id === l.id)) { l.example = true; await DB.put(store, l, true); }   // exemplo antigo do aparelho
         if (del.has(l.id) || l.example) continue; const t = remote.find(x => x.id === l.id);
         if (!t || (l.updatedAt || 0) > (t.updatedAt || 0)) queuePush(store, l.id); }
     }
-    return true;
+    return ch ? 'novo' : true;
   } catch (e) { cloudOK = false; return false; }
   finally { showCloud(); }
 }
@@ -4097,9 +4097,16 @@ function showCloud() {
   if (current === 'editor' && cloudOK && E.tpl) $('#edSaved').textContent = busy ? 'Salvando…' : SYNC.err ? 'Só neste aparelho' : 'Salvo para a equipe';
 }
 // voltar para o app (trocar de aba) traz o que os outros salvaram
-document.addEventListener('visibilitychange', async () => {
-  if (document.visibilityState === 'visible' && cloudOK && Date.now() - lastSync > 20000) { await cloudSync(); renderTplList(); }
-});
+// sem conexão na abertura: tenta de novo sozinho (antes ficava "só neste aparelho" até recarregar a página)
+let syncing = null;
+async function resync(force) {
+  if (syncing || document.visibilityState !== 'visible') return;
+  if (!force && cloudOK && Date.now() - lastSync < 20000) return;
+  syncing = cloudSync().then(ok => { if (ok === 'novo') renderTplList(); }).finally(() => { syncing = null; });
+}
+document.addEventListener('visibilitychange', () => resync());
+addEventListener('online', () => resync(true));
+setInterval(() => resync(cloudOK === false), 30000);   // a cada 30 s traz o que a equipe salvou e reenvia o que ficou no aparelho
 
 /* ---------------- exemplo inicial ---------------- */
 async function seedExample() {
