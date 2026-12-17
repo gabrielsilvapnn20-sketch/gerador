@@ -347,11 +347,6 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .igs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .igs button{min-height:44px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);border-radius:10px;font-size:16px;cursor:pointer;padding:4px 6px}
 .igs button:hover{border-color:var(--fg)}
-.igs button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
-.swpick{width:32px;height:32px;border-radius:50%;overflow:hidden;border:2px dashed var(--field-line);position:relative;cursor:pointer;
-  background:conic-gradient(#f44,#fd0,#4d4,#0cf,#44f,#f4f,#f44)}
-.swpick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .ph-row{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .icons{display:flex;gap:6px}
 .icons .btn{min-width:42px;padding:0 10px}
@@ -603,7 +598,6 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
             <button class="btn sm" id="addText">Texto</button>
             <button class="btn sm" id="addImg">Imagem</button><input type="file" id="inLayerImg" accept="image/*,video/*" hidden>
             <button class="btn sm" id="addPoll">Enquete</button>
-            <button class="btn sm" id="addPush">Notificação</button>
             <button class="btn sm" id="addFrame">Quadro de foto</button>
             <button class="btn sm" id="addLink">Lugar do link</button>
             <button class="btn sm" id="addTpl">Modelo pronto</button></div></div>
@@ -688,7 +682,6 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
     <li><b>Quadro de foto:</b> toque em <b>Quadro</b> e em <b>Escolher a foto no print</b>. O app marca as fotos que achou no print e o quadro sai do tamanho da que você tocar. Ele fica preso ao print. Depois, em <b>Encaixar uma imagem</b>, envie a foto nova (pode ser até um print): o app acha a parte certa dela e recorta no tamanho do quadro.</li>
     <li><b>Story pronto vira modelo:</b> no Início ou no menu, toque em <b>Remover fundo</b> e envie o print ou o vídeo do story. O app tira a foto de fundo e mantém legendas, adesivos e setas. O app contorna os elementos que achou: toque em cada um que deve ficar (ou em <b>Marcar todas as sugestões</b> e desmarque o que não quer). O que não for escolhido sai. <b>Manter área</b> e os pincéis cuidam do que não foi sugerido. Ao gerar, você troca só a foto de fundo.</li>
     <li><b>Vídeo:</b> onde dá para enviar imagem, dá para enviar a gravação de tela de um story (com música ou figurinha animada). Escolha o momento e ele vira imagem, sem o som.</li>
-    <li><b>Notificação:</b> em <b>3. Adicionar → Notificação</b> você cria uma notificação de celular (push) com ícone, título, mensagem e horário, e arrasta para onde quiser.</li>
     <li>Escreva <b>{nome}</b> nos textos onde entra o nome da influencer. As faixas azuis são as partes que o Instagram cobre.</li>
   </ol>
   <h3>Guardar e organizar</h3>
@@ -781,16 +774,6 @@ const IG_STYLES = [
   ['Forte', { font: 'Anton', weight: 400, italic: true, upper: true, bg: 'none', shadow: true, glow: false, lineHeight: 1.1 }],
   ['Elegante c/ faixa', { font: 'Source Serif 4', weight: 400, italic: false, upper: false, bg: 'block', bgColor: '#6d1233', bgOpacity: 1, color: '#ffffff', shadow: false, glow: false, lineHeight: 1.22 }]
 ];
-/* fontes do Instagram (as mesmas do botão Aa dos stories, com fontes livres parecidas) */
-const IG_FONTS = [
-  ['Clássica', { font: 'Figtree', weight: 600, italic: false, upper: false, glow: false, lineHeight: 1.2 }],
-  ['Moderna', { font: 'Oswald', weight: 600, italic: false, upper: true, glow: false, lineHeight: 1.15 }],
-  ['Neon', { font: 'Yellowtail', weight: 400, italic: false, upper: false, glow: true, lineHeight: 1.2 }],
-  ['Máquina de escrever', { font: 'Courier Prime', weight: 700, italic: false, upper: false, glow: false, lineHeight: 1.25 }],
-  ['Forte', { font: 'Anton', weight: 400, italic: true, upper: true, glow: false, lineHeight: 1.1 }],
-  ['Elegante', { font: 'Source Serif 4', weight: 400, italic: false, upper: false, glow: false, lineHeight: 1.22 }]
-];
-const lumOf = h => { const n = parseInt((h || '#000').slice(1), 16); return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
 const IG_COLORS = ['#ffffff', '#000000', '#3897f0', '#70c050', '#fdcb5c', '#fd8d32', '#ed4956', '#d10869', '#a307ba', '#6d1233'];
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-5);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -1019,11 +1002,6 @@ function pollLayer() {
   return { id: uid(), type: 'poll', style: 'lista', question: 'Qual você prefere?', options: ['Opção 1', 'Opção 2'], x: 540, y: 1150, w: 640, rot: 0, opacity: 1, guideOnly: false };
 }
 function linkLayer() { return { id: uid(), type: 'link', x: 540, y: 1480, w: 560, h: 140, rot: 0 }; }
-/* notificação push (como a do celular na tela de bloqueio) */
-function pushLayer() {
-  return { id: uid(), type: 'push', title: 'Transferência recebida', body: 'Você recebeu uma transferência de R$ 150,00 de {nome}.', time: 'agora',
-    iconId: null, iconColor: '#820ad1', iconText: 'nu', theme: 'dark', x: 540, y: 620, w: 980, rot: 0, opacity: 1 };
-}
 function newStory(mode = 'foto') {
   return { id: uid(), mode, bgImageId: null, refImageId: null, refOpacity: 0.5, refOnTop: false, layers: [publiLayer()] };
 }
@@ -1061,36 +1039,7 @@ function layoutText(l, vals) {
   const widths = lines.map(s => mctx.measureText(s).width);
   return { lines, widths, lineH, padX, padY, h: lines.length * lineH + padY * 2 };
 }
-function layerH(l, vals) { return l.type === 'text' ? layoutText(l, vals).h : l.type === 'poll' ? pollLayout(l, vals).h : l.type === 'push' ? pushLayout(l, vals).h : l.h; }
-function pushLayout(l, vals) {
-  const u = l.w / 980, pad = 30 * u, ic = 92 * u, tx = pad + ic + 26 * u, tw = l.w - tx - pad, ts = 38 * u, bs = 34 * u, lh = bs * 1.28;
-  mctx.font = `400 ${bs}px ${PF}`;
-  let lines = wrapLines(fill(l.body || '', vals), tw); if (lines.length > 4) { lines = lines.slice(0, 4); lines[3] = lines[3].replace(/\s*\S*$/, '') + '…'; }
-  const textH = ts * 1.25 + (lines.length ? 6 * u + lines.length * lh : 0);
-  return { u, pad, ic, tx, tw, ts, bs, lh, lines, h: pad * 2 + Math.max(ic, textH) };
-}
-function drawPush(ctx, l, vals, redraw) {
-  if (redraw && document.fonts && !document.fonts.check('600 20px Figtree')) document.fonts.load('600 20px Figtree').then(redraw).catch(() => {});
-  const L = pushLayout(l, vals), u = L.u, x0 = -l.w / 2, y0 = -L.h / 2, dark = l.theme !== 'light';
-  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 24 * u; ctx.shadowOffsetY = 4 * u;
-  ctx.fillStyle = dark ? 'rgba(38,38,44,.72)' : 'rgba(246,246,248,.86)'; rrect(ctx, x0, y0, l.w, L.h, 44 * u); ctx.fill(); ctx.restore();
-  // ícone do app
-  const ix = x0 + L.pad, iy = y0 + L.pad, ico = l.iconId ? img(l.iconId, redraw) : null;
-  ctx.save(); rrect(ctx, ix, iy, L.ic, L.ic, 22 * u); ctx.clip();
-  if (ico) { const k = Math.max(L.ic / ico.naturalWidth, L.ic / ico.naturalHeight); drawImg(ctx, ico, ix + (L.ic - ico.naturalWidth * k) / 2, iy + (L.ic - ico.naturalHeight * k) / 2, ico.naturalWidth * k, ico.naturalHeight * k, { redraw }); }
-  else { ctx.fillStyle = l.iconColor || '#820ad1'; ctx.fillRect(ix, iy, L.ic, L.ic);
-    const t = (l.iconText || '').slice(0, 3); if (t) { ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = `700 ${fitFont(t, 700, L.ic * 0.46, L.ic * 0.78)}px ${PF}`; ctx.fillText(t, ix + L.ic / 2, iy + L.ic / 2 + u); } }
-  ctx.restore();
-  // título, horário e texto
-  const fg = dark ? '#ffffff' : '#111111', mu = dark ? 'rgba(255,255,255,.62)' : 'rgba(0,0,0,.45)', tx = x0 + L.tx;
-  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'right'; ctx.font = `400 ${30 * u}px ${PF}`; ctx.fillStyle = mu;
-  const tm = fill(l.time || '', vals), tmW = tm ? ctx.measureText(tm).width + 16 * u : 0; if (tm) ctx.fillText(tm, x0 + l.w - L.pad, y0 + L.pad + L.ts);
-  ctx.textAlign = 'left'; ctx.fillStyle = fg;
-  const title = fill(l.title || '', vals); ctx.font = `600 ${fitFont(title, 600, L.ts, L.tw - tmW)}px ${PF}`; ctx.fillText(title, tx, y0 + L.pad + L.ts);
-  ctx.font = `400 ${L.bs}px ${PF}`; ctx.fillStyle = dark ? 'rgba(255,255,255,.9)' : '#1c1c1e';
-  L.lines.forEach((ln, i) => ctx.fillText(ln, tx, y0 + L.pad + L.ts * 1.25 + 6 * u + L.lh * (i + 0.8)));
-}
+function layerH(l, vals) { return l.type === 'text' ? layoutText(l, vals).h : l.type === 'poll' ? pollLayout(l, vals).h : l.h; }
 
 /* enquete no estilo do Instagram: lista de opções ou Sim/Não */
 const PF = 'Figtree, system-ui, sans-serif';
@@ -1204,7 +1153,6 @@ function drawStory(ctx, st, o) {
     if (l.type === 'image') { const i = img(l.imageId, o.redraw); if (i) drawPrint(ctx, l, i, o); }
     else if (l.type === 'frame') drawFrame(ctx, l, o);
     else if (l.type === 'poll') { if (l.guideOnly) ctx.globalAlpha *= 0.75; drawPoll(ctx, l, o.vals, o.redraw); }
-    else if (l.type === 'push') drawPush(ctx, l, o.vals, o.redraw);
     else drawText(ctx, l, o.vals, o.redraw);
     ctx.restore();
   }
@@ -1266,12 +1214,12 @@ function drawFrame(ctx, l, o) {
   }
 }
 function storyImageIds(st, extra = []) {
-  return [st.mode === 'pronta' ? st.bgImageId : null, ...st.layers.filter(l => l.type === 'image' || l.type === 'frame').map(l => l.imageId), ...st.layers.filter(l => l.type === 'push').map(l => l.iconId), ...extra].filter(Boolean);
+  return [st.mode === 'pronta' ? st.bgImageId : null, ...st.layers.filter(l => l.type === 'image' || l.type === 'frame').map(l => l.imageId), ...extra].filter(Boolean);
 }
 async function fontsFor(st, vals) {
   if (!document.fonts) return;
   await Promise.all(st.layers.filter(l => l.type === 'text').map(l => document.fonts.load(fontStr(l), fill(l.text, vals) || 'A').catch(() => {})));
-  if (st.layers.some(l => l.type === 'poll' || l.type === 'push')) await Promise.all(['800', '600'].map(w => document.fonts.load(`${w} 40px Figtree`).catch(() => {})));
+  if (st.layers.some(l => l.type === 'poll')) await Promise.all(['800', '600'].map(w => document.fonts.load(`${w} 40px Figtree`).catch(() => {})));
 }
 function thumb(canvas, st, tpl, extra = {}) {
   canvas.width = 216; canvas.height = 384;
@@ -1726,7 +1674,7 @@ function frameDefault() {
   try { const d = JSON.parse(localStorage.getItem('gs-frame') || 'null'); if (d && d.w) return d; } catch (e) {}
   return { w: 300, h: 420, radius: 24 };
 }
-$('#addText').onclick = () => { pushUndo(true); const l = textLayer(Object.assign({ text: 'Toque para editar', size: 72, bg: 'none', shadow: true }, IG_FONTS[0][1], { color: '#ffffff' })); curStory().layers.push(l); E.sel = l.id; changed(); renderPanel(); renderLayers(); afterAdd(); };
+$('#addText').onclick = () => { pushUndo(true); const l = textLayer(Object.assign({ text: 'Toque para editar', size: 72 }, IG_STYLES[0][1], { color: '#ffffff' })); curStory().layers.push(l); E.sel = l.id; changed(); renderPanel(); renderLayers(); afterAdd(); };
 function newFrame(o = {}) {
   const n = curStory().layers.filter(x => x.type === 'frame').length + 1, fd = frameDefault();
   return Object.assign({ id: uid(), type: 'frame', label: 'Quadro ' + n, x: 540, y: 960, w: fd.w, h: fd.h, rot: 0, radius: fd.radius ?? 24, imageId: null, fit: { ...DEF_FIT }, slot: true, useInfluencer: false }, o);
@@ -2315,7 +2263,6 @@ $('#addLink').onclick = () => {
   renderPanel(); renderLayers(); draw(); afterAdd();
 };
 $('#addTpl').onclick = () => addFromTemplate();
-$('#addPush').onclick = () => { pushUndo(true); const l = pushLayer(); curStory().layers.push(l); E.sel = l.id; changed(); renderPanel(); renderLayers(); afterAdd(); };
 $('#addPoll').onclick = () => { pushUndo(true); const l = pollLayer(); curStory().layers.push(l); E.sel = l.id; changed(); renderPanel(); renderLayers(); afterAdd(); };
 $('#inLayerImg').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) addImageFile(f); };
 /* imagem no editor: da biblioteca ou do aparelho (e já guarda na biblioteca) */
@@ -2416,7 +2363,7 @@ cv.addEventListener('pointermove', e => {
     else {
       const k = Math.max(0.05, Math.hypot(p.x - l.x, p.y - l.y) / d.d0);
       if (l.type === 'image') { l.w = Math.max(20, o.w * k); l.h = Math.max(20, o.h * k); }
-      else if (l.type === 'poll' || l.type === 'push') l.w = Math.round(clamp(o.w * k, 240, 1080));
+      else if (l.type === 'poll') l.w = Math.round(clamp(o.w * k, 240, 1080));
       else { l.size = Math.round(clamp(o.size * k, l.protected ? 24 : 12, 400)); l.w = Math.max(80, Math.round(o.w * k)); }
     }
   } else if (d.mode === 'rotate') {
@@ -2450,7 +2397,6 @@ function layerName(l) {
   if (l.type === 'link') return ['LINK', 'Lugar do adesivo de link'];
   if (l.type === 'frame') return ['QUADRO', l.label || 'Quadro de foto'];
   if (l.type === 'poll') return ['ENQ', (l.question || '').split('\n')[0] || 'Enquete'];
-  if (l.type === 'push') return ['PUSH', l.title || 'Notificação'];
   if (l.type === 'image') { const ovs = l.overlay ? curStory().layers.filter(x => x.overlay) : [];
     return [l.overlay ? 'PRINT' : 'IMG', (l.overlay ? 'Print' + (ovs.length > 1 ? ' ' + (ovs.indexOf(l) + 1) : '') : 'Imagem') + (l.locked ? ' 🔒' : '')]; }
   return [l.protected ? 'PUBLI' : 'TEXTO', (l.text || '').split('\n')[0] || '(vazio)'];
@@ -2507,7 +2453,6 @@ function renderPanel() {
           <button class="btn sm" data-add="addText">Texto</button>
           <button class="btn sm" data-add="addImg">Imagem</button>
           <button class="btn sm" data-add="addPoll">Enquete</button>
-          <button class="btn sm" data-add="addPush">Notificação</button>
           <button class="btn sm" data-add="addFrame">Quadro</button>
           <button class="btn sm" data-add="addLink">Link</button>
           <button class="btn sm" data-add="addTpl">Modelo pronto</button></div>`)}
@@ -2555,24 +2500,6 @@ function renderPanel() {
       <button class="btn sm danger" id="pDel" ${l.protected ? 'disabled' : ''}>Excluir</button><button class="btn sm primary" id="pDone">Pronto</button></div>`;
   if (l.type === 'link') {
     p.innerHTML = head('Lugar do adesivo de link', 'Só um guia para a influencer. Não sai na imagem.') + acts;
-  } else if (l.type === 'push') {
-    p.innerHTML = head('Notificação')
-      + sec('Texto', `<label class="field"><span>Título</span><input type="text" id="nTitle" value="${esc(l.title || '')}"></label>
-        <label class="field"><span>Mensagem</span><textarea id="nBody" style="min-height:70px">${esc(l.body || '')}</textarea></label>
-        <label class="field"><span>Horário</span><input type="text" id="nTime" value="${esc(l.time || '')}" placeholder="agora, há 3m, 10:27"></label>`, 'Use {nome} para o nome da influencer.')
-      + sec('Ícone do app', `<div class="grid2"><label class="btn sm filebtn">${l.iconId ? 'Trocar imagem' : 'Usar imagem'}<input type="file" id="nIcon" accept="image/*,video/*"></label>
-        ${l.iconId ? '<button class="btn sm" id="nIconRm">Tirar imagem</button>' : `<label class="field"><span class="sr">Letras do ícone</span><input type="text" id="nIconT" value="${esc(l.iconText || '')}" maxlength="3" aria-label="Letras do ícone" placeholder="nu"></label>`}</div>
-        ${l.iconId ? '' : `<div class="sw" id="nIconC">${['#820ad1', '#ff7a00', '#00a868', '#1a73e8', '#e1306c', '#111111', '#ffcc00', '#00c2e0'].map(c => `<button data-c="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${l.iconColor === c}"></button>`).join('')}</div>`}`)
-      + sec('Aparência', `<div class="seg" id="nTheme"><button data-t="dark" aria-pressed="${l.theme !== 'light'}">Escura</button><button data-t="light" aria-pressed="${l.theme === 'light'}">Clara</button></div>`)
-      + more('push-mais', 'Transparência e giro', `<label class="field"><span>Opacidade</span><input type="range" id="pOp" min="0.1" max="1" step="0.05" value="${l.opacity ?? 1}"></label>${rot}`)
-      + acts;
-    bind('nTitle', t => { l.title = t.value; renderLayersSoon(); }); bind('nBody', t => l.body = t.value); bind('nTime', t => l.time = t.value);
-    bind('nIconT', t => l.iconText = t.value);
-    $('#nIcon').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const id = await saveImageFile(f); pushUndo(true); l.iconId = id; changed(); renderPanel(); };
-    if ($('#nIconRm')) $('#nIconRm').onclick = () => { pushUndo(true); l.iconId = null; changed(); renderPanel(); };
-    if ($('#nIconC')) $('#nIconC').querySelectorAll('button').forEach(b => b.onclick = () => { pushUndo(true); l.iconColor = b.dataset.c; changed(); renderPanel(); });
-    $('#nTheme').querySelectorAll('button').forEach(b => b.onclick = () => { pushUndo(true); l.theme = b.dataset.t; changed(); renderPanel(); });
-    bind('pOp', t => l.opacity = +t.value);
   } else if (l.type === 'poll') {
     const cls = l.style === 'classica', ops = l.options || (l.options = []);
     const rows = (cls ? ops.slice(0, 2) : ops).map((o2, k) => `<div class="opt"><input type="text" data-o="${k}" value="${esc(o2)}" aria-label="Opção ${k + 1}">
@@ -2678,31 +2605,43 @@ function renderPanel() {
         changed(); renderEditor(); toast('Foto de fundo removida. Ao gerar, entra a foto da influencer.'); } }); };
     bind('pOp', t => l.opacity = +t.value);
   } else {
-    // como no Instagram: fonte, fundo (botão A: sem fundo / com fundo / transparente), cor, tamanho e alinhamento
-    const bgMode = l.bg === 'none' ? 'none' : (l.bgOpacity ?? 1) < 0.9 ? 'trans' : 'solid';
-    const fi = IG_FONTS.findIndex(([, f]) => f.font === l.font);
-    const colorNow = bgMode === 'none' ? l.color : l.bgColor;
+    const fopts = FONTS.map(([f, n]) => `<option value="${f}" ${l.font === f ? 'selected' : ''}>${n}</option>`).join('');
+    const wopts = [[400, 'Normal'], [600, 'Médio'], [700, 'Negrito'], [800, 'Extra']].map(([w, n]) => `<option value="${w}" ${+l.weight === w ? 'selected' : ''}>${n}</option>`).join('');
+    const sw = (id, cur) => `<div class="sw" id="${id}">${IG_COLORS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${cur === c}"></button>`).join('')}</div>`;
     p.innerHTML = head(l.protected ? 'Selo de publicidade' : 'Texto', l.protected ? 'Pode mudar o texto (ex.: Publi, #publi), a cor e o lugar, mas não excluir.' : '')
-      + sec('Texto', `<textarea id="pText" aria-label="Texto">${esc(l.text)}</textarea>`, 'Use {nome} para o nome da influencer. As bolinhas ↔ mudam a largura.')
-      + sec('Fonte', `<div class="igs" id="pIg">${IG_FONTS.map(([n, f], k) => `<button data-k="${k}" aria-pressed="${k === fi}" style="font-family:'${f.font}';font-weight:${f.weight};${f.italic ? 'font-style:italic;' : ''}${f.upper ? 'text-transform:uppercase;' : ''}">${n}</button>`).join('')}</div>`)
-      + sec('Fundo', `<div class="seg" id="pBgM"><button data-m="none" aria-pressed="${bgMode === 'none'}">Sem fundo</button><button data-m="solid" aria-pressed="${bgMode === 'solid'}">Com fundo</button><button data-m="trans" aria-pressed="${bgMode === 'trans'}">Transparente</button></div>`)
-      + sec('Cor', `<div class="sw" id="pSw">${IG_COLORS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${colorNow === c}"></button>`).join('')}
-        <label class="swpick" title="Outra cor"><input type="color" id="pColor" value="${colorNow || '#ffffff'}" aria-label="Outra cor"></label></div>`,
-        bgMode === 'none' ? '' : 'Com fundo, a cor é a do fundo; a letra fica preta ou branca sozinha, como no Instagram.')
-      + sec('Tamanho e alinhamento', `<label class="field"><span>Tamanho (<b id="pSizeV">${l.size}</b> px)</span><input type="range" id="pSize" min="${l.protected ? 24 : 16}" max="220" step="1" value="${l.size}"></label>
-        <div class="seg" id="pAlign">${[['left', 'Esquerda'], ['center', 'Centro'], ['right', 'Direita']].map(([a, n]) => `<button data-a="${a}" aria-pressed="${l.align === a}">${n}</button>`).join('')}</div>`)
-      + more('tx-mais', 'Sombra e giro', `${bgMode === 'none' ? `<label class="check"><input type="checkbox" id="pSh" ${l.shadow ? 'checked' : ''}> Sombra no texto</label>` : ''}${rot}`)
+      + sec('O que está escrito', `<textarea id="pText" aria-label="Texto">${esc(l.text)}</textarea>`, 'Use {nome} para o nome da influencer. As bolinhas ↔ mudam a largura.')
+      + sec('Estilo Instagram', `<div class="igs" id="pIg">
+        ${IG_STYLES.map(([n, s2], k) => `<button data-k="${k}" style="font-family:'${s2.font}';font-weight:${s2.weight};${s2.italic ? 'font-style:italic;' : ''}${s2.upper ? 'text-transform:uppercase;' : ''}">${n}</button>`).join('')}</div>`)
+      + sec('Cores', `<div class="field"><span>Texto</span>${sw('pSw', l.color)}</div>
+        <label class="field"><span>Fundo do texto</span><select id="pBg">
+          <option value="none" ${l.bg === 'none' ? 'selected' : ''}>Sem fundo</option>
+          <option value="ig" ${l.bg === 'ig' ? 'selected' : ''}>Destaque Instagram (por linha)</option>
+          <option value="block" ${l.bg === 'block' ? 'selected' : ''}>Faixa (bloco)</option>
+          <option value="pill" ${l.bg === 'pill' ? 'selected' : ''}>Pílula por linha</option></select></label>
+        ${l.bg !== 'none' ? `<div class="field"><span>Cor do fundo</span>${sw('pSwBg', l.bgColor)}</div>` : ''}`)
+      + more('fonte', 'Fonte, tamanho e alinhamento', `<div class="grid2"><label class="field"><span>Fonte</span><select id="pFont">${fopts}</select></label>
+          <label class="field"><span>Peso</span><select id="pW">${wopts}</select></label></div>
+        <label class="field"><span>Tamanho (<b id="pSizeV">${l.size}</b> px)</span><input type="range" id="pSize" min="${l.protected ? 24 : 16}" max="220" step="1" value="${l.size}"></label>
+        <div class="seg" id="pAlign">${[['left', 'Esquerda'], ['center', 'Centro'], ['right', 'Direita']].map(([a, n]) => `<button data-a="${a}" aria-pressed="${l.align === a}">${n}</button>`).join('')}</div>
+        <div class="row"><label class="check"><input type="checkbox" id="pUp" ${l.upper ? 'checked' : ''}> MAIÚSCULAS</label>
+          <label class="check"><input type="checkbox" id="pIt" ${l.italic ? 'checked' : ''}> Itálico</label>
+          <label class="check"><input type="checkbox" id="pGl" ${l.glow ? 'checked' : ''}> Neon</label></div>`)
+      + more('tx-mais', 'Mais ajustes', `<div class="row"><label class="field"><span>Outra cor do texto</span><input type="color" id="pColor" value="${l.color}"></label>
+          ${l.bg !== 'none' ? `<label class="field"><span>Outra cor do fundo</span><input type="color" id="pBgC" value="${l.bgColor}"></label>` : ''}</div>
+        ${l.bg !== 'none' ? `<label class="field"><span>Opacidade do fundo</span><input type="range" id="pBgO" min="0.1" max="1" step="0.05" value="${l.bgOpacity}"></label>`
+          : `<label class="check"><input type="checkbox" id="pSh" ${l.shadow ? 'checked' : ''}> Sombra no texto</label>`}${rot}`)
       + acts;
-    const setColor = c => { if (bgMode === 'none') l.color = c; else { l.bgColor = c; l.color = lumOf(c) > 0.62 ? '#111111' : '#ffffff'; } };
     bind('pText', t => { l.text = t.value; if (l.protected && !t.value.trim()) l.text = 'Publicidade'; renderLayersSoon(); });
+    bind('pFont', t => l.font = t.value, 'change'); bind('pW', t => l.weight = +t.value, 'change');
     bind('pSize', t => { l.size = +t.value; $('#pSizeV').textContent = t.value; });
-    bind('pColor', t => setColor(t.value)); bind('pSh', t => l.shadow = t.checked, 'change');
-    $('#pIg').querySelectorAll('button').forEach(b => b.onclick = () => { pushUndo(true); Object.assign(l, IG_FONTS[+b.dataset.k][1]); changed(); renderPanel(); });
-    $('#pBgM').querySelectorAll('button').forEach(b => b.onclick = () => { pushUndo(true); const m = b.dataset.m, base = bgMode === 'none' ? l.color : l.bgColor;
-      if (m === 'none') { l.bg = 'none'; l.color = bgMode === 'none' ? l.color : (l.bgColor || '#ffffff'); if (lumOf(l.color) > 0.95 && bgMode !== 'none') l.color = '#ffffff'; }
-      else { l.bg = 'ig'; l.bgOpacity = m === 'trans' ? 0.55 : 1; l.bgColor = bgMode === 'none' ? (base || '#ffffff') : l.bgColor; l.color = m === 'trans' ? (lumOf(l.bgColor) > 0.62 ? '#111111' : '#ffffff') : (lumOf(l.bgColor) > 0.62 ? '#111111' : '#ffffff'); l.shadow = false; }
-      changed(); renderPanel(); });
-    $('#pSw').querySelectorAll('button').forEach(b => b.onclick = () => { pushUndo(true); setColor(b.dataset.c); changed(); renderPanel(); });
+    bind('pColor', t => l.color = t.value); bind('pBgC', t => l.bgColor = t.value); bind('pBgO', t => l.bgOpacity = +t.value);
+    bind('pSh', t => l.shadow = t.checked, 'change');
+    bind('pUp', t => l.upper = t.checked, 'change'); bind('pIt', t => l.italic = t.checked, 'change'); bind('pGl', t => l.glow = t.checked, 'change');
+    $('#pIg').querySelectorAll('button').forEach(b => b.onclick = () => { pushUndo(true); const s2 = IG_STYLES[+b.dataset.k][1];
+      Object.assign(l, s2); if (!('color' in s2) && (l.color === '#111111' || l.color === '#ff5fa2')) l.color = '#ffffff'; changed(); renderPanel(); });
+    $('#pSw').querySelectorAll('button').forEach(b => b.onclick = () => { pushUndo(true); l.color = b.dataset.c; changed(); renderPanel(); });
+    if ($('#pSwBg')) $('#pSwBg').querySelectorAll('button').forEach(b => b.onclick = () => { pushUndo(true); l.bgColor = b.dataset.c; changed(); renderPanel(); });
+    $('#pBg').onchange = e => { pushUndo(true); l.bg = e.target.value; changed(); renderPanel(); };
     $('#pAlign').querySelectorAll('button').forEach(b => b.onclick = () => { pushUndo(true); l.align = b.dataset.a; changed(); renderPanel(); });
   }
   wire();
