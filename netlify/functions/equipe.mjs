@@ -2,7 +2,7 @@
    Todo modelo salvo no app vem para cá e aparece para todo mundo que abre o site.
 
    Guarda quatro tipos (c): template (projetos: sequências e stories), folder (pastas), asset (imagens da biblioteca)
-   e preset (padrões de legenda/enquete: estilo, tamanho e posição).
+   e preset (padrões de legenda/enquete: estilo, tamanho e posição; e pushes salvos, kind 'push').
    GET  /api/equipe?a=list                       → { templates, deleted, folders, deletedFolders, assets, deletedAssets, presets, deletedPresets }
    POST /api/equipe?a=put&c=TIPO    (JSON)       → salva um item (409 + {current} se o do servidor for mais novo)
    POST /api/equipe?a=del&c=TIPO&id=ID           → exclui um item para todos
@@ -26,8 +26,8 @@ const valid = {
   template: t => okId(t.id) && Array.isArray(t.stories) && typeof t.name === 'string',
   folder: f => okId(f.id) && typeof f.name === 'string' && f.name.length <= 120,
   asset: a => okId(a.id) && okId(a.imageId) && typeof a.name === 'string',
-  preset: p => okId(p.id) && typeof p.name === 'string' && p.name.length <= 120 && (p.kind === 'text' || p.kind === 'poll')
-    && p.props && typeof p.props === 'object' && JSON.stringify(p.props).length <= 4000
+  preset: p => okId(p.id) && typeof p.name === 'string' && p.name.length <= 120 && ['text', 'poll', 'push'].includes(p.kind)
+    && p.props && typeof p.props === 'object' && JSON.stringify(p.props).length <= (p.kind === 'push' ? 40000 : 4000)
 };
 
 export default async (req) => {
