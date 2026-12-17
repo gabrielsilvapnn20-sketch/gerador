@@ -3209,7 +3209,7 @@ function drawPush(ctx, P, o = {}) {
 /* ---- push como camada de um story (editável; a foto de fundo do story aparece no vidro) ---- */
 const PUSH_KEYS = ['mode', 'title', 'time', 'message', 'badge', 'iconId', 'list', 'vp', 'vpM', 'gapPt', 'header', 'headerText', 'closeBtn', 'recent', 'blur', 'gray', 'ts', 'ms', 'bold'];
 const pushProps = P => { const o = {}; PUSH_KEYS.forEach(k => { const v = P[k] ?? PUSH_DEF[k]; o[k] = v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; }); return o; };
-const pushIconIds = P => [P.iconId, ...(P.mode === 'varias' ? (P.list || []).map(i => i.iconId) : [])].filter(Boolean);
+const pushIconIds = P => [P.iconId, P.bgId, ...(P.mode === 'varias' ? (P.list || []).map(i => i.iconId) : [])].filter(Boolean);
 function pushHeightPt(P) { return P.mode === 'varias' ? pushGroupLayout(P, 0).h : pushCardLayout(P, P, 0).h; }
 function pushTopPt(P) { return P.mode === 'varias' ? pushGroupLayout(P).top : pushLayout(P).y; }
 function pushResolve(P, vals) {   // {nome} e {link} nos textos do push
@@ -4016,10 +4016,11 @@ async function cloudGetImg(id) {
 async function cloudHasImg(id) { try { await cloudReq('imgmeta', { id }); return true; } catch (e) { if (e.status === 404) return false; throw e; } }
 async function cloudPutImg(id, blob) {
   const total = Math.max(1, Math.ceil(blob.size / PART));
-  for (let n = 0; n < total; n++) await cloudReq('imgput', { id, n, total, type: blob.type || 'image/png' }, { method: 'POST', body: blob.slice(n * PART, (n + 1) * PART) });
+  for (let n = 0; n < total; n++) await cloudReq('imgput', { id, n, total, type: blob.type || 'application/octet-stream' }, { method: 'POST', body: blob.slice(n * PART, (n + 1) * PART) });
 }
 const tplImageIds = t => { const ids = new Set(); t.sampleImageId && ids.add(t.sampleImageId);
-  t.stories.forEach(s => { storyImageIds(s).forEach(i => ids.add(i)); s.refImageId && ids.add(s.refImageId); s.sampleImageId && ids.add(s.sampleImageId); s.videoId && ids.add(s.videoId); }); return [...ids]; };
+  t.stories.forEach(s => { storyImageIds(s).forEach(i => ids.add(i)); s.refImageId && ids.add(s.refImageId); s.sampleImageId && ids.add(s.sampleImageId); s.videoId && ids.add(s.videoId);
+    s.layers.forEach(l => { l.srcImageId && ids.add(l.srcImageId); l.cutFrom && ids.add(l.cutFrom); }); }); return [...ids]; };
 /* imagens já enviadas (cada imagem tem id próprio e nunca muda, então basta enviar uma vez) */
 const upSet = (() => { try { return new Set(JSON.parse(localStorage.getItem('gs-up') || '[]')); } catch (e) { return new Set(); } })();
 function markUp(id) { upSet.add(id); try { localStorage.setItem('gs-up', JSON.stringify([...upSet])); } catch (e) {} }
@@ -4040,8 +4041,9 @@ async function pushItem(store, v) {
   const imgs = store === 'templates' ? tplImageIds(v) : store === 'assets' ? [v.imageId] : store === 'presets' && v.kind === 'push' ? pushIconIds(v.props || {}) : [];
   for (const id of imgs) {
     if (!id || upSet.has(id)) continue;
-    if (!(await cloudHasImg(id))) { const r = await DB.get('images', id); if (r) await cloudPutImg(id, r.blob); }
-    markUp(id);
+    try { if (!(await cloudHasImg(id))) { const r = await DB.get('images', id); if (r) await cloudPutImg(id, r.blob); } markUp(id); }
+    catch (e) {                                  // arquivo recusado (grande demais ou tipo estranho): o projeto vai assim mesmo, sem travar a fila
+      if (e.status === 400 || e.status === 413) { console.warn('arquivo não enviado', id, e); SYNC.skip = (SYNC.skip || 0) + 1; } else throw e; }
   }
   const r = await fetch(`${CLOUD}?a=put&c=${COLS[store].c}`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-team-key': teamKey() }, body: JSON.stringify(v) });
   if (r.status === 409) {                       // alguém salvou uma versão mais nova: fica com a dela

@@ -80,8 +80,8 @@ export default async (req) => {
     }
 
     if (a === 'imgput' && write) {
-      const n = +q.get('n'), total = +q.get('total'), type = q.get('type') || 'image/png';
-      if (!okId(id) || !Number.isInteger(n) || !Number.isInteger(total) || n < 0 || n >= total || total > 20 || !/^image\/[a-z+.-]+$/.test(type)) return json({ error: 'dados' }, 400);
+      const n = +q.get('n'), total = +q.get('total'), type = (q.get('type') || 'image/png').toLowerCase();
+      if (!okId(id) || !Number.isInteger(n) || !Number.isInteger(total) || n < 0 || n >= total || total > 80 || !/^(image|video|audio)\/[a-z0-9+.-]+$|^application\/octet-stream$/.test(type)) return json({ error: 'dados' }, 400);
       const body = await req.arrayBuffer();
       if (body.byteLength > MAX_PART) return json({ error: 'pedaço grande demais' }, 413);
       await imagens.set(`p-${id}-${n}`, body);
