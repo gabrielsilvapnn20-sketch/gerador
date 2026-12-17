@@ -372,7 +372,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .tag{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
 .outs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
 .out{display:flex;flex-direction:column;gap:6px}
-.out img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:10px;background:var(--surface-2)}
+.out img,.out video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:10px;background:var(--surface-2)}
 .out span{font-size:.8rem;color:var(--muted);word-break:break-all}
 
 /* ---------- prontos ---------- */
@@ -380,7 +380,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .hrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 16px}
 .hrow .thumbs{display:flex;gap:4px;width:max-content}
 .hrow .thumbs>*{flex:none;width:58px;height:auto}
-.hrow img.th,.hrow canvas{width:58px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:var(--surface-2);display:block}
+.hrow img.th,.hrow video.th,.hrow canvas{width:58px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:var(--surface-2);display:block}
 .hrow .who{font-weight:700}
 .hrow .when{font-variant-numeric:tabular-nums}
 
@@ -1266,14 +1266,15 @@ function drawStory(ctx, st, o) {
   ctx.save();
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   if (!o.transparent) { ctx.fillStyle = '#2a2026'; ctx.fillRect(0, 0, W, H); }
-  const bgId = o.transparent ? null : st.mode === 'pronta' ? st.bgImageId : o.photoId;
+  const bgId = o.transparent || o.videoEl ? null : st.mode === 'pronta' ? st.bgImageId : st.mode === 'video' ? st.posterId : o.photoId;
   const bg = img(bgId, o.redraw);
-  if (bg) { const r = coverRect(bg, st.mode === 'pronta' ? null : o.adj); drawImg(ctx, bg, r.x, r.y, r.w, r.h, o); }
+  if (o.videoEl && !o.transparent) { const v = o.videoEl, r = coverRect({ naturalWidth: v.videoWidth || W, naturalHeight: v.videoHeight || H }, null); ctx.drawImage(v, r.x, r.y, r.w, r.h); }
+  else if (bg) { const r = coverRect(bg, st.mode === 'foto' || !st.mode ? o.adj : null); drawImg(ctx, bg, r.x, r.y, r.w, r.h, o); }
   else if (o.editor) {
     const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#4a2a3a'); g.addColorStop(1, '#1f1a2e');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.font = '600 46px Figtree, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(st.mode === 'pronta' ? 'Envie a imagem fixa' : 'Foto da influencer', W / 2, H / 2 + 260);
+    ctx.fillText(st.mode === 'pronta' ? 'Envie a imagem fixa' : st.mode === 'video' ? (st.videoId ? 'Vídeo (sem prévia neste navegador)' : 'Envie o vídeo') : 'Foto da influencer', W / 2, H / 2 + 260);
   }
   const ref = o.showRef && st.refImageId ? img(st.refImageId, o.redraw) : null;
   const drawRef = () => { if (!ref) return; ctx.globalAlpha = st.refOpacity; const r = coverRect(ref, null); drawImg(ctx, ref, r.x, r.y, r.w, r.h, o); ctx.globalAlpha = 1; };
@@ -1348,7 +1349,7 @@ function drawFrame(ctx, l, o) {
   }
 }
 function storyImageIds(st, extra = []) {
-  return [st.mode === 'pronta' ? st.bgImageId : null, ...st.layers.filter(l => l.type === 'image' || l.type === 'frame').map(l => l.imageId),
+  return [st.mode === 'pronta' ? st.bgImageId : st.mode === 'video' ? st.posterId : null, ...st.layers.filter(l => l.type === 'image' || l.type === 'frame').map(l => l.imageId),
     ...st.layers.filter(l => l.type === 'push').flatMap(l => pushIconIds(l.p)), ...extra].filter(Boolean);
 }
 async function fontsFor(st, vals) {
@@ -1743,7 +1744,7 @@ function renderStrip() {
   E.tpl.stories.forEach((st, i) => {
     const b = document.createElement('button'); b.className = 'sthumb'; b.setAttribute('aria-current', String(i === E.si));
     const c = document.createElement('canvas'); b.appendChild(c);
-    b.insertAdjacentHTML('beforeend', `<span><span class="n">Story ${i + 1}</span><br><span class="small muted">${st.mode === 'pronta' ? 'Imagem fixa' : 'Foto da influencer'}</span></span>`);
+    b.insertAdjacentHTML('beforeend', `<span><span class="n">Story ${i + 1}</span><br><span class="small muted">${st.mode === 'pronta' ? 'Imagem fixa' : st.mode === 'video' ? '🎬 Vídeo' : 'Foto da influencer'}</span></span>`);
     b.onclick = () => { E.si = i; E.sel = null; renderEditor(); };
     box.appendChild(b); thumb(c, st, E.tpl);
   });
@@ -2733,19 +2734,24 @@ function renderPanel() {
   if (E.fitMode && (!l || l.type !== 'frame')) E.fitMode = false;
   const wire = () => p.querySelectorAll('details.more').forEach(d => d.addEventListener('toggle', () => { E.open[d.dataset.k] = d.open; }));
   if (!l) {
-    const ov = st.layers.find(x => x.overlay), pronta = st.mode === 'pronta', n = E.tpl.stories.length;
+    const ov = st.layers.find(x => x.overlay), pronta = st.mode === 'pronta', video = st.mode === 'video', n = E.tpl.stories.length;
     p.innerHTML = `<div class="ph ph-row"><span class="label">Story ${E.si + 1} de ${n}</span>
         <div class="icons"><button class="btn sm" id="stLeft" title="Mover para trás" aria-label="Mover story para trás" ${E.si ? '' : 'disabled'}>←</button>
         <button class="btn sm" id="stRight" title="Mover para frente" aria-label="Mover story para frente" ${E.si < n - 1 ? '' : 'disabled'}>→</button>
         <button class="btn sm" id="stDup" title="Duplicar story" aria-label="Duplicar story">⧉</button>
         <button class="btn sm danger" id="stDel" title="Excluir story" aria-label="Excluir story">🗑</button></div></div>
       ${sec('1. Fundo', `<div class="seg">
-          <button id="mFoto" aria-pressed="${!pronta}">Foto da influencer</button>
-          <button id="mPronta" aria-pressed="${pronta}">Imagem fixa</button></div>
-        ${pronta
+          <button id="mFoto" aria-pressed="${!pronta && !video}">Foto da influencer</button>
+          <button id="mPronta" aria-pressed="${pronta}">Imagem fixa</button>
+          <button id="mVideo" aria-pressed="${video}">Vídeo</button></div>
+        ${video ? `<label class="btn sm ${st.videoId ? '' : 'primary'} filebtn">${st.videoId ? 'Trocar' : 'Enviar'} vídeo<input type="file" id="inVid" accept="video/*"></label>
+          ${st.videoId ? `<p class="small muted">${esc(st.videoName || 'Vídeo')}${st.videoDur ? ` · ${Math.round(st.videoDur)} s` : ''}${st.videoMB ? ` · ${st.videoMB} MB` : ''}</p>
+          <div class="seg" id="vOut"><button data-v="0" aria-pressed="${!st.videoText}">Intacto</button><button data-v="1" aria-pressed="${!!st.videoText}">Com o que está por cima</button></div>
+          <p class="small muted">${st.videoText ? 'O app regrava o vídeo com textos, prints e push por cima, em alta qualidade. Leva o tempo do vídeo para gerar.' : 'Sai o arquivo original, sem perder nada de qualidade. O que estiver por cima não entra no vídeo.'}</p>` : ''}`
+        : pronta
           ? `<label class="btn sm filebtn">${st.bgImageId ? 'Trocar' : 'Enviar'} imagem fixa<input type="file" id="inBg" accept="image/*,video/*"></label>`
           : `<label class="btn sm filebtn">${samplePhoto(st) ? 'Trocar' : 'Escolher'} foto de teste deste story<input type="file" id="inSample" accept="image/*,video/*" multiple></label>`}`,
-        pronta ? 'Sai igual para todas as influencers.' : 'Só para visualizar aqui. Ao gerar, entra a foto da influencer.')}
+        pronta ? 'Sai igual para todas as influencers.' : video ? 'O vídeo sai igual para todas as influencers, na ordem da sequência.' : 'Só para visualizar aqui. Ao gerar, entra a foto da influencer.')}
       ${sec('2. Print por cima', ov
           ? `<div class="grid2"><button class="btn sm" id="ovSel">Editar print</button><label class="btn sm filebtn">Trocar print<input type="file" id="inOv" accept="image/*,video/*" multiple></label></div>
              <label class="btn sm filebtn">＋ Adicionar outro print neste story<input type="file" id="inOv2" accept="image/*,video/*" multiple></label>`
@@ -2768,6 +2774,12 @@ function renderPanel() {
     wire();
     $('#mFoto').onclick = () => { pushUndo(true); st.mode = 'foto'; changed(); renderEditor(); };
     $('#mPronta').onclick = () => { pushUndo(true); st.mode = 'pronta'; changed(); renderEditor(); };
+    $('#mVideo').onclick = () => { pushUndo(true); st.mode = 'video'; changed(); renderEditor(); };
+    if ($('#inVid')) $('#inVid').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      busyMsg('Guardando o vídeo…');
+      try { const v = await saveVideoFile(f); pushUndo(true); Object.assign(st, v); changed(); renderEditor(); if (!v.posterId) toast('Vídeo guardado. Este navegador não mostra a prévia dele, mas ele sai normal.'); }
+      catch (err) { console.error(err); toast('Não consegui abrir este vídeo.'); } finally { busyMsg(null); } };
+    if ($('#vOut')) $('#vOut').querySelectorAll('button').forEach(b => b.onclick = () => { pushUndo(true); st.videoText = b.dataset.v === '1'; changed(); renderPanel(); });
     const up = (id, fn) => { const el = document.getElementById(id); if (el) el.onchange = async e => { const f = e.target.files[0]; if (!f) return; pushUndo(true); fn(await saveImageFile(f)); changed(); renderEditor(); }; };
     $('#inOv').onchange = async e => { const files = [...e.target.files]; e.target.value = ''; if (!files.length) return; if (files.length > 1) chooseOverlayMode(files); else await addOverlays(files); };
     if ($('#inOv2')) $('#inOv2').onchange = async e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) await addOverlaysHere(files); };
@@ -2778,7 +2790,7 @@ function renderPanel() {
       const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
       pushUndo(true); let k = E.si;
       for (const f of files) {
-        while (k < E.tpl.stories.length && E.tpl.stories[k].mode === 'pronta') k++;
+        while (k < E.tpl.stories.length && E.tpl.stories[k].mode !== 'foto' && E.tpl.stories[k].mode) k++;
         if (k >= E.tpl.stories.length) break;
         E.tpl.stories[k++].sampleImageId = await saveImageFile(f);
       }
@@ -3309,7 +3321,7 @@ async function savePushPreset(P) {
 /* abre o Criar push para montar/editar o push de um story; o fundo é o próprio story */
 async function editPushLayer(l, props) {
   await saveNow();
-  const st = curStory(), photo = st.mode === 'pronta' ? st.bgImageId : samplePhoto(st);
+  const st = curStory(), photo = st.mode === 'pronta' ? st.bgImageId : st.mode === 'video' ? st.posterId : samplePhoto(st);
   busyMsg('Abrindo o push…');
   try {
     await Promise.all([photo, ...storyImageIds(st)].filter(Boolean).map(loadImg)); await fontsFor(st, vals());
@@ -3375,9 +3387,9 @@ function renderPreviews() {
   const box = $('#gPreviews'); box.innerHTML = '';
   G.tpl.stories.forEach((st, i) => {
     const a = adjFor(st), card = document.createElement('div'); card.className = 'pv';
-    const isFoto = st.mode !== 'pronta', slots = st.layers.filter(l => l.type === 'frame' && l.slot), texts = st.layers.filter(l => l.type === 'text');
+    const isFoto = st.mode !== 'pronta' && st.mode !== 'video', slots = st.layers.filter(l => l.type === 'frame' && l.slot), texts = st.layers.filter(l => l.type === 'text');
     if (G.skip.has(st.id)) card.classList.add('off');
-    card.innerHTML = `<div class="t"><label><input type="checkbox" data-inc ${G.skip.has(st.id) ? '' : 'checked'}> Story ${i + 1}</label><span class="tag">${isFoto ? 'Foto' : 'Imagem fixa'}</span></div>
+    card.innerHTML = `<div class="t"><label><input type="checkbox" data-inc ${G.skip.has(st.id) ? '' : 'checked'}> Story ${i + 1}</label><span class="tag">${isFoto ? 'Foto' : st.mode === 'video' ? '🎬 Vídeo' + (st.videoText ? ' + texto' : ' intacto') : 'Imagem fixa'}</span></div>
       ${isFoto ? `<label class="btn sm ${a.photoId ? '' : 'primary'} filebtn full">📷 ${a.photoId ? 'Trocar' : 'Escolher'} foto deste story<input type="file" accept="image/*,video/*" data-bg></label>` : ''}
       <canvas width="540" height="960"></canvas>
       ${isFoto ? `<label class="field"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="${a.zoom}" data-zoom></label>
@@ -3493,7 +3505,7 @@ $('#gFoto').onchange = async e => {
   $('#busy').hidden = false;
   try {
     const ids = []; for (const f of files) ids.push(await saveImageFile(f));
-    const fotoStories = G.tpl.stories.filter(s => s.mode !== 'pronta');
+    const fotoStories = G.tpl.stories.filter(s => s.mode !== 'pronta' && s.mode !== 'video');
     // uma foto por story, na ordem; os stories que sobrarem ficam com a foto que já tinham
     fotoStories.slice(0, ids.length).forEach((s, i) => { const a = adjFor(s); a.ox = a.oy = 0; a.zoom = 1; a.photoId = ids[i]; });
     stale();
@@ -3526,7 +3538,7 @@ async function addOverlaysHere(files) {
       }
       if (full) st.layers.unshift(last); else st.layers.push(last); n++;
     }
-    st.mode = 'foto'; E.sel = last && !last.locked ? last.id : null; changed(); renderEditor(); afterAdd();
+    if (st.mode !== 'video') st.mode = 'foto'; E.sel = last && !last.locked ? last.id : null; changed(); renderEditor(); afterAdd();
     toast(n > 1 ? `${n} prints neste story: cada um anda sozinho` : 'Print adicionado neste story');
   } catch (e) { if (e && e.name !== 'Cancelado') throw e; }
   finally { $('#busy').hidden = true; }
@@ -3551,7 +3563,7 @@ async function addOverlays(files) {
         x: 540, y: 960, w: i.naturalWidth * Math.min(1, W / i.naturalWidth), h: i.naturalHeight * Math.min(1, W / i.naturalWidth), rot: 0, opacity: 1 }; // sem esticar
       const old = st.layers.findIndex(x => x.overlay);
       if (old >= 0) st.layers[old] = layer; else st.layers.unshift(layer);
-      st.mode = 'foto';
+      if (st.mode !== 'video') st.mode = 'foto';
     }
     E.sel = null; changed(); renderEditor();
     toast(files.length > 1 ? `${files.length} prints adicionados` : 'Print adicionado');
@@ -3653,52 +3665,114 @@ async function applyCrop(kind) {
   } finally { $('#busy').hidden = true; }
 }
 
+/* ---------------- vídeo nos stories ---------------- */
+const isVidBlob = b => !!b && /^video\//.test(b.type || '');
+const videoExt = b => /quicktime/.test(b.type) ? 'mov' : /webm/.test(b.type) ? 'webm' : 'mp4';
+const mediaTag = (u, f, cls = '') => isVidBlob(f.blob) ? `<video src="${u}#t=0.1" class="${cls}" muted playsinline controls preload="metadata" aria-label="${esc(f.name)}"></video>` : `<img src="${u}" alt="${esc(f.name)}" class="${cls}">`;
+async function getMediaBlob(id) {
+  if (!id) return null; const r = await DB.get('images', id); if (r && r.blob) return r.blob;
+  if (cloudOK) { try { const b = await cloudGetImg(id); await DB.put('images', { id, blob: b }); markUp(id); return b; } catch (e) {} }
+  return null;
+}
+function videoEl(blob) {
+  const v = document.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(blob); return v;
+}
+const once = (el, ev, ms = 15000) => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('tempo')), ms);
+  el.addEventListener(ev, () => { clearTimeout(t); res(); }, { once: true }); el.addEventListener('error', () => { clearTimeout(t); rej(new Error('vídeo')); }, { once: true }); });
+/* guarda o vídeo inteiro (sem mexer) e tira uma capa para mostrar no editor */
+async function saveVideoFile(file) {
+  const videoId = uid(); await DB.put('images', { id: videoId, blob: file });
+  const out = { videoId, posterId: null, videoName: file.name || 'vídeo', videoMB: Math.round(file.size / 1e5) / 10, videoDur: 0 };
+  const v = videoEl(file); v.muted = true;
+  try {
+    await once(v, 'loadeddata'); out.videoDur = v.duration || 0;
+    v.currentTime = Math.min(0.2, (v.duration || 1) / 2); await once(v, 'seeked');
+    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+    const pb = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92)); out.posterId = uid(); await DB.put('images', { id: out.posterId, blob: pb }); loaded.set(out.posterId, await blobToImage(pb));
+  } catch (e) { console.warn('sem capa do vídeo', e); }
+  finally { URL.revokeObjectURL(v.src); }
+  return out;
+}
+/* regrava o vídeo com as camadas por cima (textos, prints, push), no tempo real do vídeo, com o som */
+async function renderVideoStory(st, blob, o, onProgress) {
+  await Promise.all(storyImageIds(st).map(loadImg)); await fontsFor(st, o.vals);
+  const v = videoEl(blob), c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d');
+  await once(v, 'loadeddata');
+  const fps = 30, stream = c.captureStream(fps);
+  let ac = null, semSom = false;
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); const src = ac.createMediaElementSource(v), dst = ac.createMediaStreamDestination(); src.connect(dst);
+    dst.stream.getAudioTracks().forEach(t => stream.addTrack(t)); } catch (e) { semSom = true; }
+  const mime = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+    .find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+  if (!mime) throw new Error('Este navegador não grava vídeo. Use o modo Intacto ou o Chrome.');
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 16e6, audioBitsPerSecond: 192e3 }), chunks = [];
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  const done = new Promise(r => rec.onstop = r);
+  const frame = () => drawStory(ctx, st, { ...o, videoEl: v, guides: false, showRef: false, editor: false });
+  frame(); rec.start(500);
+  if (ac && ac.state === 'suspended') await ac.resume().catch(() => {});
+  try { await v.play(); } catch (e) { v.muted = true; semSom = true; await v.play(); }
+  await new Promise(res => {
+    const tick = () => { frame(); onProgress && onProgress(`Gravando o vídeo com o texto… ${Math.min(99, Math.round(v.currentTime / (v.duration || 1) * 100))}%`);
+      if (v.ended) return res(); v.requestVideoFrameCallback ? v.requestVideoFrameCallback(tick) : requestAnimationFrame(tick); };
+    v.addEventListener('ended', () => setTimeout(res, 120), { once: true });
+    v.requestVideoFrameCallback ? v.requestVideoFrameCallback(tick) : requestAnimationFrame(tick);
+  });
+  frame(); rec.stop(); await done; stream.getTracks().forEach(t => t.stop()); if (ac) ac.close().catch(() => {}); URL.revokeObjectURL(v.src);
+  if (semSom) toast('O vídeo saiu sem som: este navegador não deixou gravar o áudio.');
+  return new Blob(chunks, { type: mime.split(';')[0] });
+}
 async function generateFiles(tpl, opts) {
   const v = { nome: opts.nome || '', link: opts.link || '' }, out = [], base = opts.base || slug(opts.nome);
   for (let i = 0; i < tpl.stories.length; i++) {
     if (opts.only && !opts.only.has(tpl.stories[i].id)) continue;   // só os stories marcados
-    const st = tpl.stories[i], a = opts.adj?.[st.id] || { zoom: 1, ox: 0, oy: 0 };
+    const st = tpl.stories[i], a = opts.adj?.[st.id] || { zoom: 1, ox: 0, oy: 0 }, num = String(i + 1).padStart(2, '0');
+    if (st.mode === 'video' && !opts.transparent) {   // vídeo: o arquivo original, ou regravado com o que está por cima
+      const vb = await getMediaBlob(st.videoId); if (!vb) throw new Error(`Falta o vídeo do story ${i + 1}`);
+      const blob = st.videoText ? await renderVideoStory(st, vb, { adj: a, frames: a.frames, vals: v }, opts.onProgress) : vb;
+      out.push({ name: `${num}_${base}.${videoExt(blob)}`, blob }); continue;
+    }
     const photoId = opts.sample ? (st.sampleImageId || tpl.sampleImageId) : (a.photoId || opts.photoId || st.sampleImageId || tpl.sampleImageId);
     await Promise.all(storyImageIds(st, [photoId, ...Object.values(a.frames || {}).map(f => f.imageId)]).map(loadImg)); await fontsFor(st, v);
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     drawStory(c.getContext('2d'), st, { photoId, adj: a, frames: a.frames, vals: v, guides: false, showRef: false, editor: false, transparent: !!opts.transparent });
     const blob = await new Promise(r => c.toBlob(r, 'image/png')); c.width = c.height = 1;
-    out.push({ name: `${String(i + 1).padStart(2, '0')}_${base}.png`, blob });
+    out.push({ name: `${num}_${base}.png`, blob });
   }
   return out;
 }
 $('#gPrep').onclick = async () => {
   if (!G.nome.trim()) { toast('Escreva o nome da influencer.'); $('#gNome').focus(); return; }
   if (!gOnly().size) { toast('Marque pelo menos 1 story.'); return; }
-  const sem = G.tpl.stories.findIndex(s => !G.skip.has(s.id) && s.mode !== 'pronta' && !gPhoto(s));
+  const sem = G.tpl.stories.findIndex(s => !G.skip.has(s.id) && s.mode !== 'pronta' && s.mode !== 'video' && !gPhoto(s));
   if (sem >= 0) { toast(`Falta a foto do story ${sem + 1}. Toque em "Escolher foto deste story".`); return; }
   $('#busy').hidden = false;
   try {
-    G.files = await generateFiles(G.tpl, Object.assign({}, G, { only: gOnly() }));
+    G.files = await generateFiles(G.tpl, Object.assign({}, G, { only: gOnly(), onProgress: t => busyMsg(t) }));
     const h = await saveEntry({ kind: 'influencer', templateId: G.tpl.id, templateName: G.tpl.name, nome: G.nome.trim(), link: G.link,
       photoId: G.photoId, adj: JSON.parse(JSON.stringify(G.adj)), extra: G.extra || null }, G.files);
     if (typeof GeradorStories.onExport === 'function') { try { GeradorStories.onExport(h, G.files); } catch (e) { console.error(e); } }
     renderOuts(); toast('Imagens prontas e guardadas em Prontos'); $('#gResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  } catch (e) { console.error(e); toast('Não consegui gerar as imagens. Tente uma foto menor.'); }
-  finally { $('#busy').hidden = true; }
+  } catch (e) { console.error(e); toast(/vídeo/i.test(e.message || '') ? e.message : 'Não consegui gerar as imagens. Tente uma foto menor.'); }
+  finally { busyMsg(null); }
 };
 function canShareFiles(files) { try { return !!(navigator.canShare && navigator.canShare({ files })); } catch (e) { return false; } }
 function renderOuts() {
   const box = $('#gOuts'); box.innerHTML = ''; document.querySelectorAll('#gOuts img').forEach(i => URL.revokeObjectURL(i.src));
   const has = !!G.files; $('#gZip').hidden = !has; $('#gResult').hidden = !has;
   $('#gPrep').textContent = has ? 'Gerar de novo' : 'Gerar e salvar imagens'; updPrep();
-  if (has) $('#gZip').classList.toggle('primary', !canShareFiles(G.files.map(f => new File([f.blob], f.name, { type: 'image/png' }))));
-  const files = has ? G.files.map(f => new File([f.blob], f.name, { type: 'image/png' })) : [];
+  if (has) $('#gZip').classList.toggle('primary', !canShareFiles(G.files.map(f => new File([f.blob], f.name, { type: f.blob.type || 'image/png' }))));
+  const files = has ? G.files.map(f => new File([f.blob], f.name, { type: f.blob.type || 'image/png' })) : [];
   $('#gShare').hidden = !(has && canShareFiles(files));
   if (!has) return;
   G.files.forEach(f => {
     const d = document.createElement('div'); d.className = 'out';
-    d.innerHTML = `<img alt="${esc(f.name)}" src="${URL.createObjectURL(f.blob)}"><span>${esc(f.name)}</span><button class="btn sm">Baixar</button>`;
+    d.innerHTML = `${mediaTag(URL.createObjectURL(f.blob), f)}<span>${esc(f.name)}</span><button class="btn sm">Baixar</button>`;
     d.querySelector('button').onclick = () => download(f.blob, f.name); box.appendChild(d);
   });
 }
 $('#gShare').onclick = async () => {
-  const files = G.files.map(f => new File([f.blob], f.name, { type: 'image/png' }));
+  const files = G.files.map(f => new File([f.blob], f.name, { type: f.blob.type || 'image/png' }));
   try { await navigator.share({ files }); } catch (e) { if (e.name !== 'AbortError') toast('O compartilhamento não abriu. Use Baixar.'); }
 };
 $('#gZip').onclick = () => zipFiles(G.files, `${slug(G.nome)}_stories.zip`);
@@ -3719,19 +3793,19 @@ async function zipFiles(files, name) {
 }
 /* janela com as imagens prontas: compartilhar, baixar tudo ou uma a uma */
 function showFiles(title, files, zipName, transparent, folderId) {
-  const fl = files.map(f => new File([f.blob], f.name, { type: 'image/png' })), urls = [];
+  const fl = files.map(f => new File([f.blob], f.name, { type: f.blob.type || 'image/png' })), urls = [];
   $('#dlT').textContent = title;
   $('#dlBody').innerHTML = `<p class="small muted">Também ficam em <b>Prontos</b>, para baixar de novo depois.</p>
     <button class="btn" id="dlLib">Guardar na biblioteca como imagens</button>
     <div class="grid2">${canShareFiles(fl) ? '<button class="btn primary" id="dlShare">Compartilhar / salvar na galeria</button>' : ''}
     <button class="btn ${canShareFiles(fl) ? '' : 'primary'}" id="dlZip">Baixar tudo (.zip)</button></div>
     <div class="dl-files">${files.map((f, k) => { const u = URL.createObjectURL(f.blob); urls.push(u);
-      return `<div class="out"><img src="${u}" alt="${esc(f.name)}" class="${transparent ? 'tr' : ''}"><button class="btn sm" data-k="${k}">Baixar</button></div>`; }).join('')}</div>`;
+      return `<div class="out">${mediaTag(u, f, transparent ? 'tr' : '')}<button class="btn sm" data-k="${k}">Baixar</button></div>`; }).join('')}</div>`;
   $('#dlModal').hidden = false;
   if ($('#dlShare')) $('#dlShare').onclick = async () => { try { await navigator.share({ files: fl }); } catch (e) { if (e.name !== 'AbortError') toast('O compartilhamento não abriu. Use Baixar.'); } };
   $('#dlZip').onclick = () => zipFiles(files, zipName);
   $('#dlLib').onclick = async () => {
-    const ids = []; for (const f of files) { const id = uid(); await DB.put('images', { id, blob: f.blob }); loaded.set(id, await blobToImage(f.blob)); ids.push({ imageId: id, name: f.name }); }
+    const ids = []; for (const f of files) { if (isVidBlob(f.blob)) continue; const id = uid(); await DB.put('images', { id, blob: f.blob }); loaded.set(id, await blobToImage(f.blob)); ids.push({ imageId: id, name: f.name }); }
     await addAssets(ids, folderId ?? null); $('#dlLib').disabled = true; $('#dlLib').textContent = 'Guardadas na biblioteca';
   };
   $('#dlBody').querySelectorAll('[data-k]').forEach(b => b.onclick = () => download(files[+b.dataset.k].blob, files[+b.dataset.k].name));
@@ -3752,7 +3826,7 @@ function openDownload(tpl) {
     $('#busy').hidden = false;
     try {
       const base = slug(tpl.name) + (transparent ? '_camadas' : '');
-      const files = await generateFiles(tpl, { nome: tpl.previewName || 'Ana', link: '', sample: true, transparent, base, adj: {}, only });
+      const files = await generateFiles(tpl, { nome: tpl.previewName || 'Ana', link: '', sample: true, transparent, base, adj: {}, only, onProgress: t => busyMsg(t) });
       await saveEntry({ kind: transparent ? 'camadas' : 'modelo', templateId: tpl.id, templateName: tpl.name, nome: '' }, files);
       showFiles(transparent ? 'Camadas prontas' : 'Stories prontos', files, base + '.zip', transparent, tpl.folderId || null);
     } catch (e) { console.error(e); toast('Não consegui gerar as imagens.'); }
@@ -3793,14 +3867,15 @@ async function renderHist() {
     const title = h.kind === 'modelo' || h.kind === 'camadas' ? h.templateName : h.nome;
     const has = (h.fileIds || []).length > 0;
     r.innerHTML = `<div class="thumbs"></div><div style="min-width:0"><div class="who">${esc(title)}</div>
-      <div class="small muted">${kind}${h.kind === 'influencer' || !h.kind ? ', ' + esc(h.templateName) : ''}. ${h.files.length} ${h.files.length === 1 ? 'imagem' : 'imagens'}</div>
+      <div class="small muted">${kind}${h.kind === 'influencer' || !h.kind ? ', ' + esc(h.templateName) : ''}. ${h.files.length} ${h.files.length === 1 ? 'arquivo' : 'arquivos'}</div>
       <div class="small muted when">${when(h.date)}${h.link ? ', ' + esc(h.link) : ''}</div></div>
       <div class="row">${has ? '<button class="btn sm primary" data-a="v">Ver e baixar</button>' : ''}
       ${(h.kind === 'influencer' || !h.kind) && t ? '<button class="btn sm" data-a="o">Abrir de novo</button>' : ''}
       <button class="btn sm danger" data-a="d">Excluir</button></div>`;
     const th = r.querySelector('.thumbs');
-    if (has) (h.fileIds || []).slice(0, 3).forEach(async f => { const i = document.createElement('img'); i.className = 'th'; i.alt = ''; th.appendChild(i);
-      const rec = await DB.get('images', f.imageId); if (rec) i.src = URL.createObjectURL(rec.blob); });
+    if (has) (h.fileIds || []).slice(0, 3).forEach(async f => { const rec = await DB.get('images', f.imageId); if (!rec) return;
+      const vid = isVidBlob(rec.blob), i = document.createElement(vid ? 'video' : 'img'); i.className = 'th'; if (vid) { i.muted = true; i.playsInline = true; i.preload = 'metadata'; } else i.alt = '';
+      i.src = URL.createObjectURL(rec.blob) + (vid ? '#t=0.1' : ''); th.appendChild(i); });
     else if (t) { const st = t.stories[0], a = h.adj?.[st.id], c = document.createElement('canvas'); th.appendChild(c); c.width = 216; c.height = 384;
       const dr = () => { const x = c.getContext('2d'); x.setTransform(216 / W, 0, 0, 384 / H, 0, 0); drawStory(x, st, { photoId: a?.photoId || h.photoId, adj: a, vals: { nome: h.nome, link: h.link }, redraw: dr }); }; dr(); }
     if (r.querySelector('[data-a=v]')) r.querySelector('[data-a=v]').onclick = async () => showFiles(title, await entryFiles(h), `${slug(title)}_stories.zip`, h.kind === 'camadas');
@@ -3818,7 +3893,7 @@ async function renderHist() {
 const blobToDataURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
 /* empacota modelos + imagens num arquivo .json (backup, enviar para alguém, modelos da equipe) */
 async function packTemplates(tpls, extra) {
-  const ids = new Set(); tpls.forEach(t => { t.sampleImageId && ids.add(t.sampleImageId); t.stories.forEach(s => { storyImageIds(s).forEach(i => ids.add(i)); s.refImageId && ids.add(s.refImageId); s.sampleImageId && ids.add(s.sampleImageId); }); });
+  const ids = new Set(); tpls.forEach(t => { t.sampleImageId && ids.add(t.sampleImageId); t.stories.forEach(s => { storyImageIds(s).forEach(i => ids.add(i)); s.refImageId && ids.add(s.refImageId); s.sampleImageId && ids.add(s.sampleImageId); s.videoId && ids.add(s.videoId); }); });
   const images = {}; for (const id of ids) { const r = await DB.get('images', id); if (r) images[id] = await blobToDataURL(r.blob); }
   return { app: 'gerador-stories', version: 1, exportedAt: new Date().toISOString(), templates: tpls, images, ...(extra || {}) };
 }
@@ -3896,7 +3971,7 @@ async function cloudPutImg(id, blob) {
   for (let n = 0; n < total; n++) await cloudReq('imgput', { id, n, total, type: blob.type || 'image/png' }, { method: 'POST', body: blob.slice(n * PART, (n + 1) * PART) });
 }
 const tplImageIds = t => { const ids = new Set(); t.sampleImageId && ids.add(t.sampleImageId);
-  t.stories.forEach(s => { storyImageIds(s).forEach(i => ids.add(i)); s.refImageId && ids.add(s.refImageId); s.sampleImageId && ids.add(s.sampleImageId); }); return [...ids]; };
+  t.stories.forEach(s => { storyImageIds(s).forEach(i => ids.add(i)); s.refImageId && ids.add(s.refImageId); s.sampleImageId && ids.add(s.sampleImageId); s.videoId && ids.add(s.videoId); }); return [...ids]; };
 /* imagens já enviadas (cada imagem tem id próprio e nunca muda, então basta enviar uma vez) */
 const upSet = (() => { try { return new Set(JSON.parse(localStorage.getItem('gs-up') || '[]')); } catch (e) { return new Set(); } })();
 function markUp(id) { upSet.add(id); try { localStorage.setItem('gs-up', JSON.stringify([...upSet])); } catch (e) {} }
