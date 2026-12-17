@@ -359,6 +359,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .igs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .igs button{min-height:44px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);border-radius:10px;font-size:16px;cursor:pointer;padding:4px 6px}
 .igs button:hover{border-color:var(--fg)}
+.igs button[aria-pressed="true"]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
 .ph-row{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .icons{display:flex;gap:6px}
 .icons .btn{min-width:42px;padding:0 10px}
@@ -789,11 +790,11 @@ body.igopen{overflow:hidden}
     <li><b>Story em vídeo:</b> em <b>1. Fundo</b>, escolha <b>Vídeo</b> e envie o vídeo. Em <b>Intacto</b> ele sai exatamente igual ao arquivo, sem perder qualidade. Em <b>Com o que está por cima</b> o app regrava o vídeo com os textos, o push e a enquete por cima (com o som); demora o tempo do vídeo e a qualidade fica muito boa, mas não idêntica.</li>
     <li><b>Print de vídeo:</b> onde dá para enviar imagem, dá para enviar a gravação de tela de um story. Escolha o momento e ele vira imagem, sem o som.</li>
     <li>Escreva <b>{nome}</b> nos textos onde entra o nome da influencer. As faixas azuis são as partes que o Instagram cobre.</li>
-    <li><b>Texto como no Instagram:</b> ao adicionar um texto, ou com dois toques num texto, abre a tela do Instagram: escreva, escolha o estilo (Classic, Modern, Signature, Editor, Poster, Bubble, Deco, Squeeze, Typewriter, Strong, Meme, Elegant, Directional), a cor, o fundo (botão A) e o alinhamento, e use a barra da esquerda para o tamanho. No story, com dois dedos você aumenta, diminui e gira o texto, a imagem ou a enquete.</li>
+    <li><b>Texto:</b> as opções são as do Instagram (estilo, cor, fundo, alinhamento e tamanho), no painel do texto. Ao adicionar um texto, ou com dois toques nele, abre a tela cheia do Instagram: escreva, escolha o estilo (Classic, Modern, Signature, Editor, Poster, Bubble, Deco, Squeeze, Typewriter, Strong, Meme, Elegant, Directional), a cor, o fundo (botão A) e o alinhamento, e use a barra da esquerda para o tamanho. No story, com dois dedos você aumenta, diminui e gira o texto, a imagem ou a enquete.</li>
     <li><b>Legenda na hora de gerar:</b> em <b>Gerar</b>, toque em ✎ embaixo do story (ou dois toques na legenda) para mudar o texto com os estilos do Instagram, e arraste a legenda para mudar de lugar. Isso vale só para as imagens daquela vez; o modelo salvo não muda. Se for um texto para usar de novo, toque em <b>Salvar como modelo novo</b>. Legenda que foi salva como imagem (print) não dá para editar: refaça ela como texto no editor.</li>
     <li><b>Criar push:</b> no menu, monte uma notificação no estilo do iPhone com o seu texto: fundo, ícone, título, tempo, mensagem e número no ícone, mais posição, desfoque, cinza e tamanhos. Arraste a notificação na prévia para subir ou descer. Marque <b>Só a notificação</b> para gerar uma camada transparente que vai por cima da foto de cada influencer, e use <b>Criar story com ela</b> para abrir no editor. Em <b>Várias notificações</b> você monta uma lista (com as bordinhas de quando há várias do mesmo app) e pode mostrar o título <b>Central de Notificações</b> com o botão ✕; tudo editável.</li>
-    <li><b>Push dentro da sequência:</b> no editor, toque em <b>Push</b>. Escolha montar um novo, usar o que está aberto no Criar push ou um dos <b>Pushes salvos</b>. Antes de inserir você muda qualquer texto e as notificações; depois é só tocar em <b>Inserir no story</b>. O push fica como camada: arraste para subir ou descer, e com dois toques volta a editar. Ao gerar, o vidro do push desfoca a foto de cada influencer e o {nome} é trocado.</li>
-    <li><b>Pushes salvos:</b> no Criar push, ou com o push selecionado no editor, toque em <b>Salvar nos pushes salvos</b> para usar de novo em outras sequências.</li>
+    <li><b>Push dentro da sequência:</b> no editor, toque em <b>Push</b>: a notificação entra no story na hora e o painel mostra os campos (ícone, título, tempo, mensagem, número). Em <b>Várias</b> você monta a lista. Arraste no story para subir ou descer. Ao gerar, o vidro do push desfoca a foto de cada influencer e o {nome} é trocado.</li>
+    <li><b>Pushes salvos:</b> no Criar push, ou com o push selecionado no editor, toque em <b>Salvar este push</b> para usar de novo em outras sequências.</li>
     <li><b>Padrões:</b> com um texto ou enquete selecionado, toque em <b>Salvar como padrão</b> para guardar estilo, tamanho e posição. Depois toque no padrão para aplicar, ou em <b>Aplicar em vários…</b> para usar nesta sequência, nas que você escolher ou em todas, inclusive as já salvas. O selo de publicidade nunca muda, e a posição vai para o primeiro texto de cada story.</li>
   </ol>
   <h3>Guardar e organizar</h3>
@@ -2496,7 +2497,7 @@ cv.addEventListener('pointerdown', e => {
   // toque duplo num texto abre o modo Instagram
   const now = Date.now();
   if (l.type === 'text' && mode === 'move' && E.tap && E.tap.id === l.id && now - E.tap.t < 380) { E.tap = null; e.preventDefault(); openIgEditor(l); return; }
-  if (l.type === 'push' && E.tap && E.tap.id === l.id && now - E.tap.t < 380) { E.tap = null; e.preventDefault(); editPushLayer(l); return; }
+  if (l.type === 'push' && E.tap && E.tap.id === l.id && now - E.tap.t < 380) { E.tap = null; e.preventDefault(); E.sel = l.id; renderPanel(); openEdit(); return; }
   E.tap = { id: l.id, t: now };
   if (E.sel !== l.id) { E.sel = l.id; renderPanel(); renderLayers(); }
   E.drag = { mode, p0: p, l0: JSON.parse(JSON.stringify(l)), moved: false, before: JSON.stringify(E.tpl.stories),
@@ -2831,10 +2832,35 @@ function renderPanel() {
   if (l.type === 'link') {
     p.innerHTML = head('Lugar do adesivo de link', 'Só um guia para a influencer. Não sai na imagem.') + acts;
   } else if (l.type === 'push') {
-    p.innerHTML = head('Push', 'Arraste no story para subir ou descer. A foto de fundo do story aparece no vidro da notificação.')
-      + sec('Notificações', `<button class="btn primary" id="pPushEd">Editar textos e notificações</button>
-        <button class="btn sm" id="pPushSave">Salvar nos pushes salvos</button>`, 'Use {nome} nos textos para entrar o nome da influencer.')
-      + more('push-mais', 'Transparência', `<label class="field"><span>Opacidade</span><input type="range" id="pOp" min="0.1" max="1" step="0.05" value="${l.opacity ?? 1}"></label>`)
+    const P = l.p, multi = P.mode === 'varias', fv = v => esc(String(v ?? ''));
+    const STK = ['Nenhuma', '1 bordinha', '2 bordinhas'];
+    const icon = (k, id) => `<div class="row"><img class="puicon" data-ic="${k}" alt=""><label class="btn sm filebtn">Trocar ícone<input type="file" accept="image/*" data-icf="${k}"></label>
+        <button class="btn sm ghost" data-icd="${k}">Ícone padrão</button></div>`;
+    const card = (it, k) => `${icon(k)}<div class="grid2"><label class="field"><span>Título</span><input type="text" data-pk="${k}:title" value="${fv(it.title)}"></label>
+        <label class="field"><span>Tempo</span><input type="text" data-pk="${k}:time" value="${fv(it.time)}"></label></div>
+        <label class="field"><span>Mensagem</span><textarea rows="3" data-pk="${k}:message">${esc(it.message || '')}</textarea></label>
+        <div class="grid2"><label class="field"><span>Número no ícone</span><input type="text" maxlength="3" data-pk="${k}:badge" value="${fv(it.badge)}"></label>
+        ${k === 'm' ? '' : `<label class="field"><span>Bordinhas atrás</span><select data-pk="${k}:stack">${STK.map((t, n) => `<option value="${n}" ${+it.stack === n ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`}</div>`;
+    const list = (P.list || []).map((it, i) => `<div class="puitem"><div class="puitem-h"><b>Notificação ${i + 1}</b><span class="grow"></span>
+        <button class="btn sm ghost" data-pa="up:${i}" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button>
+        <button class="btn sm ghost" data-pa="down:${i}" aria-label="Descer" ${i < P.list.length - 1 ? '' : 'disabled'}>↓</button>
+        <button class="btn sm ghost" data-pa="del:${i}" aria-label="Remover notificação ${i + 1}" ${P.list.length > 1 ? '' : 'disabled'}>✕</button></div>${card(it, i)}</div>`).join('');
+    p.innerHTML = head('Push', 'Arraste no story para subir ou descer. A foto do story aparece no vidro da notificação.')
+      + `<div class="seg" id="pPuMode"><button data-mode="uma" aria-pressed="${!multi}">Uma notificação</button><button data-mode="varias" aria-pressed="${multi}">Várias</button></div>`
+      + (multi ? sec('Central de Notificações', `<label class="check"><input type="checkbox" id="pPuHead" ${P.header ? 'checked' : ''}> Mostrar o título em cima</label>
+          ${P.header ? `<label class="field"><span>Texto do título</span><input type="text" id="pPuHeadT" maxlength="40" value="${fv(P.headerText)}"></label>
+          <label class="check"><input type="checkbox" id="pPuClose" ${P.closeBtn ? 'checked' : ''}> Botão ✕ ao lado do título</label>` : ''}`)
+          + sec('Notificações', `<div class="pulist">${list}</div>${P.list.length < 12 ? '<button class="btn sm" id="pPuAdd">+ Notificação</button>' : ''}`, 'De cima para baixo. Use {nome} para o nome da influencer.')
+        : sec('Notificação', card(P, 'm'), 'Use {nome} para o nome da influencer.'))
+      + sec('Pushes salvos', `<div class="pchips" id="pPuSaved"></div><button class="btn sm" id="pPushSave">Salvar este push</button>`)
+      + more('push-mais', 'Estilo', `<label class="field"><span>Desfoque do fundo</span><input type="range" id="pPuBlur" min="0" max="30" step="1" value="${P.blur}"></label>
+          <label class="field"><span>Cinza</span><input type="range" id="pPuGray" min="0" max="100" step="1" value="${P.gray}"></label>
+          <div class="grid2"><label class="field"><span>Tamanho do título</span><input type="range" id="pPuTs" min="11" max="28" step="0.5" value="${P.ts}"></label>
+          <label class="field"><span>Tamanho da mensagem</span><input type="range" id="pPuMs" min="11" max="28" step="0.5" value="${P.ms}"></label></div>
+          ${multi ? `<label class="field"><span>Espaço entre as notificações</span><input type="range" id="pPuGap" min="2" max="24" step="0.5" value="${P.gapPt}"></label>` : ''}
+          <label class="check"><input type="checkbox" id="pPuBold" ${P.bold ? 'checked' : ''}> Título em negrito</label>
+          <label class="field"><span>Opacidade</span><input type="range" id="pOp" min="0.1" max="1" step="0.05" value="${l.opacity ?? 1}"></label>
+          <button class="btn sm ghost" id="pPushEd">Abrir em tela cheia</button>`)
       + acts;
   } else if (l.type === 'poll') {
     const cls = l.style === 'classica', ops = l.options || (l.options = []);
@@ -2942,50 +2968,35 @@ function renderPanel() {
         changed(); renderEditor(); toast('Foto de fundo removida. Ao gerar, entra a foto da influencer.'); } }); };
     bind('pOp', t => l.opacity = +t.value);
   } else {
-    const fopts = FONTS.map(([f, n]) => `<option value="${f}" ${l.font === f ? 'selected' : ''}>${n}</option>`).join('');
-    const wopts = [[400, 'Normal'], [600, 'Médio'], [700, 'Negrito'], [800, 'Extra']].map(([w, n]) => `<option value="${w}" ${+l.weight === w ? 'selected' : ''}>${n}</option>`).join('');
     const sw = (id, cur) => `<div class="sw" id="${id}">${IG_COLORS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${cur === c}"></button>`).join('')}</div>`;
+    const bm = igBgMode(l), cur = bm ? l.bgColor : l.color;
+    const k0 = IG_STYLES.findIndex(([, s2]) => s2.font === l.font && !!s2.italic === !!l.italic && !!s2.stroke === !!l.stroke && !!s2.glow === !!l.glow && (!s2.bg || s2.bg === l.bg));
     p.innerHTML = head(l.protected ? 'Selo de publicidade' : 'Texto', l.protected ? 'Pode mudar o texto (ex.: Publi, #publi), a cor e o lugar, mas não excluir.' : '')
-      + `<button class="btn primary full" id="pIgMode">Editar como no Instagram</button>`
-      + sec('O que está escrito', `<textarea id="pText" aria-label="Texto">${esc(l.text)}</textarea>`, 'Use {nome} para o nome da influencer. As bolinhas ↔ mudam a largura. Toque duas vezes no texto para editar como no Instagram.')
-      + sec('Estilo Instagram', `<div class="igs" id="pIg">
-        ${IG_STYLES.map(([n, s2], k) => `<button data-k="${k}" style="font-family:'${s2.font}';font-weight:${s2.weight};${s2.italic ? 'font-style:italic;' : ''}${s2.upper ? 'text-transform:uppercase;' : ''}">${n}</button>`).join('')}</div>`)
-      + sec('Cores', `<div class="field"><span>Texto</span>${sw('pSw', l.color)}</div>
-        <label class="field"><span>Fundo do texto</span><select id="pBg">
-          <option value="none" ${l.bg === 'none' ? 'selected' : ''}>Sem fundo</option>
-          <option value="ig" ${l.bg === 'ig' ? 'selected' : ''}>Destaque Instagram (por linha)</option>
-          <option value="block" ${l.bg === 'block' ? 'selected' : ''}>Faixa (bloco)</option>
-          <option value="pill" ${l.bg === 'pill' ? 'selected' : ''}>Pílula por linha</option></select></label>
-        ${l.bg !== 'none' ? `<div class="field"><span>Cor do fundo</span>${sw('pSwBg', l.bgColor)}</div>` : ''}`)
+      + sec('O que está escrito', `<textarea id="pText" aria-label="Texto">${esc(l.text)}</textarea>`, 'Use {nome} para o nome da influencer. Toque duas vezes no texto do story para escrever em tela cheia.')
+      + sec('Estilo', `<div class="igs" id="pIg">
+        ${IG_STYLES.map(([n, s2], k) => `<button data-k="${k}" aria-pressed="${k === k0}" style="font-family:'${s2.font}';font-weight:${s2.weight};${s2.italic ? 'font-style:italic;' : ''}${s2.upper ? 'text-transform:uppercase;' : ''}">${n}</button>`).join('')}</div>`)
+      + sec('Cor', sw('pSw', cur), bm ? 'Com fundo, a cor escolhida vai no fundo e a letra fica clara ou escura sozinha.' : '')
+      + sec('Fundo do texto', `<div class="seg" id="pBgM">${['Sem fundo', 'Com fundo', 'Transparente'].map((n, i) => `<button data-m="${i}" aria-pressed="${bm === i}">${n}</button>`).join('')}</div>`)
+      + sec('Alinhamento e tamanho', `<div class="seg" id="pAlign">${[['left', 'Esquerda'], ['center', 'Centro'], ['right', 'Direita']].map(([a, n]) => `<button data-a="${a}" aria-pressed="${(l.align || 'center') === a}">${n}</button>`).join('')}</div>
+        <label class="field"><span>Tamanho (<b id="pSizeV">${l.size}</b>)</span><input type="range" id="pSize" min="${l.protected ? 24 : 16}" max="220" step="1" value="${l.size}"></label>`)
       + sec('Padrões', `<div class="pchips" id="pPre"></div><div class="row"><button class="btn sm" id="preSave">Salvar como padrão</button><button class="btn sm" id="preBulk">Aplicar em vários…</button></div>`, 'Estilo, tamanho e posição salvos para repetir em outros stories e sequências, inclusive nas já salvas.')
-      + more('fonte', 'Fonte, tamanho e alinhamento', `<div class="grid2"><label class="field"><span>Fonte</span><select id="pFont">${fopts}</select></label>
-          <label class="field"><span>Peso</span><select id="pW">${wopts}</select></label></div>
-        <label class="field"><span>Tamanho (<b id="pSizeV">${l.size}</b> px)</span><input type="range" id="pSize" min="${l.protected ? 24 : 16}" max="220" step="1" value="${l.size}"></label>
-        <div class="seg" id="pAlign">${[['left', 'Esquerda'], ['center', 'Centro'], ['right', 'Direita']].map(([a, n]) => `<button data-a="${a}" aria-pressed="${l.align === a}">${n}</button>`).join('')}</div>
-        <div class="row"><label class="check"><input type="checkbox" id="pUp" ${l.upper ? 'checked' : ''}> MAIÚSCULAS</label>
-          <label class="check"><input type="checkbox" id="pIt" ${l.italic ? 'checked' : ''}> Itálico</label>
-          <label class="check"><input type="checkbox" id="pGl" ${l.glow ? 'checked' : ''}> Neon</label></div>`)
-      + more('tx-mais', 'Mais ajustes', `<div class="row"><label class="field"><span>Outra cor do texto</span><input type="color" id="pColor" value="${l.color}"></label>
-          ${l.bg !== 'none' ? `<label class="field"><span>Outra cor do fundo</span><input type="color" id="pBgC" value="${l.bgColor}"></label>` : ''}</div>
-        ${l.bg !== 'none' ? `<label class="field"><span>Opacidade do fundo</span><input type="range" id="pBgO" min="0.1" max="1" step="0.05" value="${l.bgOpacity}"></label>`
-          : `<label class="check"><input type="checkbox" id="pSh" ${l.shadow ? 'checked' : ''}> Sombra no texto</label>`}${rot}`)
+      + more('tx-mais', 'Girar', rot)
       + acts;
     bind('pText', t => { l.text = t.value; if (l.protected && !t.value.trim()) l.text = 'Publicidade'; renderLayersSoon(); });
-    bind('pFont', t => l.font = t.value, 'change'); bind('pW', t => l.weight = +t.value, 'change');
     bind('pSize', t => { l.size = +t.value; $('#pSizeV').textContent = t.value; });
-    bind('pColor', t => l.color = t.value); bind('pBgC', t => l.bgColor = t.value); bind('pBgO', t => l.bgOpacity = +t.value);
-    bind('pSh', t => l.shadow = t.checked, 'change');
-    bind('pUp', t => l.upper = t.checked, 'change'); bind('pIt', t => l.italic = t.checked, 'change'); bind('pGl', t => l.glow = t.checked, 'change');
     $('#pIg').querySelectorAll('button').forEach(b => b.onclick = () => { pushUndo(true); const s2 = IG_STYLES[+b.dataset.k][1];
       Object.assign(l, s2); if (!('color' in s2) && (l.color === '#111111' || l.color === '#ff5fa2')) l.color = '#ffffff'; changed(); renderPanel(); });
-    $('#pSw').querySelectorAll('button').forEach(b => b.onclick = () => { pushUndo(true); l.color = b.dataset.c; changed(); renderPanel(); });
-    if ($('#pSwBg')) $('#pSwBg').querySelectorAll('button').forEach(b => b.onclick = () => { pushUndo(true); l.bgColor = b.dataset.c; changed(); renderPanel(); });
-    $('#pBg').onchange = e => { pushUndo(true); l.bg = e.target.value; changed(); renderPanel(); };
+    $('#pSw').querySelectorAll('button').forEach(b => b.onclick = () => { pushUndo(true); const c = b.dataset.c;
+      if (igBgMode(l)) { l.bgColor = c; l.color = isLight(c) ? '#111111' : '#ffffff'; } else l.color = c; changed(); renderPanel(); });
+    $('#pBgM').querySelectorAll('button').forEach(b => b.onclick = () => { pushUndo(true); const m = +b.dataset.m, c = igBgMode(l) ? l.bgColor : (l.color || '#ffffff');
+      if (m === 0) Object.assign(l, { bg: 'none', color: igBgMode(l) ? (l.bgColor === '#000000' ? '#ffffff' : l.bgColor) : l.color, shadow: !l.stroke && !l.glow });
+      else if (m === 1) Object.assign(l, { bg: 'ig', bgOpacity: 1, bgColor: c, color: isLight(c) ? '#111111' : '#ffffff', shadow: false });
+      else Object.assign(l, { bg: 'ig', bgOpacity: 0.55, bgColor: '#000000', color: '#ffffff', shadow: false });
+      changed(); renderPanel(); });
     $('#pAlign').querySelectorAll('button').forEach(b => b.onclick = () => { pushUndo(true); l.align = b.dataset.a; changed(); renderPanel(); });
   }
   wire();
-  if ($('#pPushEd')) { $('#pPushEd').onclick = () => editPushLayer(l); $('#pPushSave').onclick = () => savePushPreset(l.p); bind('pOp', t => { l.opacity = +t.value; }); }
-  if ($('#pIgMode')) $('#pIgMode').onclick = () => openIgEditor(l);
+  if (l.type === 'push') wirePushPanel(p, l);
   if ($('#pPre')) { fillPresetChips(l); $('#preSave').onclick = () => savePreset(l); $('#preBulk').onclick = () => chooseBulkSource(l); }
   bind('pRot', t => { l.rot = +t.value; t.previousElementSibling.textContent = `Girar (${t.value}°)`; });
   $('#pDup').onclick = () => {
@@ -3326,6 +3337,55 @@ function renderPush() {
   fill();
 }
 
+/* painel do push no editor: tudo muda direto no story, sem sair do editor */
+function wirePushPanel(p, l) {
+  const P = l.p, it = k => k === 'm' ? P : P.list[+k], re = () => { changed(); renderPanel(); renderLayersSoon(); };
+  // mantém o centro da notificação no lugar quando ela cresce ou encolhe
+  const keep = fn => { pushUndo(true); fn(); changed(); renderPanel(); renderLayers(); };
+  $('#pPushEd').onclick = () => editPushLayer(l);
+  $('#pPushSave').onclick = async () => { if (await savePushPreset(P)) fillSaved(); };
+  bind('pOp', t => { l.opacity = +t.value; });
+  p.querySelectorAll('[data-pk]').forEach(el => {
+    const [k, f] = el.dataset.pk.split(':');
+    el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { pushUndo(); it(k)[f] = f === 'stack' ? +el.value : el.value; changed(); renderLayersSoon(); });
+  });
+  p.querySelectorAll('[data-ic]').forEach(img => setIconPv(img, it(img.dataset.ic).iconId));
+  p.querySelectorAll('[data-icf]').forEach(inp => inp.onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    const id = await saveImageFile(f); await loadImg(id); pushUndo(true); it(inp.dataset.icf).iconId = id; re(); });
+  p.querySelectorAll('[data-icd]').forEach(b => b.onclick = () => { pushUndo(true); it(b.dataset.icd).iconId = null; re(); });
+  p.querySelectorAll('#pPuMode button').forEach(b => b.onclick = () => keep(() => {
+    P.mode = b.dataset.mode;
+    // a notificação que já está escrita vira a primeira da lista (no lugar dos exemplos)
+    const ex = JSON.stringify(PUSH_LIST_DEF.map(x => [x.title, x.message])), cur = JSON.stringify((P.list || []).map(x => [x.title, x.message]));
+    if (P.mode === 'varias' && (!(P.list || []).length || cur === ex)) P.list = [{ title: P.title, time: P.time, message: P.message, badge: P.badge, iconId: P.iconId, stack: 0 }];
+  }));
+  p.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => keep(() => {
+    const [a, i0] = b.dataset.pa.split(':'), i = +i0, L = P.list;
+    if (a === 'up') L.splice(i - 1, 0, L.splice(i, 1)[0]); else if (a === 'down') L.splice(i + 1, 0, L.splice(i, 1)[0]); else L.splice(i, 1);
+  }));
+  if ($('#pPuAdd')) $('#pPuAdd').onclick = () => keep(() => { const last = P.list[P.list.length - 1];
+    P.list.push({ title: 'Título', time: 'agora', message: 'Sua mensagem aqui', badge: '', iconId: last ? last.iconId : null, stack: 0 }); });
+  if ($('#pPuHead')) $('#pPuHead').onchange = e => keep(() => { P.header = e.target.checked; });
+  bind('pPuHeadT', t => { P.headerText = t.value; }); bind('pPuClose', t => { P.closeBtn = t.checked; }, 'change');
+  bind('pPuBold', t => { P.bold = t.checked; }, 'change');
+  [['pPuBlur', 'blur'], ['pPuGray', 'gray'], ['pPuTs', 'ts'], ['pPuMs', 'ms'], ['pPuGap', 'gapPt']].forEach(([id, k]) => bind(id, t => { P[k] = +t.value; }));
+  const fillSaved = async () => { const ps = await allPresets('push'), box = $('#pPuSaved'); if (!box) return;
+    box.innerHTML = ps.length ? ps.map(x => `<span class="pchip"><button data-p="${x.id}" title="Usar este push">${esc(x.name)}</button></span>`).join('') : '<p class="small muted">Nenhum push salvo ainda.</p>';
+    box.onclick = e => { const a = e.target.closest('[data-p]'); if (!a) return; const pr = ps.find(x => x.id === a.dataset.p);
+      keep(() => { l.p = pushProps(pr.props); }); toast(`"${pr.name}" aplicado`); }; };
+  fillSaved();
+}
+/* coloca um push novo no story aberto e já deixa selecionado para editar */
+async function insertPush(props) {
+  const P = { ...pushDefaults(), ...pushProps(props) };
+  await Promise.all(pushIconIds(P).map(id => loadImg(id).catch(() => null)));
+  pushUndo(true);
+  const st = curStory(), l = { id: uid(), type: 'push', x: W / 2, y: 0, w: W, rot: 0, opacity: 1, p: pushProps(P) };
+  l.y = Math.round((pushTopPt(P) + pushHeightPt(P) / 2) * PT);
+  const pi = st.layers.findIndex(x => x.protected); st.layers.splice(pi >= 0 ? pi : st.layers.length, 0, l);
+  E.sel = l.id; changed(); renderPanel(); renderLayers(); openEdit();
+  toast('Push colocado no story. Mude os textos no painel.');
+}
 async function savePushPreset(P) {
   const def = P.mode === 'varias' ? (P.headerText || (P.list[0] && P.list[0].title) || 'Notificações') : (P.title || 'Push');
   const name = await askName('Salvar push', def, 'Salvar', 'Fica na lista de pushes salvos, para abrir no Criar push ou inserir numa sequência.');
@@ -3362,11 +3422,11 @@ async function applyPushEdit() {
 }
 async function cancelPushEdit() { const ed = PUSH_EDIT; if (!ed) return; PU = ed.back; PUSH_EDIT = null; await openEditor(ed.tplId); E.si = ed.si; renderEditor(); }
 $('#addPush').onclick = async () => {
-  const ps = await allPresets('push');
-  sheet('Adicionar push', [{ label: 'Montar um push novo', desc: 'Abre o Criar push com este story de fundo.', fn: () => editPushLayer(null, pushDefaults()) },
-    { label: 'Usar o push aberto no Criar push', desc: 'O último que você montou lá.', fn: () => editPushLayer(null, PU) },
-    ...ps.map(p => ({ label: esc(p.name), desc: 'Push salvo', fn: () => editPushLayer(null, p.props) }))],
-    'Depois de escolher, você ainda pode mudar os textos antes de inserir.');
+  const ps = await allPresets('push').catch(() => []);
+  if (!ps.length) { insertPush(pushDefaults()); return; }
+  sheet('Adicionar push', [{ label: 'Push novo', desc: 'Entra no story com textos de exemplo para você trocar.', fn: () => insertPush(pushDefaults()) },
+    ...ps.map(p => ({ label: esc(p.name), desc: 'Push salvo', fn: () => insertPush(p.props) }))],
+    'Depois você muda os textos direto no painel do editor.');
 };
 
 /* ---------------- gerar ---------------- */
