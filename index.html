@@ -8,7 +8,9 @@
 <title>Estúdio de Stories</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Schibsted+Grotesk:wght@400;500;600;700&family=Figtree:wght@400;500;600;700;800&family=Montserrat:wght@400;700;800&family=Poppins:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Playfair+Display:wght@400;700&family=Bebas+Neue&family=Pacifico&family=Oswald:wght@500;600;700&family=Courier+Prime:wght@400;700&family=Yellowtail&family=Anton&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Schibsted+Grotesk:wght@400;500;600;700&family=Figtree:wght@400;500;600;700;800&family=Montserrat:wght@400;700;800&family=Poppins:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@700&family=Baloo+2:wght@800&family=Space+Mono:wght@400;700&family=Archivo+Black&family=Space+Grotesk:wght@500;600&family=Inter:opsz,wght@14..32,400..700&family=Bebas+Neue&family=Pacifico&family=Oswald:wght@500;600;700&family=Courier+Prime:wght@400;700&family=Yellowtail&family=Anton&display=swap">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('gs-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<meta name="theme-color" content="#0a0a0c">
 <script src="jszip.min.js"></script>
 <style>
 /* Estúdio de stories
@@ -16,27 +18,33 @@
    Títulos em Big Shoulders Display (estreita e alta, como o 9:16); interface em Schibsted Grotesk.
    No computador: menu lateral fixo. No celular: abas embaixo. O editor usa a tela toda. */
 :root{
-  --bg:#f3f1f7; --surface:#ffffff; --surface-2:#ebe7f2; --surface-3:#ddd7e8;
-  --fg:#1e1830; --muted:#6c6680; --line:#e0dbe9; --line-2:#cbc4d9; --field-line:#8b829e;
-  --accent:#d81f63; --accent-fg:#ffffff; --accent-soft:#fbe3ec; --accent-ink:#a3134a;
-  --seg-1:#ffb23e; --seg-2:#d81f63;
-  --danger:#c42018; --ok:#127046;
+  --bg:#f4f2ed; --surface:#ffffff; --surface-2:#ece9e2; --surface-3:#e0dcd3;
+  --fg:#121214; --muted:#66636d; --line:#e3dfd7; --line-2:#cfcac0; --field-line:#8a8690;
+  --accent:#cc3f0c; --accent-fg:#ffffff; --accent-soft:#fbe4d9; --accent-ink:#a3320a;
+  --lime:#4f8a00; --seg-1:#7cc400; --seg-2:#e8480f;
+  --hero:#121214; --hero-fg:#f5f3ef; --hero-shape:#ff5a1f;
+  --danger:#c42018; --ok:#3f7d00; --shadow:0 1px 2px rgba(18,18,20,.06),0 8px 24px rgba(18,18,20,.06);
   --f-display:"Big Shoulders Display", "Schibsted Grotesk", system-ui, sans-serif;
   --f-body:"Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --r-lg:18px; --r:14px; --r-sm:10px;
   --rail:236px;
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#14111c; --surface:#1d1828; --surface-2:#272135; --surface-3:#342c46;
-  --fg:#f2eef8; --muted:#a59cb8; --line:#2e2740; --line-2:#433a5a; --field-line:#776d92;
-  --accent:#ff4d8d; --accent-fg:#1a0b12; --accent-soft:#3a1a2b; --accent-ink:#ff86b1;
-  --danger:#ff7a6b; --ok:#5ed39a; color-scheme:dark } }
+/* tema: escuro (padrão), claro ou automático (segue o aparelho) */
+@media (prefers-color-scheme: dark){ :root[data-theme="auto"]{
+  --bg:#0a0a0c; --surface:#121215; --surface-2:#1b1b20; --surface-3:#25252c;
+  --fg:#f5f3ef; --muted:#9c99a6; --line:#232329; --line-2:#34343d; --field-line:#5a5964;
+  --accent:#ff5a1f; --accent-fg:#0a0a0c; --accent-soft:#2b160b; --accent-ink:#ff8a5c;
+  --lime:#c6f432; --seg-1:#c6f432; --seg-2:#ff5a1f;
+  --hero:#ff5a1f; --hero-fg:#0a0a0c; --hero-shape:#0a0a0c;
+  --danger:#ff6b5e; --ok:#b6f23a; --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 12px 32px rgba(0,0,0,.35); color-scheme:dark } }
 :root[data-theme="dark"]{
-  --bg:#14111c; --surface:#1d1828; --surface-2:#272135; --surface-3:#342c46;
-  --fg:#f2eef8; --muted:#a59cb8; --line:#2e2740; --line-2:#433a5a; --field-line:#776d92;
-  --accent:#ff4d8d; --accent-fg:#1a0b12; --accent-soft:#3a1a2b; --accent-ink:#ff86b1;
-  --danger:#ff7a6b; --ok:#5ed39a; color-scheme:dark }
+  --bg:#0a0a0c; --surface:#121215; --surface-2:#1b1b20; --surface-3:#25252c;
+  --fg:#f5f3ef; --muted:#9c99a6; --line:#232329; --line-2:#34343d; --field-line:#5a5964;
+  --accent:#ff5a1f; --accent-fg:#0a0a0c; --accent-soft:#2b160b; --accent-ink:#ff8a5c;
+  --lime:#c6f432; --seg-1:#c6f432; --seg-2:#ff5a1f;
+  --hero:#ff5a1f; --hero-fg:#0a0a0c; --hero-shape:#0a0a0c;
+  --danger:#ff6b5e; --ok:#b6f23a; --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 12px 32px rgba(0,0,0,.35); color-scheme:dark }
 
 [hidden]{display:none!important}
 *{box-sizing:border-box}
@@ -91,6 +99,7 @@ main{margin-left:var(--rail);padding:34px clamp(16px,4vw,48px) 80px;max-width:ca
 .btn.danger.solid{background:var(--danger);border-color:var(--danger);color:#fff}
 .btn.sm{min-height:38px;padding:0 12px;font-size:14px;border-radius:10px}
 .btn.icon{width:40px;min-height:40px;padding:0}
+.soon{opacity:.55}.navl .soon{white-space:nowrap;min-width:0;gap:10px;padding-right:8px}.rail .foot .row{flex-wrap:nowrap;gap:4px}.topbar .themebtn .tl{display:none}.topbar .themebtn{min-width:40px;padding:0 10px}.navl .soonb{font-size:8.5px;padding:3px 4px;margin-left:auto;flex:none}.soonb{display:inline-block;margin-left:8px;font:600 10px/1 var(--f-body);letter-spacing:.04em;text-transform:uppercase;padding:4px 6px;border-radius:6px;background:var(--surface-2);color:var(--muted);vertical-align:middle}
 .btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.full{width:100%}
@@ -131,6 +140,8 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .hero h1{font-size:clamp(2.8rem,7vw,5.2rem);max-width:12ch}
 .hero p{font-size:1.08rem;color:var(--muted);max-width:52ch}
 .creates{display:grid;grid-template-columns:1.25fr repeat(4,1fr);gap:12px}
+.create.soon{grid-column:1 / -1;flex-direction:row;align-items:center;gap:14px;padding:12px 16px;min-height:0;cursor:not-allowed}
+.create.soon .shape{margin:0;height:30px}.create.soon .shape i{width:18px;height:30px}.create.soon b{font-size:1.15rem;white-space:nowrap}
 .create{display:flex;flex-direction:column;gap:10px;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--fg);
   border-radius:var(--r-lg);padding:18px;cursor:pointer;font:inherit;min-height:168px;transition:border-color .15s,transform .15s}
 .create:hover{border-color:var(--fg)}
@@ -141,9 +152,10 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .create .shape i+i{opacity:.55} .create .shape i+i+i{opacity:.3}
 .create .shape.img i{width:46px;height:34px;border-radius:8px}
 .create .shape.cutshape i{border-style:dashed;background:repeating-conic-gradient(currentColor 0 25%,transparent 0 50%) 0 0/8px 8px;opacity:.55}
-.create.main{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.create.main{background:var(--hero);border-color:var(--hero);color:var(--hero-fg)}
+.create.main:hover{border-color:var(--hero-fg)}
 .create.main span{color:inherit;opacity:.72}
-.create.main .shape i{border-color:var(--accent)}
+.create.main .shape i{border-color:var(--hero-shape)}
 .shead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px}
 .shead h2{font-size:1.7rem}
 .recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,140px));gap:12px}
@@ -241,7 +253,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .cut-sm{display:none}
 .cut-stage{display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}
 .cut-stage{position:relative}
-.cutsel{position:absolute;border:2px dashed var(--accent);background:rgba(216,31,99,.15);pointer-events:none;border-radius:4px}
+.cutsel{position:absolute;border:2px dashed var(--accent);background:rgba(255,90,31,.15);pointer-events:none;border-radius:4px}
 .cutsel.keep{border-color:#12a150;background:rgba(18,161,80,.15)}
 .cutwrap{position:relative;display:block}
 .cutwrap #cutOv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;box-shadow:none}
@@ -371,7 +383,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .tag{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
 .outs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
 .out{display:flex;flex-direction:column;gap:6px}
-.out img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:10px;background:var(--surface-2)}
+.out img,.out video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:10px;background:var(--surface-2)}
 .out span{font-size:.8rem;color:var(--muted);word-break:break-all}
 
 /* ---------- prontos ---------- */
@@ -379,7 +391,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .hrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 16px}
 .hrow .thumbs{display:flex;gap:4px;width:max-content}
 .hrow .thumbs>*{flex:none;width:58px;height:auto}
-.hrow img.th,.hrow canvas{width:58px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:var(--surface-2);display:block}
+.hrow img.th,.hrow video.th,.hrow canvas{width:58px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:var(--surface-2);display:block}
 .hrow .who{font-weight:700}
 .hrow .when{font-variant-numeric:tabular-nums}
 
@@ -500,6 +512,46 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 @media (max-width:820px){ .fchips button{min-height:44px} }
 @media (max-width:600px){ .grid.g-seq{grid-template-columns:minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.hero .segs i::after{transform:none}}
+.pueditbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-color:var(--accent);margin-bottom:16px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.pchip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.pchip button{border:0;background:none;color:var(--fg);font:600 14px var(--f-body);min-height:36px;padding:0 12px;cursor:pointer}
+.pchip button[data-x]{padding:0 10px;color:var(--muted);border-left:1px solid var(--line)}
+.balist{display:flex;flex-direction:column;gap:2px;max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.btn.full{width:100%}
+.pushwrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.pushwrap{grid-template-columns:1fr}}
+.pushstage{display:flex;flex-direction:column;align-items:center;gap:8px;position:sticky;top:16px}
+#pushCv{width:100%;max-width:420px;aspect-ratio:9/16;height:auto;border-radius:22px;background:#111 repeating-conic-gradient(#1b1b1b 0% 25%,#141414 0% 50%) 50%/28px 28px;touch-action:none;cursor:ns-resize;box-shadow:0 18px 40px -18px rgba(30,20,60,.45)}
+@media(max-width:860px){.pushstage{position:sticky;top:62px;z-index:6;background:var(--bg);padding:6px 0 8px}#pushCv{width:auto;height:min(38vh,320px);max-width:100%}}
+.pushpanel .sec{display:flex;flex-direction:column;gap:10px}
+.gtexts{display:flex;flex-wrap:wrap;gap:6px}.gtexts .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.geditbar{border-color:var(--accent)}
+.puicon{width:56px;height:56px;border-radius:13px;object-fit:cover;background:var(--surface-2)}
+.pulist{display:flex;flex-direction:column;gap:12px}
+.puitem{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface)}
+.puitem-h{display:flex;align-items:center;gap:4px}.puitem-h .grow{flex:1}.puitem-h .btn.sm{padding:0 9px}
+.puitem .puicon{width:44px;height:44px;border-radius:10px}
+#puBold[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.shape.pushshape i{width:46px;height:18px;border-radius:7px;background:currentColor;opacity:.75;align-self:center}
+/* modo Instagram: editar texto em tela cheia */
+.iged{position:fixed;inset:0;z-index:70;background:#0c0a10;display:flex;flex-direction:column;gap:10px;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));color:#fff}
+.ig-top{display:flex;align-items:center;gap:8px}.ig-top .grow{flex:1}
+.igbtn{min-width:44px;height:44px;border-radius:999px;border:1.5px solid rgba(255,255,255,.75);background:transparent;color:#fff;font:700 17px Figtree,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0 12px}
+.igbtn[aria-pressed="true"]{background:#fff;color:#111}
+.igok{border:0;background:#fff;color:#111;padding:0 20px}
+.ig-mid{flex:1;min-height:0;display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:8px}
+#igCv{width:100%;height:100%;min-height:0;object-fit:contain;display:block}
+.igsizew{position:relative;width:34px;height:clamp(160px,42vh,340px);justify-self:center}
+.iged input.igsize{position:absolute;left:50%;top:50%;width:clamp(160px,42vh,340px);height:30px;margin:0;padding:0;border:0;background:none;transform:translate(-50%,-50%) rotate(-90deg);accent-color:#fff}
+#igText{width:100%;min-height:52px;max-height:120px;resize:none;border-radius:14px;border:0;background:rgba(255,255,255,.1);color:#fff;font:600 18px Figtree,sans-serif;padding:12px 14px;text-align:center}
+.ig-styles{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}.ig-styles::-webkit-scrollbar{display:none}
+.ig-styles button{flex:none;height:38px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:16px;cursor:pointer;white-space:nowrap}
+.ig-styles button[aria-selected="true"]{background:#fff;color:#111}
+.ig-colors{display:flex;gap:10px;overflow-x:auto;padding:2px;scrollbar-width:none}
+.ig-colors button{flex:none;width:30px;height:30px;border-radius:50%;border:2.5px solid #fff;cursor:pointer}
+.ig-colors button[aria-pressed="true"]{outline:3px solid #fff;outline-offset:2px}
+body.igopen{overflow:hidden}
 </style>
 </head>
 <body>
@@ -510,13 +562,14 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
     <button data-view="modelos" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>Início</button>
     <button data-view="biblioteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="16" rx="1.5"/><path d="m17.5 5.5 3 14"/></svg>Biblioteca</button>
     <button data-view="gerar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 17c.8-2 2-3 3.5-3s2.7 1 3.5 3"/></svg>Gerar</button>
-    <button data-view="remover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 7.8 20 19M8.2 16.2 20 5"/></svg>Remover fundo</button>
+    <button data-view="push"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><rect x="8" y="6" width="8" height="4" rx="1.2"/></svg>Criar push</button>
     <button data-view="historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v6h16v-6"/><path d="M12 3v11"/><path d="m8 10 4 4 4-4"/></svg>Prontos</button>
+    <button data-view="remover" class="soon" title="Em desenvolvimento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 7.8 20 19M8.2 16.2 20 5"/></svg>Remover fundo<span class="soonb">Breve</span></button>
   </nav>
-  <div class="foot"><p class="cloudpill" id="cloudPill"></p><button class="btn sm ghost" id="btnHelp">Como usar</button></div>
+  <div class="foot"><p class="cloudpill" id="cloudPill"></p><div class="row"><button class="btn sm ghost" id="btnHelp">Como usar</button><button class="btn sm ghost themebtn" data-theme-btn aria-label="Trocar tema"></button></div></div>
 </aside>
 <header class="topbar"><a class="brand" href="#" data-go="modelos"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Estúdio</a>
-  <button class="btn sm ghost" id="btnHelp2">Como usar</button><button class="btn sm primary" data-new><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Criar</button></header>
+  <button class="btn sm ghost themebtn" data-theme-btn aria-label="Trocar tema"></button><button class="btn sm ghost" id="btnHelp2">Como usar</button><button class="btn sm primary" data-new><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Criar</button></header>
 
 <main>
   <!-- INÍCIO -->
@@ -530,8 +583,9 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
       <button class="create main" id="goGen"><span class="shape" aria-hidden="true"><i></i><i></i><i></i></span><b>Gerar para uma influencer</b><span>Escolha um projeto, coloque as fotos dela e baixe os stories prontos.</span></button>
       <button class="create" data-new="seq"><span class="shape" aria-hidden="true"><i></i><i></i><i></i></span><b>Montar sequência</b><span>Monte os prints, legendas e enquetes de cada story e salve como modelo.</span></button>
       <button class="create" data-new="one"><span class="shape" aria-hidden="true"><i></i></span><b>Montar story único</b><span>Um story só, montado do mesmo jeito.</span></button>
-      <button class="create" data-go="remover"><span class="shape cutshape" aria-hidden="true"><i></i></span><b>Remover fundo</b><span>Story pronto vira modelo: tira só a foto e mantém legendas e adesivos.</span></button>
+      <button class="create" data-go="push"><span class="shape pushshape" aria-hidden="true"><i></i></span><b>Criar push</b><span>Notificação no estilo do iPhone, com o seu texto, para usar nos stories.</span></button>
       <label class="create filebtn"><span class="shape img" aria-hidden="true"><i></i></span><b>Enviar imagens</b><span>Guarde prints e fotos na biblioteca para usar depois.</span><input type="file" id="homeUp" accept="image/*,video/*" multiple></label>
+      <button class="create soon" data-go="remover" aria-disabled="true"><span class="shape cutshape" aria-hidden="true"><i></i></span><b>Remover fundo <span class="soonb">Em desenvolvimento</span></b><span>Story pronto vira modelo. Ainda em ajustes: volta em breve.</span></button>
     </div>
     <div class="shead"><h2>Continuar de onde parou</h2><button class="btn sm" data-go="biblioteca">Abrir a biblioteca</button></div>
     <div class="grid g-home" id="homeRecent"></div>
@@ -575,6 +629,54 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
   </section>
 
   <!-- EDITOR -->
+  <section id="v-push" class="view" hidden>
+    <div class="hero" style="gap:8px"><h1>Criar push</h1><p>Monte uma notificação no estilo do iPhone, com o seu texto, e use nos stories.</p></div>
+    <div class="panel pueditbar" id="puEditBar" hidden><p><b id="puEditT">Push do story</b><br><span class="small muted">Mude os textos e as notificações. O fundo é o próprio story; a foto você troca no editor.</span></p>
+      <div class="row"><button class="btn primary" id="puApply">Inserir no story</button><button class="btn ghost" id="puCancel">Cancelar</button></div></div>
+    <div class="pushwrap">
+      <div class="pushstage"><canvas id="pushCv" width="1080" height="1920" aria-label="Prévia da notificação"></canvas>
+        <p class="small muted">Arraste as notificações para cima ou para baixo.</p><p class="small muted" style="opacity:.7">Versão 17/12 (3) · visual novo</p></div>
+      <div class="panel pushpanel">
+        <div class="seg" id="puMode" role="group" aria-label="Tipo"><button data-mode="uma" aria-pressed="true">Uma notificação</button><button data-mode="varias" aria-pressed="false">Várias notificações</button></div>
+        <section class="sec"><h4>Pushes salvos</h4>
+          <div class="pchips" id="puSaved"></div>
+          <button class="btn sm" id="puSavePre">Salvar este push</button>
+          <p class="small muted">Guarda as notificações, os ícones e o estilo para usar de novo e inserir nas sequências (fica para a equipe).</p></section>
+        <section class="sec pu-fundo"><h4>Fundo</h4>
+          <div class="row"><label class="btn sm filebtn">Enviar foto de fundo<input type="file" id="puBg" accept="image/*,video/*"></label>
+            <button class="btn sm" id="puBgDef">Fundo padrão</button></div>
+          <label class="check"><input type="checkbox" id="puNoBg"> Só a notificação (fundo transparente)</label>
+          <p class="small muted">Sem fundo, a notificação vira uma camada para colocar por cima da foto de cada influencer.</p></section>
+        <section class="sec pu-varias" hidden><h4>Central de Notificações</h4>
+          <label class="check"><input type="checkbox" id="puHead"> Mostrar o título em cima</label>
+          <label class="field"><span>Texto do título</span><input type="text" id="puHeadText" maxlength="40"></label>
+          <label class="check"><input type="checkbox" id="puClose"> Botão ✕ ao lado do título</label>
+          <label class="field"><span>Espaço entre as notificações (<b id="puGapV"></b>)</span><input type="range" id="puGap" min="2" max="24" step="0.5"></label></section>
+        <section class="sec pu-varias" hidden><h4>Notificações</h4>
+          <p class="small muted">De cima para baixo. "Bordinhas" são as camadas que o iPhone mostra embaixo quando tem várias do mesmo app.</p>
+          <div id="puList" class="pulist"></div>
+          <button class="btn" id="puAdd">+ Adicionar notificação</button></section>
+        <section class="sec pu-uma"><h4>Ícone do aplicativo</h4>
+          <div class="row"><img id="puIconPv" class="puicon" alt=""><label class="btn sm filebtn">Trocar ícone<input type="file" id="puIcon" accept="image/*"></label>
+            <button class="btn sm ghost" id="puIconDef">Ícone padrão</button></div></section>
+        <section class="sec pu-uma"><div class="grid2">
+          <label class="field"><span>Título</span><input type="text" id="puTitle"></label>
+          <label class="field"><span>Tempo</span><input type="text" id="puTime"></label></div>
+          <label class="field"><span>Mensagem</span><textarea id="puMsg" rows="3"></textarea></label>
+          <label class="field"><span>Número no ícone (opcional)</span><input type="text" id="puBadge" maxlength="3" style="max-width:90px"></label></section>
+        <section class="sec"><h4>Estilo</h4>
+          <label class="field"><span>Posição na tela (<b id="puVpV"></b>%)</span><input type="range" id="puVp" min="2" max="92" step="1"></label>
+          <label class="field"><span>Desfoque do fundo (<b id="puBlurV"></b>)</span><input type="range" id="puBlur" min="0" max="30" step="1"></label>
+          <label class="field"><span>Cinza (<b id="puGrayV"></b>%)</span><input type="range" id="puGray" min="0" max="100" step="1"></label>
+          <div class="grid2"><label class="field"><span>Tamanho do título (<b id="puTsV"></b>)</span><input type="range" id="puTs" min="11" max="28" step="0.5"></label>
+          <label class="field"><span>Tamanho da mensagem (<b id="puMsV"></b>)</span><input type="range" id="puMs" min="11" max="28" step="0.5"></label></div>
+          <button class="btn sm" id="puBold" aria-pressed="false">Negrito</button></section>
+        <div class="row"><button class="btn primary" id="puDl">Baixar imagem</button><button class="btn" id="puSave">Salvar na biblioteca</button>
+          <button class="btn" id="puStory">Criar story com ela</button><button class="btn ghost" id="puReset">Recomeçar</button></div>
+      </div>
+    </div>
+  </section>
+
   <section id="v-editor" class="view" hidden>
     <div class="ed-head">
       <button class="btn" id="edBack" aria-label="Voltar para a biblioteca">←<span class="lbl">Biblioteca</span></button>
@@ -600,7 +702,8 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
             <button class="btn sm" id="addPoll">Enquete</button>
             <button class="btn sm" id="addFrame">Quadro de foto</button>
             <button class="btn sm" id="addLink">Lugar do link</button>
-            <button class="btn sm" id="addTpl">Modelo pronto</button></div></div>
+            <button class="btn sm" id="addTpl">Modelo pronto</button>
+            <button class="btn sm" id="addPush">Push</button></div></div>
           <div class="tgroup"><span class="label">Mostrar no editor</span><div class="row">
             <button class="btn sm on" id="tgRef" aria-pressed="true">Molde</button>
             <button class="btn sm on" id="tgSafe" aria-pressed="true">Áreas seguras</button></div></div>
@@ -642,7 +745,9 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
       <h3>Ajuste cada story</h3>
       <label class="check small"><input type="checkbox" id="gGuide" checked> Mostrar áreas seguras e lugar do link (não sai na imagem)</label>
     </div>
-    <p class="small muted">Arraste a foto para posicionar. Use o controle de zoom abaixo de cada story.</p>
+    <p class="small muted">Arraste a foto para posicionar. Use o controle de zoom abaixo de cada story. Para mudar a legenda, toque em ✎ ou dê dois toques nela; arraste a legenda para mudar de lugar.</p>
+    <div class="panel geditbar" id="gEditBar" hidden><p class="small"><b>Você mudou a legenda.</b> Vale só para estas imagens; o modelo salvo continua igual.</p>
+      <div class="row"><button class="btn sm" id="gSaveNew">Salvar como modelo novo</button><button class="btn sm ghost" id="gUndoEd">Voltar ao texto do modelo</button></div></div>
     <div class="previews" id="gPreviews"></div>
     <div class="panel" id="gResult" hidden>
       <span class="label">Imagens prontas</span>
@@ -667,7 +772,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
   <button data-view="modelos" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>Início</button>
   <button data-view="biblioteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="16" rx="1.5"/><path d="m17.5 5.5 3 14"/></svg>Biblioteca</button>
   <button data-view="gerar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 17c.8-2 2-3 3.5-3s2.7 1 3.5 3"/></svg>Gerar</button>
-  <button data-view="remover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 7.8 20 19M8.2 16.2 20 5"/></svg>Fundo</button>
+    <button data-view="push"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><rect x="8" y="6" width="8" height="4" rx="1.2"/></svg>Push</button>
   <button data-view="historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v6h16v-6"/><path d="M12 3v11"/><path d="m8 10 4 4 4-4"/></svg>Prontos</button>
 </nav>
 
@@ -680,9 +785,16 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
     <li>Dá para ter vários prints no mesmo story (ex.: legenda e enquete em prints separados): use <b>＋ Adicionar outro print neste story</b>, ou envie vários e escolha <b>Todos neste story</b>. Cada um anda sozinho.</li>
     <li>O print entra igual ao arquivo enviado e fica travado. Para apagar o fundo preto, selecione o print e toque em <b>Sem fundo</b>. Em <b>Recortar</b> você separa ou apaga um pedaço.</li>
     <li><b>Quadro de foto:</b> toque em <b>Quadro</b> e em <b>Escolher a foto no print</b>. O app marca as fotos que achou no print e o quadro sai do tamanho da que você tocar. Ele fica preso ao print. Depois, em <b>Encaixar uma imagem</b>, envie a foto nova (pode ser até um print): o app acha a parte certa dela e recorta no tamanho do quadro.</li>
-    <li><b>Story pronto vira modelo:</b> no Início ou no menu, toque em <b>Remover fundo</b> e envie o print ou o vídeo do story. O app tira a foto de fundo e mantém legendas, adesivos e setas. O app contorna os elementos que achou: toque em cada um que deve ficar (ou em <b>Marcar todas as sugestões</b> e desmarque o que não quer). O que não for escolhido sai. <b>Manter área</b> e os pincéis cuidam do que não foi sugerido. Ao gerar, você troca só a foto de fundo.</li>
-    <li><b>Vídeo:</b> onde dá para enviar imagem, dá para enviar a gravação de tela de um story (com música ou figurinha animada). Escolha o momento e ele vira imagem, sem o som.</li>
+    <li><b>Story pronto vira modelo (em desenvolvimento, ainda trancado):</b> no Início ou no menu, toque em <b>Remover fundo</b> e envie o print ou o vídeo do story. O app tira a foto de fundo e mantém legendas, adesivos e setas. O app contorna os elementos que achou: toque em cada um que deve ficar (ou em <b>Marcar todas as sugestões</b> e desmarque o que não quer). O que não for escolhido sai. <b>Manter área</b> e os pincéis cuidam do que não foi sugerido. Ao gerar, você troca só a foto de fundo.</li>
+    <li><b>Story em vídeo:</b> em <b>1. Fundo</b>, escolha <b>Vídeo</b> e envie o vídeo. Em <b>Intacto</b> ele sai exatamente igual ao arquivo, sem perder qualidade. Em <b>Com o que está por cima</b> o app regrava o vídeo com os textos, o push e a enquete por cima (com o som); demora o tempo do vídeo e a qualidade fica muito boa, mas não idêntica.</li>
+    <li><b>Print de vídeo:</b> onde dá para enviar imagem, dá para enviar a gravação de tela de um story. Escolha o momento e ele vira imagem, sem o som.</li>
     <li>Escreva <b>{nome}</b> nos textos onde entra o nome da influencer. As faixas azuis são as partes que o Instagram cobre.</li>
+    <li><b>Texto como no Instagram:</b> ao adicionar um texto, ou com dois toques num texto, abre a tela do Instagram: escreva, escolha o estilo (Classic, Modern, Signature, Editor, Poster, Bubble, Deco, Squeeze, Typewriter, Strong, Meme, Elegant, Directional), a cor, o fundo (botão A) e o alinhamento, e use a barra da esquerda para o tamanho. No story, com dois dedos você aumenta, diminui e gira o texto, a imagem ou a enquete.</li>
+    <li><b>Legenda na hora de gerar:</b> em <b>Gerar</b>, toque em ✎ embaixo do story (ou dois toques na legenda) para mudar o texto com os estilos do Instagram, e arraste a legenda para mudar de lugar. Isso vale só para as imagens daquela vez; o modelo salvo não muda. Se for um texto para usar de novo, toque em <b>Salvar como modelo novo</b>. Legenda que foi salva como imagem (print) não dá para editar: refaça ela como texto no editor.</li>
+    <li><b>Criar push:</b> no menu, monte uma notificação no estilo do iPhone com o seu texto: fundo, ícone, título, tempo, mensagem e número no ícone, mais posição, desfoque, cinza e tamanhos. Arraste a notificação na prévia para subir ou descer. Marque <b>Só a notificação</b> para gerar uma camada transparente que vai por cima da foto de cada influencer, e use <b>Criar story com ela</b> para abrir no editor. Em <b>Várias notificações</b> você monta uma lista (com as bordinhas de quando há várias do mesmo app) e pode mostrar o título <b>Central de Notificações</b> com o botão ✕; tudo editável.</li>
+    <li><b>Push dentro da sequência:</b> no editor, toque em <b>Push</b>. Escolha montar um novo, usar o que está aberto no Criar push ou um dos <b>Pushes salvos</b>. Antes de inserir você muda qualquer texto e as notificações; depois é só tocar em <b>Inserir no story</b>. O push fica como camada: arraste para subir ou descer, e com dois toques volta a editar. Ao gerar, o vidro do push desfoca a foto de cada influencer e o {nome} é trocado.</li>
+    <li><b>Pushes salvos:</b> no Criar push, ou com o push selecionado no editor, toque em <b>Salvar nos pushes salvos</b> para usar de novo em outras sequências.</li>
+    <li><b>Padrões:</b> com um texto ou enquete selecionado, toque em <b>Salvar como padrão</b> para guardar estilo, tamanho e posição. Depois toque no padrão para aplicar, ou em <b>Aplicar em vários…</b> para usar nesta sequência, nas que você escolher ou em todas, inclusive as já salvas. O selo de publicidade nunca muda, e a posição vai para o primeiro texto de cada story.</li>
   </ol>
   <h3>Guardar e organizar</h3>
   <ol>
@@ -691,6 +803,7 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
     <li>Na <b>Biblioteca</b> ficam as sequências, os stories e as imagens, separados em pastas. O botão de mais ações de cada item move, renomeia, duplica, baixa ou exclui.</li>
     <li><b>Enviar imagens</b> guarda prints e fotos na biblioteca. Depois é só usar em <b>Imagem</b> no editor ou tocar em <b>Criar story</b> na própria imagem.</li>
     <li>A biblioteca é da equipe: o que alguém salva aparece para todo mundo. Excluir também exclui para todos.</li>
+    <li><b>Tema:</b> o botão ao lado de <b>Como usar</b> troca entre escuro, claro e automático (segue o celular). Fica salvo neste aparelho.</li>
   </ol>
   <h3>Gerar para uma influencer</h3>
   <ol>
@@ -747,6 +860,21 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 </div></div>
 <div class="busy" id="busy" hidden>Gerando…</div>
 <div class="blockbar" id="blockBar" role="alert" hidden><b>Atualizando o app</b><span>Feche as outras abas ou janelas do Estúdio de Stories (no iPhone, também o atalho da tela de início). O app continua sozinho assim que elas fecharem.</span><button class="btn sm" onclick="location.reload()">Recarregar</button></div>
+<div class="iged" id="igEd" hidden role="dialog" aria-modal="true" aria-label="Editar texto como no Instagram">
+  <div class="ig-top">
+    <button class="igbtn" id="igAlign" aria-label="Alinhamento"></button>
+    <button class="igbtn" id="igBg" aria-label="Fundo do texto">A</button>
+    <span class="grow"></span>
+    <button class="igbtn igok" id="igOk">Pronto</button>
+  </div>
+  <div class="ig-mid">
+    <div class="igsizew"><input type="range" id="igSize" class="igsize" min="16" max="220" step="1" aria-label="Tamanho do texto"></div>
+    <canvas id="igCv" width="1080" height="1920" aria-label="Prévia do story"></canvas>
+  </div>
+  <textarea id="igText" rows="2" aria-label="Texto" placeholder="Escreva aqui"></textarea>
+  <div class="ig-styles" id="igStyles" role="listbox" aria-label="Estilo"></div>
+  <div class="ig-colors" id="igColors" aria-label="Cor do texto"></div>
+</div>
 <div class="pickbar" id="pickBar" hidden><span>👆 Toque na foto em que o quadro deve ficar</span><button class="btn sm" id="pickCancel">Cancelar</button></div>
 
 <script>
@@ -760,19 +888,30 @@ const SAFE_TOP = 250, SAFE_BOTTOM = 340;   // faixas que o Instagram cobre
 const FONTS = [
   ['Source Serif 4', 'Serifada clássica'], ['Playfair Display', 'Playfair'], ['Montserrat', 'Montserrat'],
   ['Poppins', 'Poppins'], ['Figtree', 'Figtree'], ['Bebas Neue', 'Bebas (títulos)'], ['Pacifico', 'Pacifico (manuscrita)'],
-  ['Oswald', 'Moderna (condensada)'], ['Courier Prime', 'Máquina de escrever'], ['Yellowtail', 'Neon (cursiva)'], ['Anton', 'Forte']
+  ['Oswald', 'Moderna (condensada)'], ['Courier Prime', 'Máquina de escrever'], ['Yellowtail', 'Neon (cursiva)'], ['Anton', 'Forte'],
+  ['Dancing Script', 'Assinatura'], ['Baloo 2', 'Bolha'], ['Space Mono', 'Editor'], ['Archivo Black', 'Pôster'], ['Space Grotesk', 'Direcional']
 ];
 const $ = s => document.querySelector(s);
 /* estilos de legenda parecidos com os do Instagram (fontes livres equivalentes) */
+const IG_BASE = { italic: false, upper: false, shadow: true, glow: false, stroke: false };
 const IG_STYLES = [
-  ['Clássica', { font: 'Figtree', weight: 600, italic: false, upper: false, bg: 'none', shadow: true, glow: false, lineHeight: 1.2 }],
-  ['Clássica c/ fundo', { font: 'Figtree', weight: 600, italic: false, upper: false, bg: 'ig', bgColor: '#ffffff', bgOpacity: 1, color: '#111111', shadow: false, glow: false, lineHeight: 1.25 }],
-  ['Fundo transparente', { font: 'Figtree', weight: 600, italic: false, upper: false, bg: 'ig', bgColor: '#000000', bgOpacity: 0.55, color: '#ffffff', shadow: false, glow: false, lineHeight: 1.25 }],
-  ['Moderna', { font: 'Oswald', weight: 600, italic: false, upper: true, bg: 'none', shadow: true, glow: false, lineHeight: 1.15 }],
-  ['Neon', { font: 'Yellowtail', weight: 400, italic: false, upper: false, bg: 'none', shadow: false, glow: true, color: '#ff5fa2', lineHeight: 1.2 }],
-  ['Máquina', { font: 'Courier Prime', weight: 700, italic: false, upper: false, bg: 'none', shadow: true, glow: false, lineHeight: 1.25 }],
-  ['Forte', { font: 'Anton', weight: 400, italic: true, upper: true, bg: 'none', shadow: true, glow: false, lineHeight: 1.1 }],
-  ['Elegante c/ faixa', { font: 'Source Serif 4', weight: 400, italic: false, upper: false, bg: 'block', bgColor: '#6d1233', bgOpacity: 1, color: '#ffffff', shadow: false, glow: false, lineHeight: 1.22 }]
+  ['Classic', { ...IG_BASE, font: 'Figtree', weight: 600, lineHeight: 1.2 }],
+  ['Modern', { ...IG_BASE, font: 'Oswald', weight: 500, lineHeight: 1.15 }],
+  ['Signature', { ...IG_BASE, font: 'Dancing Script', weight: 700, lineHeight: 1.15 }],
+  ['Editor', { ...IG_BASE, font: 'Space Mono', weight: 400, lineHeight: 1.3 }],
+  ['Poster', { ...IG_BASE, font: 'Archivo Black', weight: 400, lineHeight: 1.1 }],
+  ['Bubble', { ...IG_BASE, font: 'Baloo 2', weight: 800, lineHeight: 1.08 }],
+  ['Deco', { ...IG_BASE, font: 'Montserrat', weight: 400, lineHeight: 1.25 }],
+  ['Squeeze', { ...IG_BASE, font: 'Bebas Neue', weight: 400, lineHeight: 1.05 }],
+  ['Typewriter', { ...IG_BASE, font: 'Courier Prime', weight: 700, lineHeight: 1.25 }],
+  ['Strong', { ...IG_BASE, font: 'Anton', weight: 400, italic: true, upper: true, lineHeight: 1.1 }],
+  ['Meme', { ...IG_BASE, font: 'Anton', weight: 400, upper: true, shadow: false, stroke: true, lineHeight: 1.1 }],
+  ['Elegant', { ...IG_BASE, font: 'Playfair Display', weight: 400, italic: true, lineHeight: 1.2 }],
+  ['Directional', { ...IG_BASE, font: 'Space Grotesk', weight: 600, italic: true, lineHeight: 1.15 }],
+  ['Neon', { ...IG_BASE, font: 'Yellowtail', weight: 400, shadow: false, glow: true, color: '#ff5fa2', lineHeight: 1.2 }],
+  ['Com fundo branco', { ...IG_BASE, font: 'Figtree', weight: 600, shadow: false, bg: 'ig', bgColor: '#ffffff', bgOpacity: 1, color: '#111111', lineHeight: 1.25 }],
+  ['Fundo transparente', { ...IG_BASE, font: 'Figtree', weight: 600, shadow: false, bg: 'ig', bgColor: '#000000', bgOpacity: 0.55, color: '#ffffff', lineHeight: 1.25 }],
+  ['Elegante c/ faixa', { ...IG_BASE, font: 'Source Serif 4', weight: 400, shadow: false, bg: 'block', bgColor: '#6d1233', bgOpacity: 1, color: '#ffffff', lineHeight: 1.22 }]
 ];
 const IG_COLORS = ['#ffffff', '#000000', '#3897f0', '#70c050', '#fdcb5c', '#fd8d32', '#ed4956', '#d10869', '#a307ba', '#6d1233'];
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-5);
@@ -783,15 +922,17 @@ const fill = (t, v) => String(t || '').replace(/\{nome\}/gi, v.nome || '{nome}')
 
 /* ---------------- banco local (IndexedDB, com memória de reserva) ---------------- */
 /* o que vai para a nuvem da equipe: projetos, pastas e imagens da biblioteca */
-const COLS = { templates: { c: 'template', list: 'templates', del: 'deleted' }, folders: { c: 'folder', list: 'folders', del: 'deletedFolders' }, assets: { c: 'asset', list: 'assets', del: 'deletedAssets' } };
+const COLS = { templates: { c: 'template', list: 'templates', del: 'deleted' }, folders: { c: 'folder', list: 'folders', del: 'deletedFolders' }, assets: { c: 'asset', list: 'assets', del: 'deletedAssets' },
+  presets: { c: 'preset', list: 'presets', del: 'deletedPresets' } };
+const CLOUD_SEM = new Set();   // coleções que o servidor ainda não conhece (função antiga): ficam só no aparelho
 const DB = {
   db: null, mem: null, _ready: null,
   ready: null,
   async open() {
     try {
       await new Promise((res, rej) => {
-        const r = indexedDB.open('gerador-stories', 2);
-        r.onupgradeneeded = () => { const d = r.result; for (const s of ['templates', 'images', 'history', 'folders', 'assets']) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id' }); };
+        const r = indexedDB.open('gerador-stories', 3);
+        r.onupgradeneeded = () => { const d = r.result; for (const s of ['templates', 'images', 'history', 'folders', 'assets', 'presets']) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id' }); };
         r.onsuccess = () => {
           this.db = r.result; $('#blockBar').hidden = true;
           // se sair uma versão nova do app em outra aba, esta fecha o banco e recarrega, para não travar a atualização
@@ -803,7 +944,7 @@ const DB = {
         r.onblocked = () => { $('#blockBar').hidden = false; };
       });
     } catch (e) {
-      this.mem = { templates: new Map(), images: new Map(), history: new Map(), folders: new Map(), assets: new Map() };
+      this.mem = { templates: new Map(), images: new Map(), history: new Map(), folders: new Map(), assets: new Map(), presets: new Map() };
       toast('Armazenamento local indisponível: nada será salvo ao fechar.');
     }
     this._ready();
@@ -852,8 +993,13 @@ function img(id, redraw) {
 const isVideo = f => f && (/^video\//.test(f.type) || /\.(mov|mp4|m4v|webm|3gp)$/i.test(f.name || ''));
 async function saveImageFile(file) {
   if (isVideo(file)) file = await pickVideoFrame(file);   // gravação de tela: escolhe o momento e vira imagem (sem som)
-  let blob = file;
-  const i = await blobToImage(file);
+  let blob = file, i;
+  try { i = await blobToImage(file); }
+  catch (e) {
+    const heic = /hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name || '');
+    toast(heic ? 'Foto em HEIC (do iPhone) não abre no navegador do computador. Salve como JPG ou envie pelo celular.' : 'Não consegui abrir esta imagem. Tente salvar como JPG ou PNG.');
+    const err = new Error('imagem ilegível'); err.avisado = true; throw err;
+  }
   const long = Math.max(i.naturalWidth, i.naturalHeight), max = 3000;
   if (long > max || !/png|jpe?g|webp/.test(file.type)) {
     const s = Math.min(1, max / long), c = document.createElement('canvas');
@@ -1039,7 +1185,7 @@ function layoutText(l, vals) {
   const widths = lines.map(s => mctx.measureText(s).width);
   return { lines, widths, lineH, padX, padY, h: lines.length * lineH + padY * 2 };
 }
-function layerH(l, vals) { return l.type === 'text' ? layoutText(l, vals).h : l.type === 'poll' ? pollLayout(l, vals).h : l.h; }
+function layerH(l, vals) { return l.type === 'push' ? pushLayerH(l) : l.type === 'text' ? layoutText(l, vals).h : l.type === 'poll' ? pollLayout(l, vals).h : l.h; }
 
 /* enquete no estilo do Instagram: lista de opções ou Sim/Não */
 const PF = 'Figtree, system-ui, sans-serif';
@@ -1114,6 +1260,7 @@ function drawText(ctx, l, vals, redraw) {
     }
     if (l.glow) { ctx.shadowColor = l.color; ctx.shadowBlur = l.size * 0.45; ctx.fillStyle = l.color; ctx.fillText(ln, tx, cy); ctx.shadowBlur = l.size * 0.15; }
     else if (l.shadow) { ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = l.size * 0.18; ctx.shadowOffsetY = l.size * 0.04; }
+    if (l.stroke) { ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, l.size * 0.14); ctx.strokeStyle = l.color === '#000000' ? '#ffffff' : '#000000'; ctx.strokeText(ln, tx, cy); }
     ctx.fillStyle = l.glow ? '#ffffff' : l.color; ctx.fillText(ln, tx, cy);
     ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   });
@@ -1134,14 +1281,15 @@ function drawStory(ctx, st, o) {
   ctx.save();
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   if (!o.transparent) { ctx.fillStyle = '#2a2026'; ctx.fillRect(0, 0, W, H); }
-  const bgId = o.transparent ? null : st.mode === 'pronta' ? st.bgImageId : o.photoId;
+  const bgId = o.transparent || o.videoEl ? null : st.mode === 'pronta' ? st.bgImageId : st.mode === 'video' ? st.posterId : o.photoId;
   const bg = img(bgId, o.redraw);
-  if (bg) { const r = coverRect(bg, st.mode === 'pronta' ? null : o.adj); drawImg(ctx, bg, r.x, r.y, r.w, r.h, o); }
+  if (o.videoEl && !o.transparent) { const v = o.videoEl, r = coverRect({ naturalWidth: v.videoWidth || W, naturalHeight: v.videoHeight || H }, null); ctx.drawImage(v, r.x, r.y, r.w, r.h); }
+  else if (bg) { const r = coverRect(bg, st.mode === 'foto' || !st.mode ? o.adj : null); drawImg(ctx, bg, r.x, r.y, r.w, r.h, o); }
   else if (o.editor) {
     const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#4a2a3a'); g.addColorStop(1, '#1f1a2e');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.font = '600 46px Figtree, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(st.mode === 'pronta' ? 'Envie a imagem fixa' : 'Foto da influencer', W / 2, H / 2 + 260);
+    ctx.fillText(st.mode === 'pronta' ? 'Envie a imagem fixa' : st.mode === 'video' ? (st.videoId ? 'Vídeo (sem prévia neste navegador)' : 'Envie o vídeo') : 'Foto da influencer', W / 2, H / 2 + 260);
   }
   const ref = o.showRef && st.refImageId ? img(st.refImageId, o.redraw) : null;
   const drawRef = () => { if (!ref) return; ctx.globalAlpha = st.refOpacity; const r = coverRect(ref, null); drawImg(ctx, ref, r.x, r.y, r.w, r.h, o); ctx.globalAlpha = 1; };
@@ -1149,6 +1297,7 @@ function drawStory(ctx, st, o) {
   for (const l of st.layers) {
     if (l.type === 'link') { if (o.guides) drawLinkMark(ctx, l); continue; }
     if (l.type === 'poll' && l.guideOnly && !o.guides) continue;
+    if (l.type === 'push') { drawPushLayer(ctx, l, o); continue; }
     ctx.save(); ctx.translate(l.x, l.y); ctx.rotate((l.rot || 0) * Math.PI / 180); ctx.globalAlpha = l.opacity ?? 1;
     if (l.type === 'image') { const i = img(l.imageId, o.redraw); if (i) drawPrint(ctx, l, i, o); }
     else if (l.type === 'frame') drawFrame(ctx, l, o);
@@ -1159,7 +1308,7 @@ function drawStory(ctx, st, o) {
   if (st.refOnTop) drawRef();
   if (o.guides) drawSafe(ctx);
   if (o.selId) { const l = st.layers.find(x => x.id === o.selId); if (l) drawSel(ctx, l, o); }
-  if (o.snap) { ctx.strokeStyle = '#ff3d8b'; ctx.lineWidth = 3; ctx.setLineDash([]);
+  if (o.snap) { ctx.strokeStyle = '#ff5a1f'; ctx.lineWidth = 3; ctx.setLineDash([]);
     if (o.snap.x) { ctx.beginPath(); ctx.moveTo(540, 0); ctx.lineTo(540, H); ctx.stroke(); }
     if (o.snap.y) { ctx.beginPath(); ctx.moveTo(0, 960); ctx.lineTo(W, 960); ctx.stroke(); } }
   ctx.restore();
@@ -1183,10 +1332,11 @@ function drawLinkMark(ctx, l) {
 function drawSel(ctx, l, o) {
   const h = layerH(l, o.vals), hs = o.hs || 2;
   ctx.save(); ctx.translate(l.x, l.y); ctx.rotate((l.rot || 0) * Math.PI / 180);
-  ctx.strokeStyle = '#ff3d8b'; ctx.lineWidth = 2.5 * hs; ctx.setLineDash([10 * hs, 6 * hs]); ctx.strokeRect(-l.w / 2, -h / 2, l.w, h); ctx.setLineDash([]);
+  ctx.strokeStyle = '#ff5a1f'; ctx.lineWidth = 2.5 * hs; ctx.setLineDash([10 * hs, 6 * hs]); ctx.strokeRect(-l.w / 2, -h / 2, l.w, h); ctx.setLineDash([]);
   ctx.beginPath(); ctx.moveTo(0, -h / 2); ctx.lineTo(0, -h / 2 - 34 * hs); ctx.stroke();
-  const dot = (x, y, label) => { ctx.fillStyle = '#ff3d8b'; ctx.beginPath(); ctx.arc(x, y, 14 * hs, 0, Math.PI * 2); ctx.fill();
+  const dot = (x, y, label) => { ctx.fillStyle = '#ff5a1f'; ctx.beginPath(); ctx.arc(x, y, 14 * hs, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.font = `700 ${16 * hs}px Figtree, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, x, y + hs); };
+  if (l.type === 'push') { ctx.restore(); return; }   // push: só arrastar para cima/baixo
   dot(l.w / 2, h / 2, '⤡'); dot(0, -h / 2 - 34 * hs, '↻'); dot(-l.w / 2, -h / 2, '✎');
   if (l.type === 'text') { dot(-l.w / 2, 0, '↔'); dot(l.w / 2, 0, '↔'); }
   ctx.restore();
@@ -1214,7 +1364,8 @@ function drawFrame(ctx, l, o) {
   }
 }
 function storyImageIds(st, extra = []) {
-  return [st.mode === 'pronta' ? st.bgImageId : null, ...st.layers.filter(l => l.type === 'image' || l.type === 'frame').map(l => l.imageId), ...extra].filter(Boolean);
+  return [st.mode === 'pronta' ? st.bgImageId : st.mode === 'video' ? st.posterId : null, ...st.layers.filter(l => l.type === 'image' || l.type === 'frame').map(l => l.imageId),
+    ...st.layers.filter(l => l.type === 'push').flatMap(l => pushIconIds(l.p)), ...extra].filter(Boolean);
 }
 async function fontsFor(st, vals) {
   if (!document.fonts) return;
@@ -1241,8 +1392,12 @@ function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 8000);
 }
 let current = 'modelos';
-const VIEWS = ['modelos', 'biblioteca', 'remover', 'editor', 'gerar', 'historico'];
+const VIEWS = ['modelos', 'biblioteca', 'remover', 'push', 'editor', 'gerar', 'historico'];
+const REMOVER_PRONTO = false;   // em desenvolvimento: fica trancado até ficar bom
+const rmTrancado = () => { if (REMOVER_PRONTO) return false; toast('Remover fundo está em desenvolvimento. Volta em breve.'); return true; };
 function show(v) {
+  if (v === 'remover' && rmTrancado()) return;
+  if (PUSH_EDIT && v !== 'push') { PU = PUSH_EDIT.back; PUSH_EDIT = null; }
   current = v; document.body.dataset.view = v; if (v !== 'editor') { setSheet(''); if (typeof endPick === 'function' && E.pick) endPick(); }
   for (const s of VIEWS) $('#v-' + s).hidden = s !== v;
   document.querySelectorAll('.navl [data-view], .tabbar [data-view]').forEach(b => b.setAttribute('aria-current', String(b.dataset.view === v)));
@@ -1251,6 +1406,7 @@ function show(v) {
   if (v === 'gerar') renderGerar();
   if (v === 'historico') renderHist();
   if (v === 'remover') renderRemover();
+  if (v === 'push') renderPush();
   window.scrollTo(0, 0);
 }
 const go = async v => { if (current === 'editor') await saveNow(); show(v); };
@@ -1261,7 +1417,7 @@ document.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.prevent
 async function allTemplates() { return (await DB.all('templates')).sort((a, b) => b.updatedAt - a.updatedAt); }
 async function allAssets() { return (await DB.all('assets')).sort((a, b) => b.updatedAt - a.updatedAt); }
 async function allFolders() { return (await DB.all('folders')).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')); }
-const goGerar = id => { G.tplId = id; G.adj = {}; G.files = null; G.skip = new Set(); show('gerar'); };
+const goGerar = id => { G.tplId = id; G.tpl = null; G.adj = {}; G.files = null; G.skip = new Set(); show('gerar'); };
 const LIB = { folder: 'all', kind: 'all' };
 const isSeq = t => t.stories.length > 1;
 const ICON = {
@@ -1407,7 +1563,6 @@ function projectActions(t) {
 function assetActions(a) {
   sheet(a.name, [
     { label: 'Criar story com esta imagem', desc: 'Abre no editor um story novo com ela.', fn: () => storyFromAsset(a) },
-    { label: 'Tirar a foto de fundo e virar modelo', desc: 'Para print de story pronto: mantém legendas, adesivos e setas.', fn: () => openCutout(a.imageId, { name: a.name, folderId: a.folderId || null }) },
     { label: 'Baixar', fn: async () => { const r = await DB.get('images', a.imageId); if (r) download(r.blob, slug(a.name) + (r.blob.type === 'image/png' ? '.png' : '.jpg')); } },
     { label: 'Mover para pasta', fn: async () => { const f = await pickFolder('Mover para', a.folderId); if (f === undefined) return; a.folderId = f; a.updatedAt = Date.now(); await DB.put('assets', a); renderTplList(); toast('Movido'); } },
     { label: 'Renomear', fn: async () => { const n = await askName('Renomear imagem', a.name, 'Salvar'); if (!n) return; a.name = n; a.updatedAt = Date.now(); await DB.put('assets', a); renderTplList(); } },
@@ -1604,7 +1759,7 @@ function renderStrip() {
   E.tpl.stories.forEach((st, i) => {
     const b = document.createElement('button'); b.className = 'sthumb'; b.setAttribute('aria-current', String(i === E.si));
     const c = document.createElement('canvas'); b.appendChild(c);
-    b.insertAdjacentHTML('beforeend', `<span><span class="n">Story ${i + 1}</span><br><span class="small muted">${st.mode === 'pronta' ? 'Imagem fixa' : 'Foto da influencer'}</span></span>`);
+    b.insertAdjacentHTML('beforeend', `<span><span class="n">Story ${i + 1}</span><br><span class="small muted">${st.mode === 'pronta' ? 'Imagem fixa' : st.mode === 'video' ? '🎬 Vídeo' : 'Foto da influencer'}</span></span>`);
     b.onclick = () => { E.si = i; E.sel = null; renderEditor(); };
     box.appendChild(b); thumb(c, st, E.tpl);
   });
@@ -1651,7 +1806,7 @@ $('#edUndo').onclick = () => undoRedo(E.undo, E.redo);
 $('#edRedo').onclick = () => undoRedo(E.redo, E.undo);
 $('#edName').oninput = e => { E.tpl.name = e.target.value || 'Sem nome'; changed(); };
 $('#edBack').onclick = async () => { await saveNow(); show('biblioteca'); };
-$('#edUse').onclick = async () => { await saveNow(); G.tplId = E.tpl.id; G.adj = {}; G.files = null; G.skip = new Set(); show('gerar'); };
+$('#edUse').onclick = async () => { await saveNow(); G.tplId = E.tpl.id; G.tpl = null; G.adj = {}; G.files = null; G.skip = new Set(); show('gerar'); };
 
 /* adicionar camadas */
 /* celular: gavetas do editor */
@@ -1674,7 +1829,7 @@ function frameDefault() {
   try { const d = JSON.parse(localStorage.getItem('gs-frame') || 'null'); if (d && d.w) return d; } catch (e) {}
   return { w: 300, h: 420, radius: 24 };
 }
-$('#addText').onclick = () => { pushUndo(true); const l = textLayer(Object.assign({ text: 'Toque para editar', size: 72 }, IG_STYLES[0][1], { color: '#ffffff' })); curStory().layers.push(l); E.sel = l.id; changed(); renderPanel(); renderLayers(); afterAdd(); };
+$('#addText').onclick = () => { pushUndo(true); const l = textLayer(Object.assign({ text: 'Toque para editar', size: 72 }, IG_STYLES[0][1], { color: '#ffffff', bg: 'none' })); curStory().layers.push(l); E.sel = l.id; changed(); renderPanel(); renderLayers(); afterAdd(); openIgEditor(l); };
 function newFrame(o = {}) {
   const n = curStory().layers.filter(x => x.type === 'frame').length + 1, fd = frameDefault();
   return Object.assign({ id: uid(), type: 'frame', label: 'Quadro ' + n, x: 540, y: 960, w: fd.w, h: fd.h, rot: 0, radius: fd.radius ?? 24, imageId: null, fit: { ...DEF_FIT }, slot: true, useInfluencer: false }, o);
@@ -1715,8 +1870,8 @@ function drawPickCands(ctx, hs) {
   E.pick.cands.forEach((c, k) => {
     const g = c.g; ctx.save(); ctx.translate(g.x, g.y); ctx.rotate((g.rot || 0) * Math.PI / 180);
     ctx.fillStyle = 'rgba(255,61,139,.18)'; rrect(ctx, -g.w / 2, -g.h / 2, g.w, g.h, g.radius); ctx.fill();
-    ctx.strokeStyle = '#ff3d8b'; ctx.lineWidth = 3 * hs; ctx.setLineDash([10 * hs, 6 * hs]); rrect(ctx, -g.w / 2, -g.h / 2, g.w, g.h, g.radius); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = '#ff3d8b'; ctx.beginPath(); ctx.arc(0, 0, 22 * hs, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ff5a1f'; ctx.lineWidth = 3 * hs; ctx.setLineDash([10 * hs, 6 * hs]); rrect(ctx, -g.w / 2, -g.h / 2, g.w, g.h, g.radius); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#ff5a1f'; ctx.beginPath(); ctx.arc(0, 0, 22 * hs, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.font = `800 ${22 * hs}px Figtree, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(k + 1), 0, hs);
     ctx.restore();
   });
@@ -1941,6 +2096,7 @@ function regionAt(px, w, h, sx, sy, tol) {
   return out;
 }
 async function openCutout(srcId, opts = {}) {
+  if (rmTrancado()) return;
   busyMsg('Separando a foto de fundo dos enfeites…'); await new Promise(r => setTimeout(r, 40));
   const i = await loadImg(srcId); if (!i) { busyMsg(null); toast('Não consegui abrir a imagem.'); return; }
   const sc = Math.min(1, 1080 / i.naturalWidth), w = Math.round(i.naturalWidth * sc), h = Math.round(i.naturalHeight * sc);
@@ -2300,8 +2456,12 @@ $('#addStory').onclick = () => { pushUndo(true); E.tpl.stories.push(newStory());
 
 /* arrastar / redimensionar / girar */
 function toStory(e, c) { const r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+const PTR = new Map();   // dedos/ponteiros encostados no story (para a pinça de dois dedos)
 function toLocal(p, l) { const dx = p.x - l.x, dy = p.y - l.y, a = -(l.rot || 0) * Math.PI / 180; return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a) }; }
 cv.addEventListener('pointerdown', e => {
+  PTR.set(e.pointerId, toStory(e, cv));
+  if (PTR.size === 2) { startPinch(e); return; }
+  if (PTR.size > 2) return;
   const p = toStory(e, cv), hs = W / cv.clientWidth, st = curStory(), v = vals();
   if (E.pick) { e.preventDefault(); handlePick(p); return; }
   if (E.crop) { E.crop.a = p; E.crop.b = p; E.crop.dragging = true; cv.setPointerCapture(e.pointerId); draw(); e.preventDefault(); return; }
@@ -2315,8 +2475,8 @@ cv.addEventListener('pointerdown', e => {
     }
   }
   let mode = null, l = selLayer();
-  if (l) { const loc = toLocal(p, l), h0 = layerH(l, v); if (Math.hypot(loc.x + l.w / 2, loc.y + h0 / 2) < 30 * hs) { e.preventDefault(); openEdit(); return; } }
-  if (l && !l.locked) {
+  if (l && l.type !== 'push') { const loc = toLocal(p, l), h0 = layerH(l, v); if (Math.hypot(loc.x + l.w / 2, loc.y + h0 / 2) < 30 * hs) { e.preventDefault(); openEdit(); return; } }
+  if (l && !l.locked && l.type !== 'push') {
     const loc = toLocal(p, l), h = layerH(l, v), R = 30 * hs;
     if (Math.hypot(loc.x - l.w / 2, loc.y - h / 2) < R) mode = 'resize';
     else if (Math.hypot(loc.x, loc.y + h / 2 + 34 * hs) < R) mode = 'rotate';
@@ -2333,6 +2493,11 @@ cv.addEventListener('pointerdown', e => {
     if (l) mode = 'move';
   }
   if (!l) { if (E.sel) { E.sel = null; renderPanel(); renderLayers(); draw(); } return; }
+  // toque duplo num texto abre o modo Instagram
+  const now = Date.now();
+  if (l.type === 'text' && mode === 'move' && E.tap && E.tap.id === l.id && now - E.tap.t < 380) { E.tap = null; e.preventDefault(); openIgEditor(l); return; }
+  if (l.type === 'push' && E.tap && E.tap.id === l.id && now - E.tap.t < 380) { E.tap = null; e.preventDefault(); editPushLayer(l); return; }
+  E.tap = { id: l.id, t: now };
   if (E.sel !== l.id) { E.sel = l.id; renderPanel(); renderLayers(); }
   E.drag = { mode, p0: p, l0: JSON.parse(JSON.stringify(l)), moved: false, before: JSON.stringify(E.tpl.stories),
     a0: Math.atan2(p.y - l.y, p.x - l.x), d0: Math.max(1, Math.hypot(p.x - l.x, p.y - l.y)) };
@@ -2340,8 +2505,10 @@ cv.addEventListener('pointerdown', e => {
 });
 cv.addEventListener('pointermove', e => {
   if (E.crop) { if (E.crop.dragging) { E.crop.b = toStory(e, cv); draw(); } return; }
+  if (PTR.has(e.pointerId)) PTR.set(e.pointerId, toStory(e, cv));
   const d = E.drag; if (!d) return; const l = selLayer(); if (!l) return;
   const p = toStory(e, cv), hs = W / cv.clientWidth, o = d.l0;
+  if (d.mode === 'pinch') { pinchMove(l, d); return; }
   if (!d.moved && Math.hypot(p.x - d.p0.x, p.y - d.p0.y) < 4 * hs) return;
   d.moved = true; E.snap = null;
   if (d.mode === 'fit') {
@@ -2356,6 +2523,7 @@ cv.addEventListener('pointermove', e => {
   } else if (d.mode === 'move') {
     let x = o.x + p.x - d.p0.x, y = o.y + p.y - d.p0.y; const sn = {};
     if (Math.abs(x - 540) < 14 * hs) { x = 540; sn.x = 1; } if (Math.abs(y - 960) < 14 * hs) { y = 960; sn.y = 1; }
+    if (l.type === 'push') { x = 540; sn.x = 0; }
     l.x = Math.round(x); l.y = Math.round(y); E.snap = (sn.x || sn.y) ? sn : null;
   } else if (d.mode === 'resize') {
     if (l.type === 'link' || l.type === 'frame') { const loc = toLocal(p, l), m = l.type === 'frame' ? 40 : 60;
@@ -2376,9 +2544,158 @@ cv.addEventListener('pointermove', e => {
 function endDrag() {
   if (E.crop) { if (E.crop.dragging) { E.crop.dragging = false; renderPanel(); } return; }
   const d = E.drag; if (!d) return; E.drag = null; E.snap = null;
-  if (d.moved) { E.undo.push(d.before); E.redo = []; updUndo(); changed(); renderPanel(); } else draw();
+  if (d.moved) { E.tap = null; E.undo.push(d.before); E.redo = []; updUndo(); changed(); renderPanel(); } else draw();
 }
 cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => cv.addEventListener(t, e => PTR.delete(e.pointerId)));
+/* dois dedos no story: abre/fecha para mudar o tamanho e gira, como no Instagram */
+function startPinch(e) {
+  const l = selLayer(); if (!l || l.locked || l.type === 'link' || l.type === 'push') return;
+  const [a, b] = [...PTR.values()];
+  E.drag = { mode: 'pinch', l0: JSON.parse(JSON.stringify(l)), moved: true, before: E.drag ? E.drag.before : JSON.stringify(E.tpl.stories),
+    d0: Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)), a0: Math.atan2(b.y - a.y, b.x - a.x), c0: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+  E.tap = null; try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault();
+}
+function pinchMove(l, d) {
+  const pts = [...PTR.values()]; if (pts.length < 2) return;
+  const [a, b] = pts, o = d.l0, k = clamp(Math.hypot(b.x - a.x, b.y - a.y) / d.d0, 0.2, 6);
+  const c = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  if (l.type === 'text') { l.size = Math.round(clamp(o.size * k, l.protected ? 24 : 12, 400)); l.w = Math.max(80, Math.round(o.w * k)); }
+  else if (l.type === 'poll') l.w = Math.round(clamp(o.w * k, 240, 1080));
+  else if (l.type === 'image') { l.w = Math.max(20, o.w * k); l.h = Math.max(20, o.h * k); }
+  let r = (o.rot || 0) + (Math.atan2(b.y - a.y, b.x - a.x) - d.a0) * 180 / Math.PI;
+  r = ((r + 540) % 360) - 180; for (const sn of [-180, -90, 0, 90, 180]) if (Math.abs(r - sn) < 5) r = sn;
+  l.rot = Math.round(r); l.x = Math.round(o.x + c.x - d.c0.x); l.y = Math.round(o.y + c.y - d.c0.y);
+  keepAnchors(); draw();
+}
+
+/* ---------------- padrões: estilo, tamanho e posição salvos para reusar ---------------- */
+const PRESET_ESTILO = { text: ['font', 'weight', 'italic', 'upper', 'size', 'color', 'bg', 'bgColor', 'bgOpacity', 'align', 'shadow', 'glow', 'stroke', 'lineHeight', 'opacity'], poll: ['style', 'opacity'] };
+const PRESET_POS = { text: ['x', 'y', 'w', 'rot'], poll: ['x', 'y', 'w', 'rot'] };
+async function allPresets(kind) { return (await DB.all('presets')).filter(p => !kind || p.kind === kind).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')); }
+function presetFrom(l, name) {
+  const props = {}; for (const k of [...PRESET_ESTILO[l.type], ...PRESET_POS[l.type]]) if (l[k] !== undefined) props[k] = l[k];
+  const t = Date.now(); return { id: uid(), name, kind: l.type, props, createdAt: t, updatedAt: t };
+}
+function applyPreset(l, pr, o) {
+  const keys = [...(o.estilo ? PRESET_ESTILO[pr.kind] : []), ...(o.pos ? PRESET_POS[pr.kind] : [])];
+  for (const k of keys) if (pr.props[k] !== undefined) l[k] = pr.props[k];
+  if (l.type === 'poll' && o.estilo) {   // Sim/Não ↔ lista: ajusta as opções padrão, como no botão do painel
+    if (l.style === 'classica' && ((l.options || []).length < 2 || l.options.every(t => /^Opção \d+$/.test(t)))) l.options = ['SIM', 'NÃO'];
+    if (l.style !== 'classica' && (l.options || []).join('|') === 'SIM|NÃO') l.options = ['Opção 1', 'Opção 2'];
+  }
+}
+/* textos que recebem o padrão (o selo de publicidade nunca muda); a posição vai só para o 1º texto do story */
+function applyToStory(st, pr, o) {
+  const ls = st.layers.filter(l => l.type === pr.kind && !l.protected && !l.locked);
+  ls.forEach((l, i) => applyPreset(l, pr, { estilo: o.estilo, pos: o.pos && (pr.kind === 'poll' || i === 0) }));
+  return ls.length;
+}
+async function savePreset(l) {
+  const name = await askName('Salvar como padrão', l.type === 'poll' ? 'Enquete padrão' : 'Legenda padrão', 'Salvar',
+    'Guarda o estilo, o tamanho e a posição deste ' + (l.type === 'poll' ? 'enquete' : 'texto') + ' para usar em outros stories e sequências.');
+  if (!name) return; await DB.put('presets', presetFrom(l, name)); toast(`Padrão "${name}" salvo.`); renderPanel();
+}
+async function fillPresetChips(l) {
+  const box = $('#pPre'); if (!box) return;
+  const ps = await allPresets(l.type);
+  box.innerHTML = ps.length ? ps.map(p => `<span class="pchip"><button data-p="${p.id}" title="Aplicar neste ${l.type === 'poll' ? 'enquete' : 'texto'}">${esc(p.name)}</button><button data-x="${p.id}" aria-label="Excluir padrão ${esc(p.name)}">✕</button></span>`).join('')
+    : `<p class="small muted">Nenhum padrão salvo ainda.</p>`;
+  box.onclick = async e => {
+    const a = e.target.closest('[data-p]'), x = e.target.closest('[data-x]');
+    if (a) { const pr = ps.find(p => p.id === a.dataset.p); pushUndo(true); applyPreset(l, pr, { estilo: true, pos: true }); changed(); renderPanel(); toast(`Padrão "${pr.name}" aplicado.`); }
+    if (x) { const pr = ps.find(p => p.id === x.dataset.x); if (await ask(`Excluir o padrão "${pr.name}"? Os stories que já usam continuam iguais.`)) { await DB.del('presets', pr.id); fillPresetChips(l); } }
+  };
+}
+async function chooseBulkSource(l) {
+  const ps = await allPresets(l.type);
+  sheet('Aplicar em vários', [{ label: l.type === 'poll' ? 'Esta enquete, do jeito que está' : 'Este texto, do jeito que está', desc: 'Usa o estilo, o tamanho e a posição atuais.', fn: () => bulkApply(presetFrom(l, 'este ' + (l.type === 'poll' ? 'modelo de enquete' : 'texto'))) },
+    ...ps.map(p => ({ label: esc(p.name), desc: 'Padrão salvo', fn: () => bulkApply(p) }))]);
+}
+async function bulkApply(pr) {
+  const tpls = (await allTemplates()).filter(t => !t.example), cur = E.tpl && E.tpl.id;
+  $('#dlT').textContent = 'Aplicar padrão';
+  $('#dlBody').innerHTML = `<p class="small muted">${pr.kind === 'text' ? 'Vale para os textos de cada story (o selo de publicidade não muda). A posição vai para o primeiro texto de cada story.' : 'Vale para as enquetes de cada story.'}</p>
+    <label class="check"><input type="checkbox" id="baSt" checked> Estilo e tamanho</label>
+    <label class="check"><input type="checkbox" id="baPos" checked> Posição</label>
+    <div class="seg" id="baScope"><button data-s="seq" aria-pressed="true">Esta sequência</button><button data-s="pick" aria-pressed="false">Escolher</button><button data-s="all" aria-pressed="false">Todas</button></div>
+    <div class="balist" id="baList" hidden>${tpls.map(t => `<label class="check"><input type="checkbox" value="${t.id}" ${t.id === cur ? 'checked' : ''}> ${esc(t.name)} <span class="small muted">${t.stories.length} ${t.stories.length === 1 ? 'story' : 'stories'}</span></label>`).join('')}</div>
+    <button class="btn primary" id="baGo">Aplicar</button>`;
+  $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
+  let scope = 'seq';
+  $('#baScope').querySelectorAll('button').forEach(b => b.onclick = () => { scope = b.dataset.s;
+    $('#baScope').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); $('#baList').hidden = scope !== 'pick'; });
+  $('#baGo').onclick = async () => {
+    const o = { estilo: $('#baSt').checked, pos: $('#baPos').checked }; if (!o.estilo && !o.pos) { toast('Marque estilo, posição ou os dois.'); return; }
+    const ids = scope === 'seq' ? [cur] : scope === 'all' ? tpls.map(t => t.id) : [...$('#baList').querySelectorAll('input:checked')].map(i => i.value);
+    if (!ids.length) { toast('Escolha pelo menos uma sequência.'); return; }
+    $('#dlModal').hidden = true;
+    const outras = ids.filter(id => id !== cur).length;
+    if (outras && !await ask(`Aplicar em ${ids.length} ${ids.length === 1 ? 'sequência' : 'sequências'}? Nas sequências que não estão abertas não dá para desfazer.`, 'Aplicar')) return;
+    let nL = 0, nS = 0;
+    for (const id of ids) {
+      if (id === cur) { pushUndo(true); for (const st of E.tpl.stories) { const n = applyToStory(st, pr, o); nL += n; nS += n ? 1 : 0; } changed(); renderEditor(); continue; }
+      const t = await DB.get('templates', id); if (!t) continue; let mud = 0;
+      for (const st of t.stories) { const n = applyToStory(st, pr, o); nL += n; nS += n ? 1 : 0; mud += n; }
+      if (mud) { t.updatedAt = Date.now(); await DB.put('templates', t); }
+    }
+    toast(nL ? `Aplicado em ${nL} ${pr.kind === 'poll' ? 'enquete(s)' : 'texto(s)'} de ${nS} story(s).` : `Nenhum${pr.kind === 'poll' ? 'a enquete' : ' texto'} encontrado para mudar.`);
+    renderTplList();
+  };
+}
+
+/* ---------------- modo Instagram: editar o texto em tela cheia ---------------- */
+const IG_ALIGN = { center: '☰', left: '⇤', right: '⇥' };
+const igBgMode = l => !l.bg || l.bg === 'none' ? 0 : (l.bgOpacity ?? 1) < 0.9 ? 2 : 1;
+const isLight = hex => { const h = (hex || '#000').replace('#', ''), n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+  return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 160; };
+/* opt (opcional): usar fora do editor, ex. na tela Gerar → { story, drawOpts(), onChange(), onClose() } */
+function openIgEditor(l, opt) {
+  if (!l || l.type !== 'text') return;
+  if (!opt) { pushUndo(true); E.sel = l.id; }
+  const O = opt || { story: curStory, drawOpts: () => ({ photoId: samplePhoto(), vals: vals() }), onChange: changed,
+    onClose: () => { if (!l.text.trim() && !l.protected) { const st = curStory(), i = st.layers.indexOf(l); if (i >= 0) st.layers.splice(i, 1); E.sel = null; changed(); }
+      renderPanel(); renderLayers(); draw(); } };
+  const box = $('#igEd'), ta = $('#igText'), ictx = $('#igCv').getContext('2d');
+  const paint = () => { if (box.hidden) return; ictx.setTransform(1, 0, 0, 1, 0, 0); drawStory(ictx, O.story(), Object.assign(O.drawOpts(), { editor: true, redraw: paint })); };
+  const styleIdx = () => IG_STYLES.findIndex(([, s2]) => s2.font === l.font && !!s2.italic === !!l.italic && !!s2.stroke === !!l.stroke && !!s2.glow === !!l.glow && (!s2.bg || s2.bg === l.bg));
+  const sync = () => {
+    $('#igAlign').textContent = IG_ALIGN[l.align || 'center'];
+    const bm = igBgMode(l); $('#igBg').setAttribute('aria-pressed', String(bm > 0)); $('#igBg').title = ['Sem fundo', 'Fundo', 'Fundo transparente'][bm];
+    $('#igSize').value = l.size;
+    Object.assign(ta.style, { fontFamily: `"${l.font}", sans-serif`, fontStyle: l.italic ? 'italic' : 'normal', textAlign: l.align || 'center' });
+    const k = styleIdx(); $('#igStyles').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-selected', String(i === k)));
+    const cur = igBgMode(l) ? l.bgColor : l.color; $('#igColors').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === cur)));
+    paint();
+  };
+  const upd = fn => { fn(); O.onChange(); sync(); };
+  $('#igStyles').innerHTML = IG_STYLES.map(([n, s2], k) => `<button role="option" data-k="${k}" style="font-family:'${s2.font}';font-weight:${s2.weight};${s2.italic ? 'font-style:italic;' : ''}">${n}</button>`).join('');
+  $('#igColors').innerHTML = IG_COLORS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('');
+  $('#igStyles').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const s2 = IG_STYLES[+b.dataset.k][1];
+    upd(() => { Object.assign(l, s2); if (!('color' in s2) && l.color === '#ff5fa2') l.color = '#ffffff'; });
+    b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); };
+  $('#igColors').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; const c = b.dataset.c;
+    upd(() => { if (igBgMode(l)) { l.bgColor = c; l.color = isLight(c) ? '#111111' : '#ffffff'; } else l.color = c; }); };
+  $('#igBg').onclick = () => upd(() => {
+    const m = igBgMode(l);
+    if (m === 0) { const c = l.color || '#ffffff'; Object.assign(l, { bg: 'ig', bgOpacity: 1, bgColor: c, color: isLight(c) ? '#111111' : '#ffffff', shadow: false }); }
+    else if (m === 1) Object.assign(l, { bg: 'ig', bgOpacity: 0.55, bgColor: '#000000', color: '#ffffff' });
+    else Object.assign(l, { bg: 'none', color: l.bgColor === '#000000' ? '#ffffff' : l.bgColor, shadow: !l.stroke && !l.glow });
+  });
+  $('#igAlign').onclick = () => upd(() => { l.align = { center: 'left', left: 'right', right: 'center' }[l.align || 'center']; });
+  $('#igSize').oninput = e => upd(() => { l.size = +e.target.value; });
+  ta.value = l.text === 'Toque para editar' ? '' : l.text;
+  ta.oninput = () => upd(() => { l.text = ta.value; });
+  const close = () => {
+    box.hidden = true; document.body.classList.remove('igopen'); document.removeEventListener('keydown', onKey);
+    O.onClose();
+  };
+  const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+  document.addEventListener('keydown', onKey);
+  $('#igOk').onclick = close;
+  box.hidden = false; document.body.classList.add('igopen'); sync();
+  setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 60);
+}
 document.addEventListener('keydown', e => {
   if (current !== 'editor' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? undoRedo(E.redo, E.undo) : undoRedo(E.undo, E.redo); return; }
@@ -2395,6 +2712,7 @@ function deleteLayer(l) {
 /* camadas */
 function layerName(l) {
   if (l.type === 'link') return ['LINK', 'Lugar do adesivo de link'];
+  if (l.type === 'push') return ['PUSH', l.p.mode === 'varias' ? `${(l.p.list || []).length} notificações` : (l.p.title || 'Notificação')];
   if (l.type === 'frame') return ['QUADRO', l.label || 'Quadro de foto'];
   if (l.type === 'poll') return ['ENQ', (l.question || '').split('\n')[0] || 'Enquete'];
   if (l.type === 'image') { const ovs = l.overlay ? curStory().layers.filter(x => x.overlay) : [];
@@ -2431,19 +2749,24 @@ function renderPanel() {
   if (E.fitMode && (!l || l.type !== 'frame')) E.fitMode = false;
   const wire = () => p.querySelectorAll('details.more').forEach(d => d.addEventListener('toggle', () => { E.open[d.dataset.k] = d.open; }));
   if (!l) {
-    const ov = st.layers.find(x => x.overlay), pronta = st.mode === 'pronta', n = E.tpl.stories.length;
+    const ov = st.layers.find(x => x.overlay), pronta = st.mode === 'pronta', video = st.mode === 'video', n = E.tpl.stories.length;
     p.innerHTML = `<div class="ph ph-row"><span class="label">Story ${E.si + 1} de ${n}</span>
         <div class="icons"><button class="btn sm" id="stLeft" title="Mover para trás" aria-label="Mover story para trás" ${E.si ? '' : 'disabled'}>←</button>
         <button class="btn sm" id="stRight" title="Mover para frente" aria-label="Mover story para frente" ${E.si < n - 1 ? '' : 'disabled'}>→</button>
         <button class="btn sm" id="stDup" title="Duplicar story" aria-label="Duplicar story">⧉</button>
         <button class="btn sm danger" id="stDel" title="Excluir story" aria-label="Excluir story">🗑</button></div></div>
       ${sec('1. Fundo', `<div class="seg">
-          <button id="mFoto" aria-pressed="${!pronta}">Foto da influencer</button>
-          <button id="mPronta" aria-pressed="${pronta}">Imagem fixa</button></div>
-        ${pronta
+          <button id="mFoto" aria-pressed="${!pronta && !video}">Foto da influencer</button>
+          <button id="mPronta" aria-pressed="${pronta}">Imagem fixa</button>
+          <button id="mVideo" aria-pressed="${video}">Vídeo</button></div>
+        ${video ? `<label class="btn sm ${st.videoId ? '' : 'primary'} filebtn">${st.videoId ? 'Trocar' : 'Enviar'} vídeo<input type="file" id="inVid" accept="video/*"></label>
+          ${st.videoId ? `<p class="small muted">${esc(st.videoName || 'Vídeo')}${st.videoDur ? ` · ${Math.round(st.videoDur)} s` : ''}${st.videoMB ? ` · ${st.videoMB} MB` : ''}</p>
+          <div class="seg" id="vOut"><button data-v="0" aria-pressed="${!st.videoText}">Intacto</button><button data-v="1" aria-pressed="${!!st.videoText}">Com o que está por cima</button></div>
+          <p class="small muted">${st.videoText ? 'O app regrava o vídeo com textos, prints e push por cima, em alta qualidade. Leva o tempo do vídeo para gerar.' : 'Sai o arquivo original, sem perder nada de qualidade. O que estiver por cima não entra no vídeo.'}</p>` : ''}`
+        : pronta
           ? `<label class="btn sm filebtn">${st.bgImageId ? 'Trocar' : 'Enviar'} imagem fixa<input type="file" id="inBg" accept="image/*,video/*"></label>`
           : `<label class="btn sm filebtn">${samplePhoto(st) ? 'Trocar' : 'Escolher'} foto de teste deste story<input type="file" id="inSample" accept="image/*,video/*" multiple></label>`}`,
-        pronta ? 'Sai igual para todas as influencers.' : 'Só para visualizar aqui. Ao gerar, entra a foto da influencer.')}
+        pronta ? 'Sai igual para todas as influencers.' : video ? 'O vídeo sai igual para todas as influencers, na ordem da sequência.' : 'Só para visualizar aqui. Ao gerar, entra a foto da influencer.')}
       ${sec('2. Print por cima', ov
           ? `<div class="grid2"><button class="btn sm" id="ovSel">Editar print</button><label class="btn sm filebtn">Trocar print<input type="file" id="inOv" accept="image/*,video/*" multiple></label></div>
              <label class="btn sm filebtn">＋ Adicionar outro print neste story<input type="file" id="inOv2" accept="image/*,video/*" multiple></label>`
@@ -2455,7 +2778,8 @@ function renderPanel() {
           <button class="btn sm" data-add="addPoll">Enquete</button>
           <button class="btn sm" data-add="addFrame">Quadro</button>
           <button class="btn sm" data-add="addLink">Link</button>
-          <button class="btn sm" data-add="addTpl">Modelo pronto</button></div>`)}
+          <button class="btn sm" data-add="addTpl">Modelo pronto</button>
+          <button class="btn sm" data-add="addPush">Push</button></div>`)}
       ${more('opcoes', 'Mais opções', `<label class="field"><span>Nome de teste para {nome}</span><input type="text" id="pvName" value="${esc(E.tpl.previewName || '')}"></label>
         <div class="field"><span>Molde de referência (não sai na imagem)</span>
         <div class="row"><label class="btn sm filebtn">${st.refImageId ? 'Trocar' : 'Enviar'} molde<input type="file" id="inRef" accept="image/*,video/*"></label>
@@ -2465,6 +2789,12 @@ function renderPanel() {
     wire();
     $('#mFoto').onclick = () => { pushUndo(true); st.mode = 'foto'; changed(); renderEditor(); };
     $('#mPronta').onclick = () => { pushUndo(true); st.mode = 'pronta'; changed(); renderEditor(); };
+    $('#mVideo').onclick = () => { pushUndo(true); st.mode = 'video'; changed(); renderEditor(); };
+    if ($('#inVid')) $('#inVid').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      busyMsg('Guardando o vídeo…');
+      try { const v = await saveVideoFile(f); pushUndo(true); Object.assign(st, v); changed(); renderEditor(); if (!v.posterId) toast('Vídeo guardado. Este navegador não mostra a prévia dele, mas ele sai normal.'); }
+      catch (err) { console.error(err); toast('Não consegui abrir este vídeo.'); } finally { busyMsg(null); } };
+    if ($('#vOut')) $('#vOut').querySelectorAll('button').forEach(b => b.onclick = () => { pushUndo(true); st.videoText = b.dataset.v === '1'; changed(); renderPanel(); });
     const up = (id, fn) => { const el = document.getElementById(id); if (el) el.onchange = async e => { const f = e.target.files[0]; if (!f) return; pushUndo(true); fn(await saveImageFile(f)); changed(); renderEditor(); }; };
     $('#inOv').onchange = async e => { const files = [...e.target.files]; e.target.value = ''; if (!files.length) return; if (files.length > 1) chooseOverlayMode(files); else await addOverlays(files); };
     if ($('#inOv2')) $('#inOv2').onchange = async e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) await addOverlaysHere(files); };
@@ -2475,7 +2805,7 @@ function renderPanel() {
       const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
       pushUndo(true); let k = E.si;
       for (const f of files) {
-        while (k < E.tpl.stories.length && E.tpl.stories[k].mode === 'pronta') k++;
+        while (k < E.tpl.stories.length && E.tpl.stories[k].mode !== 'foto' && E.tpl.stories[k].mode) k++;
         if (k >= E.tpl.stories.length) break;
         E.tpl.stories[k++].sampleImageId = await saveImageFile(f);
       }
@@ -2500,6 +2830,12 @@ function renderPanel() {
       <button class="btn sm danger" id="pDel" ${l.protected ? 'disabled' : ''}>Excluir</button><button class="btn sm primary" id="pDone">Pronto</button></div>`;
   if (l.type === 'link') {
     p.innerHTML = head('Lugar do adesivo de link', 'Só um guia para a influencer. Não sai na imagem.') + acts;
+  } else if (l.type === 'push') {
+    p.innerHTML = head('Push', 'Arraste no story para subir ou descer. A foto de fundo do story aparece no vidro da notificação.')
+      + sec('Notificações', `<button class="btn primary" id="pPushEd">Editar textos e notificações</button>
+        <button class="btn sm" id="pPushSave">Salvar nos pushes salvos</button>`, 'Use {nome} nos textos para entrar o nome da influencer.')
+      + more('push-mais', 'Transparência', `<label class="field"><span>Opacidade</span><input type="range" id="pOp" min="0.1" max="1" step="0.05" value="${l.opacity ?? 1}"></label>`)
+      + acts;
   } else if (l.type === 'poll') {
     const cls = l.style === 'classica', ops = l.options || (l.options = []);
     const rows = (cls ? ops.slice(0, 2) : ops).map((o2, k) => `<div class="opt"><input type="text" data-o="${k}" value="${esc(o2)}" aria-label="Opção ${k + 1}">
@@ -2508,6 +2844,7 @@ function renderPanel() {
       + sec('Pergunta', `<textarea id="qQ" style="min-height:64px" aria-label="Pergunta">${esc(l.question || '')}</textarea>`, 'Pode deixar em branco. Use {nome} para o nome da influencer.')
       + sec('Opções', `<div class="seg" id="qSt"><button data-s="lista" aria-pressed="${!cls}">Lista</button><button data-s="classica" aria-pressed="${cls}">Sim / Não</button></div>
         ${rows}${!cls && ops.length < 4 ? '<button class="btn sm" id="qAdd">+ Opção</button>' : ''}`)
+      + sec('Padrões', `<div class="pchips" id="pPre"></div><div class="row"><button class="btn sm" id="preSave">Salvar como padrão</button><button class="btn sm" id="preBulk">Aplicar em vários…</button></div>`, 'Estilo, tamanho e posição salvos para repetir em outros stories e sequências, inclusive nas já salvas.')
       + more('poll-mais', 'Mais ajustes', `<label class="check"><input type="checkbox" id="qGuide" ${l.guideOnly ? 'checked' : ''}> Só marcar o lugar (não sai na imagem)</label>
         <p class="small muted">Use se a influencer for colocar a enquete de verdade pelo Instagram.</p>
         <label class="field"><span>Opacidade</span><input type="range" id="pOp" min="0.1" max="1" step="0.05" value="${l.opacity ?? 1}"></label>${rot}`)
@@ -2609,7 +2946,8 @@ function renderPanel() {
     const wopts = [[400, 'Normal'], [600, 'Médio'], [700, 'Negrito'], [800, 'Extra']].map(([w, n]) => `<option value="${w}" ${+l.weight === w ? 'selected' : ''}>${n}</option>`).join('');
     const sw = (id, cur) => `<div class="sw" id="${id}">${IG_COLORS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${cur === c}"></button>`).join('')}</div>`;
     p.innerHTML = head(l.protected ? 'Selo de publicidade' : 'Texto', l.protected ? 'Pode mudar o texto (ex.: Publi, #publi), a cor e o lugar, mas não excluir.' : '')
-      + sec('O que está escrito', `<textarea id="pText" aria-label="Texto">${esc(l.text)}</textarea>`, 'Use {nome} para o nome da influencer. As bolinhas ↔ mudam a largura.')
+      + `<button class="btn primary full" id="pIgMode">Editar como no Instagram</button>`
+      + sec('O que está escrito', `<textarea id="pText" aria-label="Texto">${esc(l.text)}</textarea>`, 'Use {nome} para o nome da influencer. As bolinhas ↔ mudam a largura. Toque duas vezes no texto para editar como no Instagram.')
       + sec('Estilo Instagram', `<div class="igs" id="pIg">
         ${IG_STYLES.map(([n, s2], k) => `<button data-k="${k}" style="font-family:'${s2.font}';font-weight:${s2.weight};${s2.italic ? 'font-style:italic;' : ''}${s2.upper ? 'text-transform:uppercase;' : ''}">${n}</button>`).join('')}</div>`)
       + sec('Cores', `<div class="field"><span>Texto</span>${sw('pSw', l.color)}</div>
@@ -2619,6 +2957,7 @@ function renderPanel() {
           <option value="block" ${l.bg === 'block' ? 'selected' : ''}>Faixa (bloco)</option>
           <option value="pill" ${l.bg === 'pill' ? 'selected' : ''}>Pílula por linha</option></select></label>
         ${l.bg !== 'none' ? `<div class="field"><span>Cor do fundo</span>${sw('pSwBg', l.bgColor)}</div>` : ''}`)
+      + sec('Padrões', `<div class="pchips" id="pPre"></div><div class="row"><button class="btn sm" id="preSave">Salvar como padrão</button><button class="btn sm" id="preBulk">Aplicar em vários…</button></div>`, 'Estilo, tamanho e posição salvos para repetir em outros stories e sequências, inclusive nas já salvas.')
       + more('fonte', 'Fonte, tamanho e alinhamento', `<div class="grid2"><label class="field"><span>Fonte</span><select id="pFont">${fopts}</select></label>
           <label class="field"><span>Peso</span><select id="pW">${wopts}</select></label></div>
         <label class="field"><span>Tamanho (<b id="pSizeV">${l.size}</b> px)</span><input type="range" id="pSize" min="${l.protected ? 24 : 16}" max="220" step="1" value="${l.size}"></label>
@@ -2645,6 +2984,9 @@ function renderPanel() {
     $('#pAlign').querySelectorAll('button').forEach(b => b.onclick = () => { pushUndo(true); l.align = b.dataset.a; changed(); renderPanel(); });
   }
   wire();
+  if ($('#pPushEd')) { $('#pPushEd').onclick = () => editPushLayer(l); $('#pPushSave').onclick = () => savePushPreset(l.p); bind('pOp', t => { l.opacity = +t.value; }); }
+  if ($('#pIgMode')) $('#pIgMode').onclick = () => openIgEditor(l);
+  if ($('#pPre')) { fillPresetChips(l); $('#preSave').onclick = () => savePreset(l); $('#preBulk').onclick = () => chooseBulkSource(l); }
   bind('pRot', t => { l.rot = +t.value; t.previousElementSibling.textContent = `Girar (${t.value}°)`; });
   $('#pDup').onclick = () => {
     if (l.type === 'link') { toast('Cada story tem um só lugar de link.'); return; }
@@ -2663,6 +3005,370 @@ function moveStory(dir) {
 }
 window.addEventListener('resize', () => current === 'editor' && draw());
 
+/* ---------------- criar push: notificação no estilo do iPhone ----------------
+   Medidas copiadas do layout de referência (900 px de largura) e ampliadas ×1,2 para o story de 1080. */
+const PUSH_FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif';
+/* tamanhos em pontos do iPhone (tela de 393 pt), medidos numa notificação real */
+const PUSH_LIST_DEF = [
+  { title: 'Lembrete', time: 'agora', message: 'Seu treino começa em 10 minutos.', badge: '', iconId: null, stack: 0 },
+  { title: 'Ana', time: 'há 5m', message: 'Bora hoje à noite? 😄', badge: '3', iconId: null, stack: 2 },
+  { title: 'Calendário', time: 'há 1h', message: 'Aniversário da Bia amanhã', badge: '', iconId: null, stack: 1 }];
+const PUSH_DEF = { title: 'Título', time: 'agora', message: 'Sua mensagem aqui', badge: '', vp: 75, blur: 15, gray: 20, ts: 15, ms: 15, bold: false, bgId: null, iconId: null, noBg: false,
+  mode: 'uma', list: PUSH_LIST_DEF, vpM: 15, gapPt: 9, header: true, headerText: 'Central de Notificações', closeBtn: true };
+const pushDefaults = () => JSON.parse(JSON.stringify(PUSH_DEF));
+var PUSH_EDIT = null;   // editando o push de um story (camada): { tplId, si, layerId, back, bgc }
+let PU = (() => { try { return { ...pushDefaults(), ...JSON.parse(localStorage.getItem('gs-push') || '{}') }; } catch (e) { return pushDefaults(); } })();
+if (PU.ts > 30 || PU.ms > 30) { PU.ts = 15; PU.ms = 15; }   // versão anterior guardava em pixels
+if (!Array.isArray(PU.list)) PU.list = pushDefaults().list;
+const savePU = () => { if (PUSH_EDIT) return; try { localStorage.setItem('gs-push', JSON.stringify(PU)); } catch (e) {} };
+function pushDefaultBg(ctx) {
+  let g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#b65fd0'); g.addColorStop(0.45, '#8a3fe0'); g.addColorStop(1, '#13b8e6');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalAlpha = 0.85; g = ctx.createLinearGradient(0, 700, W, 1500); g.addColorStop(0, '#f2a7c8'); g.addColorStop(1, '#7a2ee0');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 820); ctx.bezierCurveTo(360, 700, 700, 1100, W, 1180); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+  ctx.globalAlpha = 0.9; g = ctx.createLinearGradient(0, 1100, W, H); g.addColorStop(0, '#3fd0f0'); g.addColorStop(1, '#0aa5e8');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 1150); ctx.bezierCurveTo(420, 1050, 640, 1500, W, 1560); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill(); ctx.restore();
+}
+function drawDefaultIcon(ctx, x, y, s, r) {
+  const g = ctx.createLinearGradient(x, y, x + s, y + s); g.addColorStop(0, '#ff6aa8'); g.addColorStop(1, '#8f3df0');
+  ctx.save(); rrect(ctx, x, y, s, s, r); ctx.fillStyle = g; ctx.fill();
+  ctx.fillStyle = '#fff'; const b = s * 0.52, bx = x + (s - b) / 2, by = y + s * 0.24; rrect(ctx, bx, by, b, b * 0.72, b * 0.22); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(bx + b * 0.22, by + b * 0.66); ctx.lineTo(bx + b * 0.14, by + b * 0.95); ctx.lineTo(bx + b * 0.48, by + b * 0.68); ctx.fill(); ctx.restore();
+}
+const PT = W / 393;   // pixels do story por ponto do iPhone
+/* Fora de aparelhos Apple não existe a SF Pro (licença só para Apple): a Inter entra no lugar,
+   com as letras um pouco mais juntas, para ficar mais perto do desenho da SF Pro Text. */
+const APPLE = /iPhone|iPad|iPod|Macintosh|Mac OS X/.test(navigator.userAgent || '');
+const pushTrack = (ctx, size) => { if (!APPLE && 'letterSpacing' in ctx) ctx.letterSpacing = (-0.022 * size).toFixed(3) + 'px'; };
+const SCREEN_PT = 393 * (H / W);   // altura da tela em pontos
+function pushCardLayout(P, it, y) {
+  // tudo em pontos (pt); o desenho é ampliado por PT
+  const M = 10.5, bw = 393 - 2 * M, padL = 13.8, padR = 16, ic = 38.8, gap = 11.8, R = 21, minH = 62.8, padYmin = 11.5;
+  const tS = P.ts, mS = P.ms, lh = Math.max(tS, mS) * 1.2, tmS = Math.round(tS * 0.87 * 10) / 10;
+  const cw = bw - padL - ic - gap - padR;
+  mctx.font = `400 ${mS}px ${PUSH_FONT}`; pushTrack(mctx, mS);
+  const lines = it.message ? wrapLines(it.message, cw) : [];
+  if ('letterSpacing' in mctx) mctx.letterSpacing = '0px';
+  const ch = lh * (1 + lines.length), h = Math.max(minH, ch + 2 * padYmin);
+  return { M, bw, padL, padR, ic, gap, R, tS, mS, lh, tmS, cw, lines, ch, h, x: M, y };
+}
+function pushLayout(P) {
+  const L = pushCardLayout(P, P, 0);
+  L.y = clamp(SCREEN_PT * P.vp / 100, 8, SCREEN_PT - L.h - 8);
+  return L;
+}
+/* várias notificações: título "Central de Notificações" (opcional) e a lista, com as bordinhas
+   das notificações agrupadas (cada camada aparece 8 pt abaixo e 12 pt mais estreita de cada lado) */
+const STACK_DY = 8, STACK_DX = 12, HEAD_H = 48;
+function pushGroupLayout(P, topFix) {
+  const head = P.header ? HEAD_H : 0;
+  const cards = (P.list || []).map(it => ({ it, L: pushCardLayout(P, it, 0), st: clamp(Math.round(+it.stack || 0), 0, 2) }));
+  let h = head;
+  cards.forEach((c, i) => { if (i) h += P.gapPt; c.off = h; h += c.L.h + STACK_DY * c.st; });
+  const top = topFix ?? clamp(SCREEN_PT * P.vpM / 100, 8, Math.max(8, SCREEN_PT - h - 8));
+  cards.forEach(c => c.L.y = top + c.off);
+  return { top, h, head, cards };
+}
+let pushBgCache = { key: '', c: null };
+function pushBgCanvas(P, o) {
+  if (PUSH_EDIT && P === PU && PUSH_EDIT.bgc) return PUSH_EDIT.bgc;   // fundo = o próprio story (foto, prints e textos)
+  if (P.noBg) return null;
+  const bg = P.bgId ? img(P.bgId, o.redraw) : null, key = (P.bgId || '-') + (bg ? '1' : '0');
+  if (pushBgCache.key === key) return pushBgCache.c;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  if (bg) { const r = coverRect(bg, null); drawImg(g, bg, r.x, r.y, r.w, r.h, {}); } else pushDefaultBg(g);
+  pushBgCache = { key, c }; return c;
+}
+/* desfoque de verdade (gaussiano, 3 passadas de média) do pedaço do fundo atrás da placa, com cor um pouco mais viva
+   como o vidro do iPhone. Antes era só diminuir e aumentar a imagem, o que deformava rosto e letras em vez de borrar. */
+function pushBlur(src, X, Y, BW, BH, sigma) {
+  const m = Math.ceil(sigma * 2.5), d = clamp(sigma / 4, 1, 6);
+  const x0 = Math.max(0, Math.floor(X - m)), y0 = Math.max(0, Math.floor(Y - m)), x1 = Math.min(W, Math.ceil(X + BW + m)), y1 = Math.min(H, Math.ceil(Y + BH + m));
+  const w = Math.max(1, Math.round((x1 - x0) / d)), h = Math.max(1, Math.round((y1 - y0) / d));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(src, x0, y0, x1 - x0, y1 - y0, 0, 0, w, h);
+  const id = g.getImageData(0, 0, w, h), px = id.data, tmp = new Float32Array(px.length), r = Math.max(1, Math.round(sigma / d));   // com 3 passadas, raio ≈ sigma
+  const pass = (from, to, len, n, step, stride) => {   // média móvel numa direção, repetindo a borda
+    for (let line = 0; line < n; line++) {
+      const base = line * stride;
+      for (let ch = 0; ch < 4; ch++) {
+        const at = i => base + clamp(i, 0, len - 1) * step + ch;
+        let sum = 0; for (let i = -r; i <= r; i++) sum += from[at(i)];
+        for (let i = 0; i < len; i++) { to[base + i * step + ch] = sum / (2 * r + 1); sum += from[at(i + r + 1)] - from[at(i - r)]; }
+      }
+    }
+  };
+  let a = Float32Array.from(px);
+  for (let k = 0; k < 3; k++) { pass(a, tmp, w, h, 4, w * 4); pass(tmp, a, h, w, w * 4, 4); }
+  for (let i = 0; i < px.length; i += 4) {   // cor mais viva: o mesmo saturate(1.8) de antes, feito à mão (igual em todo navegador)
+    const R = a[i], G2 = a[i + 1], B = a[i + 2], L = 0.213 * R + 0.715 * G2 + 0.072 * B, s = 1.8;
+    px[i] = L + (R - L) * s; px[i + 1] = L + (G2 - L) * s; px[i + 2] = L + (B - L) * s; px[i + 3] = a[i + 3];
+  }
+  g.putImageData(id, 0, 0);
+  return { c, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+// placa de vidro: fundo desfocado + cinza por cima + borda clara (em pixels do story)
+function pushGlass(ctx, P, bgc, X, Y, BW, BH, RR, a = {}) {
+  const tint = `rgba(25,25,30,${(0.35 + P.gray / 100 * 0.45) * (a.fade || 1)})`;
+  const glass = bgc && P.blur > 0 ? pushBlur(bgc, X, Y, BW, BH, P.blur * 2.2) : null;
+  ctx.save(); ctx.shadowColor = `rgba(0,0,0,${a.shadow ?? .22})`; ctx.shadowBlur = 10 * PT; ctx.shadowOffsetY = 2 * PT;
+  rrect(ctx, X, Y, BW, BH, RR); ctx.fillStyle = bgc ? '#000' : tint; ctx.fill(); ctx.restore();
+  ctx.save(); rrect(ctx, X, Y, BW, BH, RR); ctx.clip();
+  if (bgc) {
+    ctx.clearRect(X, Y, BW, BH); ctx.drawImage(bgc, 0, 0);
+    if (glass) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(glass.c, glass.x, glass.y, glass.w, glass.h); }
+    ctx.fillStyle = tint; ctx.fillRect(X, Y, BW, BH);
+  }
+  ctx.fillStyle = `rgba(255,255,255,${a.lift ?? .045})`; ctx.fillRect(X, Y, BW, BH);
+  ctx.restore();
+  const g = ctx.createLinearGradient(0, Y, 0, Y + BH), r = a.rim || 1;
+  g.addColorStop(0, `rgba(255,255,255,${.26 * r})`); g.addColorStop(0.5, `rgba(255,255,255,${.08 * r})`); g.addColorStop(1, `rgba(255,255,255,${.18 * r})`);
+  ctx.save(); rrect(ctx, X + 0.75, Y + 0.75, BW - 1.5, BH - 1.5, RR); ctx.strokeStyle = g; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+}
+function drawPushCard(ctx, P, it, L, bgc, o, stack = 0) {
+  // bordinhas atrás (a mais funda primeiro)
+  for (let i = stack; i >= 1; i--) {
+    const dx = STACK_DX * i, dy = STACK_DY * i, px = STACK_DX * (i - 1), py = STACK_DY * (i - 1);
+    // só a faixa que aparece embaixo da camada da frente (sem fundo, nada aparece através dela)
+    ctx.save(); rrect(ctx, (L.x + px) * PT, (L.y + py) * PT, (L.bw - 2 * px) * PT, L.h * PT, L.R * PT); ctx.rect(0, 0, W, H); ctx.clip('evenodd');
+    pushGlass(ctx, P, bgc, (L.x + dx) * PT, (L.y + dy) * PT, (L.bw - 2 * dx) * PT, L.h * PT, L.R * PT, { fade: 1 - 0.12 * i, lift: .06 + .02 * i, rim: 1.25, shadow: .14 });
+    ctx.restore();
+  }
+  pushGlass(ctx, P, bgc, L.x * PT, L.y * PT, L.bw * PT, L.h * PT, L.R * PT);
+  // daqui para baixo desenha em pontos, como a tela do iPhone (o sistema escolhe a letra do tamanho real)
+  ctx.save(); ctx.scale(PT, PT);
+  const ix = L.x + L.padL, iy = L.y + (L.h - L.ic) / 2, ir = L.ic * 0.2237;
+  const icon = it.iconId ? img(it.iconId, o.redraw) : null;
+  if (icon) { ctx.save(); rrect(ctx, ix, iy, L.ic, L.ic, ir); ctx.clip(); const s0 = Math.max(L.ic / icon.naturalWidth, L.ic / icon.naturalHeight);
+    const iw = icon.naturalWidth * s0, ih = icon.naturalHeight * s0; ctx.drawImage(icon, ix + (L.ic - iw) / 2, iy + (L.ic - ih) / 2, iw, ih); ctx.restore(); }
+  else drawDefaultIcon(ctx, ix, iy, L.ic, ir);
+  const bt = String(it.badge || '').trim();
+  if (bt) {   // pílula branca no canto de cima, à direita do ícone
+    ctx.font = `600 11px ${PUSH_FONT}`; const bh = 16, bwid = Math.max(bh, ctx.measureText(bt).width + 10), bx = ix + L.ic + 4 - bwid, by = iy - 5;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 3; rrect(ctx, bx, by, bwid, bh, bh / 2); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.restore();
+    ctx.fillStyle = '#1c1c1e'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(bt, bx + bwid / 2, by + bh / 2 + 0.5);
+  }
+  const tx = ix + L.ic + L.gap, ty = L.y + (L.h - L.ch) / 2, right = L.x + L.bw - L.padR;
+  const base = k => ty + L.lh * k + L.lh * 0.5 + L.tS * 0.36;   // linha de base de cada linha
+  ctx.textBaseline = 'alphabetic';
+  let timeW = 0;
+  if (it.time) { ctx.font = `400 ${L.tmS}px ${PUSH_FONT}`; pushTrack(ctx, L.tmS); ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.textAlign = 'right'; ctx.fillText(it.time, right, base(0)); timeW = ctx.measureText(it.time).width + 8; }
+  ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; ctx.font = `${P.bold ? 700 : (APPLE ? 600 : 560)} ${L.tS}px ${PUSH_FONT}`; pushTrack(ctx, L.tS);
+  let title = it.title || ''; const maxT = right - tx - timeW;
+  if (ctx.measureText(title).width > maxT) { while (title.length > 1 && ctx.measureText(title + '…').width > maxT) title = title.slice(0, -1); title = title.trimEnd() + '…'; }
+  ctx.fillText(title, tx, base(0));
+  ctx.font = `400 ${L.mS}px ${PUSH_FONT}`; pushTrack(ctx, L.mS);
+  L.lines.forEach((ln, i) => ctx.fillText(ln, tx, base(i + 1)));
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  ctx.restore();
+}
+// título "Central de Notificações" e o botão X, medidos no print do iPhone
+function drawPushHeader(ctx, P, bgc, top) {
+  const cr = 16.75, cx = 393 - 11 - cr, cy = top + 22.1, baseY = top + 32.5;
+  if (P.closeBtn) {
+    pushGlass(ctx, P, bgc, (cx - cr) * PT, (cy - cr) * PT, 2 * cr * PT, 2 * cr * PT, cr * PT, { shadow: .15 });
+    ctx.save(); ctx.scale(PT, PT); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.1; ctx.lineCap = 'round'; const d = 5.6;
+    ctx.beginPath(); ctx.moveTo(cx - d, cy - d); ctx.lineTo(cx + d, cy + d); ctx.moveTo(cx + d, cy - d); ctx.lineTo(cx - d, cy + d); ctx.stroke(); ctx.restore();
+  }
+  const t = String(P.headerText || '').trim(); if (!t) return;
+  ctx.save(); ctx.scale(PT, PT); ctx.font = `400 28px ${PUSH_FONT}`; pushTrack(ctx, 28);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  const x = 20.5, maxW = (P.closeBtn ? cx - cr - 10 : 393 - 20.5) - x; let s = t;
+  if (ctx.measureText(s).width > maxW) { while (s.length > 1 && ctx.measureText(s + '…').width > maxW) s = s.slice(0, -1); s = s.trimEnd() + '…'; }
+  ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 6; ctx.fillText(s, x, baseY);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  ctx.restore();
+}
+// desenha só as notificações (sem o fundo); topFix = topo em pt (camada do story), senão usa a posição do push
+function drawPushBlock(ctx, P, bgc, o, topFix) {
+  if (P.mode === 'varias') {
+    const G = pushGroupLayout(P, topFix);
+    if (P.header) drawPushHeader(ctx, P, bgc, G.top);
+    G.cards.forEach(c => drawPushCard(ctx, P, c.it, c.L, bgc, o, c.st));
+    return G;
+  }
+  const L = topFix == null ? pushLayout(P) : pushCardLayout(P, P, topFix); drawPushCard(ctx, P, P, L, bgc, o); return L;
+}
+function drawPush(ctx, P, o = {}) {
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+  const bgc = pushBgCanvas(P, o);
+  if (bgc) ctx.drawImage(bgc, 0, 0);
+  const out = drawPushBlock(ctx, P, bgc, o);
+  ctx.restore();
+  return out;
+}
+/* ---- push como camada de um story (editável; a foto de fundo do story aparece no vidro) ---- */
+const PUSH_KEYS = ['mode', 'title', 'time', 'message', 'badge', 'iconId', 'list', 'vp', 'vpM', 'gapPt', 'header', 'headerText', 'closeBtn', 'blur', 'gray', 'ts', 'ms', 'bold'];
+const pushProps = P => { const o = {}; PUSH_KEYS.forEach(k => { const v = P[k] ?? PUSH_DEF[k]; o[k] = v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; }); return o; };
+const pushIconIds = P => [P.iconId, ...(P.mode === 'varias' ? (P.list || []).map(i => i.iconId) : [])].filter(Boolean);
+function pushHeightPt(P) { return P.mode === 'varias' ? pushGroupLayout(P, 0).h : pushCardLayout(P, P, 0).h; }
+function pushTopPt(P) { return P.mode === 'varias' ? pushGroupLayout(P).top : pushLayout(P).y; }
+function pushResolve(P, vals) {   // {nome} e {link} nos textos do push
+  if (!vals) return P; const f = t => fill(t, vals), q = { ...P, title: f(P.title), message: f(P.message), headerText: f(P.headerText) };
+  q.list = (P.list || []).map(i => ({ ...i, title: f(i.title), message: f(i.message) })); return q;
+}
+const pushLayerH = l => pushHeightPt(l.p) * PT;
+let pushSnap = null, pushOv = null;
+function drawPushLayer(ctx, l, o) {
+  l.x = W / 2; l.w = W; l.rot = 0;   // notificação ocupa a largura da tela, como no iPhone
+  const P = pushResolve(l.p, o.vals), m = ctx.getTransform();
+  if (!pushSnap) { pushSnap = document.createElement('canvas'); pushSnap.width = W; pushSnap.height = H; pushOv = document.createElement('canvas'); pushOv.width = W; pushOv.height = H; }
+  const sg = pushSnap.getContext('2d'), og = pushOv.getContext('2d');
+  sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(0, 0, W, H);
+  try { sg.drawImage(ctx.canvas, m.e, m.f, m.a * W, m.d * H, 0, 0, W, H); } catch (e) {}
+  og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, W, H);
+  drawPushBlock(og, P, o.transparent ? null : pushSnap, o, l.y / PT - pushHeightPt(P) / 2);
+  ctx.save(); ctx.globalAlpha = l.opacity ?? 1; ctx.drawImage(pushOv, 0, 0, W, H); ctx.restore();
+}
+const defaultIconUrl = (() => { let u = ''; return () => { if (!u) { const t = document.createElement('canvas'); t.width = t.height = 112; drawDefaultIcon(t.getContext('2d'), 0, 0, 112, 26); u = t.toDataURL(); } return u; }; })();
+const setIconPv = (el, id) => { el.src = defaultIconUrl(); if (id) loadImg(id).then(i => { if (i) el.src = i.src; }); };
+function renderPush() {
+  const cvp = $('#pushCv'), c = cvp.getContext('2d');
+  const paint = () => { if (current === 'push') drawPush(c, PU, { redraw: paint }); };
+  const multi = () => PU.mode === 'varias', vpKey = () => multi() ? 'vpM' : 'vp';
+  const val = (id, k, show) => { const el = $(id); el.value = PU[k]; if (show) $(show).textContent = PU[k]; };
+  const fill = () => {
+    val('#puTitle', 'title'); val('#puTime', 'time'); val('#puMsg', 'message'); val('#puBadge', 'badge');
+    val('#puBlur', 'blur', '#puBlurV'); val('#puGray', 'gray', '#puGrayV'); val('#puTs', 'ts', '#puTsV'); val('#puMs', 'ms', '#puMsV');
+    $('#puVp').value = PU[vpKey()]; $('#puVpV').textContent = PU[vpKey()];
+    val('#puHeadText', 'headerText'); val('#puGap', 'gapPt', '#puGapV');
+    $('#puHead').checked = PU.header; $('#puClose').checked = PU.closeBtn;
+    $('#puNoBg').checked = PU.noBg; $('#puBold').setAttribute('aria-pressed', String(PU.bold));
+    document.querySelectorAll('#puMode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === (multi() ? 'varias' : 'uma'))));
+    document.querySelectorAll('#v-push .pu-uma').forEach(e => e.hidden = multi());
+    document.querySelectorAll('#v-push .pu-varias').forEach(e => e.hidden = !multi());
+    $('#puHeadText').disabled = !PU.header; $('#puClose').disabled = !PU.header;
+    setIconPv($('#puIconPv'), PU.iconId);
+    fillList(); paint();
+  };
+  const set = (k, v) => { PU[k] = v; savePU(); paint(); };
+
+  // lista de notificações (modo "várias")
+  const STACK_TXT = ['Nenhuma', '1 bordinha', '2 bordinhas'];
+  const fillList = () => {
+    const box = $('#puList'); box.innerHTML = '';
+    PU.list.forEach((it, i) => {
+      const d = document.createElement('div'); d.className = 'puitem';
+      d.innerHTML = `<div class="puitem-h"><b>Notificação ${i + 1}</b><span class="grow"></span>
+          <button class="btn sm ghost" data-a="up" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button>
+          <button class="btn sm ghost" data-a="down" aria-label="Descer" ${i < PU.list.length - 1 ? '' : 'disabled'}>↓</button>
+          <button class="btn sm ghost" data-a="dup" aria-label="Duplicar">Duplicar</button>
+          <button class="btn sm ghost" data-a="del" aria-label="Remover">✕</button></div>
+        <div class="row"><img class="puicon" alt=""><label class="btn sm filebtn">Trocar ícone<input type="file" accept="image/*" data-a="icon"></label>
+          <button class="btn sm ghost" data-a="icondef">Ícone padrão</button></div>
+        <div class="grid2"><label class="field"><span>Título</span><input type="text" data-k="title"></label>
+          <label class="field"><span>Tempo</span><input type="text" data-k="time"></label></div>
+        <label class="field"><span>Mensagem</span><textarea rows="2" data-k="message"></textarea></label>
+        <div class="grid2"><label class="field"><span>Número no ícone</span><input type="text" maxlength="3" data-k="badge"></label>
+          <label class="field"><span>Bordinhas atrás (várias do mesmo app)</span><select data-k="stack">${STACK_TXT.map((t, n) => `<option value="${n}">${t}</option>`).join('')}</select></label></div>`;
+      setIconPv(d.querySelector('img'), it.iconId);
+      d.querySelectorAll('[data-k]').forEach(el => { el.value = it[el.dataset.k] ?? '';
+        el.oninput = el.onchange = () => { it[el.dataset.k] = el.dataset.k === 'stack' ? +el.value : el.value; savePU(); paint(); }; });
+      const act = (a, fn) => { const el = d.querySelector(`[data-a="${a}"]`); if (el) (a === 'icon' ? (el.onchange = fn) : (el.onclick = fn)); };
+      const redo = () => { savePU(); fillList(); paint(); };
+      act('up', () => { PU.list.splice(i - 1, 0, PU.list.splice(i, 1)[0]); redo(); });
+      act('down', () => { PU.list.splice(i + 1, 0, PU.list.splice(i, 1)[0]); redo(); });
+      act('dup', () => { PU.list.splice(i + 1, 0, { ...it }); redo(); });
+      act('del', () => { PU.list.splice(i, 1); redo(); });
+      act('icon', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; it.iconId = await saveImageFile(f); redo(); });
+      act('icondef', () => { it.iconId = null; redo(); });
+      box.appendChild(d);
+    });
+    $('#puAdd').disabled = PU.list.length >= 12;
+  };
+  $('#puAdd').onclick = () => { const last = PU.list[PU.list.length - 1];
+    PU.list.push({ title: 'Título', time: 'agora', message: 'Sua mensagem aqui', badge: '', iconId: last ? last.iconId : null, stack: 0 }); savePU(); fillList(); paint();
+    const items = document.querySelectorAll('#puList .puitem'); items[items.length - 1]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+  document.querySelectorAll('#puMode button').forEach(b => b.onclick = () => { PU.mode = b.dataset.mode; savePU(); fill(); });
+
+  [['#puTitle', 'title'], ['#puTime', 'time'], ['#puMsg', 'message'], ['#puBadge', 'badge'], ['#puHeadText', 'headerText']].forEach(([id, k]) => $(id).oninput = e => set(k, e.target.value));
+  [['#puBlur', 'blur', '#puBlurV'], ['#puGray', 'gray', '#puGrayV'], ['#puTs', 'ts', '#puTsV'], ['#puMs', 'ms', '#puMsV'], ['#puGap', 'gapPt', '#puGapV']]
+    .forEach(([id, k, sh]) => $(id).oninput = e => { $(sh).textContent = e.target.value; set(k, +e.target.value); });
+  $('#puVp').oninput = e => { $('#puVpV').textContent = e.target.value; set(vpKey(), +e.target.value); };
+  $('#puHead').onchange = e => { set('header', e.target.checked); fill(); };
+  $('#puClose').onchange = e => set('closeBtn', e.target.checked);
+  $('#puNoBg').onchange = e => set('noBg', e.target.checked);
+  $('#puBold').onclick = () => { set('bold', !PU.bold); $('#puBold').setAttribute('aria-pressed', String(PU.bold)); };
+  $('#puBg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; PU.noBg = false; set('bgId', await saveImageFile(f)); fill(); };
+  $('#puBgDef').onclick = () => { PU.noBg = false; set('bgId', null); fill(); };
+  $('#puIcon').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; set('iconId', await saveImageFile(f)); fill(); };
+  $('#puIconDef').onclick = () => { set('iconId', null); fill(); };
+  $('#puReset').onclick = () => { const m = PU.mode, bg = PU.bgId; PU = pushDefaults(); PU.mode = m; if (PUSH_EDIT) PU.bgId = bg; savePU(); fill(); };
+  // editando o push de um story
+  const ed = PUSH_EDIT;
+  $('#puEditBar').hidden = !ed; document.querySelectorAll('#v-push .pu-fundo').forEach(e => e.hidden = !!ed);
+  ['#puStory', '#puSave'].forEach(id => $(id).hidden = !!ed);
+  if (ed) { $('#puEditT').textContent = `${ed.layerId ? 'Editando o push' : 'Novo push'} do story ${ed.si + 1} de "${ed.name}"`; $('#puApply').textContent = ed.layerId ? 'Aplicar no story' : 'Inserir no story';
+    $('#puApply').onclick = applyPushEdit; $('#puCancel').onclick = cancelPushEdit; }
+  // pushes salvos
+  const fillSaved = async () => { const ps = await allPresets('push'), box = $('#puSaved');
+    box.innerHTML = ps.length ? ps.map(p => `<span class="pchip"><button data-p="${p.id}" title="Abrir este push">${esc(p.name)}</button><button data-x="${p.id}" aria-label="Excluir ${esc(p.name)}">✕</button></span>`).join('') : '<p class="small muted">Nenhum push salvo ainda.</p>';
+    box.onclick = async e => { const a = e.target.closest('[data-p]'), x = e.target.closest('[data-x]');
+      if (a) { const pr = ps.find(p => p.id === a.dataset.p); Object.assign(PU, pushProps(pr.props)); savePU(); fill(); toast(`"${pr.name}" aberto`); }
+      if (x) { const pr = ps.find(p => p.id === x.dataset.x); if (await ask(`Excluir o push salvo "${pr.name}"? Os stories que já usam continuam iguais.`)) { await DB.del('presets', pr.id); fillSaved(); } } }; };
+  $('#puSavePre').onclick = async () => { if (await savePushPreset(PU)) fillSaved(); };
+  fillSaved();
+  // arrastar a notificação (ou o grupo) para cima/baixo
+  let drag = null;
+  cvp.onpointerdown = e => { const r = cvp.getBoundingClientRect(), py = (e.clientY - r.top) * H / r.height;
+    let t, b; if (multi()) { const G = pushGroupLayout(PU); t = G.top; b = G.top + G.h; } else { const L = pushLayout(PU); t = L.y; b = L.y + L.h; }
+    if (py < (t - 12) * PT || py > (b + 12) * PT) return; drag = { y0: py, vp0: PU[vpKey()] }; try { cvp.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); };
+  cvp.onpointermove = e => { if (!drag) return; const r = cvp.getBoundingClientRect(), py = (e.clientY - r.top) * H / r.height;
+    PU[vpKey()] = Math.round(clamp(drag.vp0 + (py - drag.y0) / H * 100, 2, 92)); $('#puVp').value = PU[vpKey()]; $('#puVpV').textContent = PU[vpKey()]; paint(); };
+  cvp.onpointerup = cvp.onpointercancel = () => { if (drag) { drag = null; savePU(); } };
+  const blob = async () => { await Promise.all([PU.bgId && loadImg(PU.bgId), PU.iconId && loadImg(PU.iconId), ...PU.list.map(it => it.iconId && loadImg(it.iconId))]);
+    const o = document.createElement('canvas'); o.width = W; o.height = H; drawPush(o.getContext('2d'), PU); return new Promise(r => o.toBlob(r, 'image/png')); };
+  const nome = () => multi() ? 'push-' + slug(PU.header && PU.headerText ? PU.headerText : (PU.list[0]?.title || 'notificacoes')) : 'push-' + slug(PU.title || 'notificacao');
+  $('#puDl').onclick = async () => download(await blob(), nome() + '.png');
+  const guardar = async () => (await addAssets([new File([await blob()], nome() + '.png', { type: 'image/png' })], null))[0];
+  $('#puSave').onclick = guardar;
+  $('#puStory').onclick = async () => { const a = await guardar(); if (a) storyFromAsset(a); };
+  fill();
+}
+
+async function savePushPreset(P) {
+  const def = P.mode === 'varias' ? (P.headerText || (P.list[0] && P.list[0].title) || 'Notificações') : (P.title || 'Push');
+  const name = await askName('Salvar push', def, 'Salvar', 'Fica na lista de pushes salvos, para abrir no Criar push ou inserir numa sequência.');
+  if (!name) return false;
+  const t = Date.now(); await DB.put('presets', { id: uid(), name: name.slice(0, 120), kind: 'push', props: pushProps(P), createdAt: t, updatedAt: t });
+  toast(`Push "${name}" salvo`); return true;
+}
+/* abre o Criar push para montar/editar o push de um story; o fundo é o próprio story */
+async function editPushLayer(l, props) {
+  await saveNow();
+  const st = curStory(), photo = st.mode === 'pronta' ? st.bgImageId : st.mode === 'video' ? st.posterId : samplePhoto(st);
+  busyMsg('Abrindo o push…');
+  try {
+    await Promise.all([photo, ...storyImageIds(st)].filter(Boolean).map(loadImg)); await fontsFor(st, vals());
+    const bgc = document.createElement('canvas'); bgc.width = W; bgc.height = H;
+    drawStory(bgc.getContext('2d'), { ...st, layers: st.layers.filter(x => !l || x.id !== l.id) }, { photoId: samplePhoto(st), vals: vals(), editor: true });
+    const back = PU;
+    PUSH_EDIT = { tplId: E.tpl.id, name: E.tpl.name, si: E.si, layerId: l ? l.id : null, back, bgc };
+    PU = { ...pushDefaults(), ...pushProps(l ? l.p : props), bgId: null, noBg: false };
+    if (l) { const top = l.y / PT - pushHeightPt(PU) / 2, v = Math.round(clamp(top / SCREEN_PT * 100, 2, 92)); PU.vpM = v; PU.vp = v; }
+  } finally { busyMsg(null); }
+  show('push');
+}
+async function applyPushEdit() {
+  const ed = PUSH_EDIT; if (!ed) return;
+  const t = await DB.get('templates', ed.tplId), st = t && t.stories[ed.si];
+  if (!st) { toast('Não achei o story. Abra o modelo de novo.'); cancelPushEdit(); return; }
+  let l = ed.layerId && st.layers.find(x => x.id === ed.layerId);
+  if (!l) { l = { id: uid(), type: 'push', x: W / 2, y: 0, w: W, rot: 0, opacity: 1 }; const pi = st.layers.findIndex(x => x.protected); st.layers.splice(pi >= 0 ? pi : st.layers.length, 0, l); }
+  l.p = pushProps(PU); l.y = Math.round((pushTopPt(PU) + pushHeightPt(PU) / 2) * PT);
+  t.updatedAt = Date.now(); await DB.put('templates', t);
+  PU = ed.back; PUSH_EDIT = null;
+  await openEditor(t.id); E.si = ed.si; E.sel = l.id; renderEditor(); toast(ed.layerId ? 'Push atualizado no story' : 'Push inserido no story');
+}
+async function cancelPushEdit() { const ed = PUSH_EDIT; if (!ed) return; PU = ed.back; PUSH_EDIT = null; await openEditor(ed.tplId); E.si = ed.si; renderEditor(); }
+$('#addPush').onclick = async () => {
+  const ps = await allPresets('push');
+  sheet('Adicionar push', [{ label: 'Montar um push novo', desc: 'Abre o Criar push com este story de fundo.', fn: () => editPushLayer(null, pushDefaults()) },
+    { label: 'Usar o push aberto no Criar push', desc: 'O último que você montou lá.', fn: () => editPushLayer(null, PU) },
+    ...ps.map(p => ({ label: esc(p.name), desc: 'Push salvo', fn: () => editPushLayer(null, p.props) }))],
+    'Depois de escolher, você ainda pode mudar os textos antes de inserir.');
+};
+
 /* ---------------- gerar ---------------- */
 const G = { tplId: null, nome: '', link: '', photoId: null, adj: {}, files: null, extra: null, skip: new Set() };
 const gOnly = () => new Set(G.tpl.stories.filter(s => !G.skip.has(s.id)).map(s => s.id));
@@ -2677,8 +3383,10 @@ async function renderGerar() {
     + (loose.length ? (fs.length ? `<optgroup label="Sem pasta">${loose.map(opt).join('')}</optgroup>` : loose.map(opt).join('')) : '');
   $('#gNome').value = G.nome; $('#gLink').value = G.link;
   $('#gFotoInfo').textContent = 'Opcional. Cada story abaixo tem o seu botão de foto. Aqui você escolhe várias de uma vez: uma por story, na ordem.';
-  G.tpl = list.find(t => t.id === G.tplId);
-  renderPreviews(); renderOuts();
+  // trabalha numa cópia: mexer na legenda aqui vale só para estas imagens; o modelo salvo não muda
+  const src = list.find(t => t.id === G.tplId); G.src = src;
+  if (!G.tpl || G.tpl.id !== src.id || (!G.edited && G.tplAt !== src.updatedAt)) { G.tpl = JSON.parse(JSON.stringify(src)); G.tplAt = src.updatedAt; G.edited = false; }
+  renderPreviews(); renderOuts(); updEditBar();
 }
 /* foto de cada story: a escolhida para ele, a geral, ou a foto que o story já tem no modelo */
 function gPhoto(st) { return adjFor(st).photoId || G.photoId || st.sampleImageId || G.tpl.sampleImageId || null; }
@@ -2694,13 +3402,14 @@ function renderPreviews() {
   const box = $('#gPreviews'); box.innerHTML = '';
   G.tpl.stories.forEach((st, i) => {
     const a = adjFor(st), card = document.createElement('div'); card.className = 'pv';
-    const isFoto = st.mode !== 'pronta', slots = st.layers.filter(l => l.type === 'frame' && l.slot);
+    const isFoto = st.mode !== 'pronta' && st.mode !== 'video', slots = st.layers.filter(l => l.type === 'frame' && l.slot), texts = st.layers.filter(l => l.type === 'text');
     if (G.skip.has(st.id)) card.classList.add('off');
-    card.innerHTML = `<div class="t"><label><input type="checkbox" data-inc ${G.skip.has(st.id) ? '' : 'checked'}> Story ${i + 1}</label><span class="tag">${isFoto ? 'Foto' : 'Imagem fixa'}</span></div>
+    card.innerHTML = `<div class="t"><label><input type="checkbox" data-inc ${G.skip.has(st.id) ? '' : 'checked'}> Story ${i + 1}</label><span class="tag">${isFoto ? 'Foto' : st.mode === 'video' ? '🎬 Vídeo' + (st.videoText ? ' + texto' : ' intacto') : 'Imagem fixa'}</span></div>
       ${isFoto ? `<label class="btn sm ${a.photoId ? '' : 'primary'} filebtn full">📷 ${a.photoId ? 'Trocar' : 'Escolher'} foto deste story<input type="file" accept="image/*,video/*" data-bg></label>` : ''}
       <canvas width="540" height="960"></canvas>
       ${isFoto ? `<label class="field"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="${a.zoom}" data-zoom></label>
       <button class="btn sm" data-a="c">Centralizar foto</button>` : ''}
+      ${texts.length ? `<div class="gtexts">${texts.map(l => `<button class="btn sm" data-t="${l.id}">✎ ${esc(((l.text || '').split('\n')[0] || 'Legenda').slice(0, 28))}</button>`).join('')}</div>` : ''}
       ${slots.map(l => `<div class="field slot"><span>${esc(l.label || 'Quadro')}</span>
         <div class="grid2"><label class="btn sm filebtn">✨ Trocar foto<input type="file" accept="image/*,video/*" data-f="${l.id}"></label><button class="btn sm" data-e="${l.id}">Ajustar</button></div>
         <button class="btn sm ghost" data-r="${l.id}">Voltar à foto do modelo</button>
@@ -2719,6 +3428,24 @@ function renderPreviews() {
       card.querySelector(`[data-z="${l.id}"]`).oninput = e => { const fr = frOf(l); if (fr.zoom == null) Object.assign(fr, { ...(l.fit || DEF_FIT) });
         fr.zoom = +e.target.value; clampFit(img(frameImgId(l, fo())), l, fr); stale(); drawPreview(c, st); };
     });
+    // legendas: editar como no Instagram (toque duplo ou botão ✎) e arrastar para mudar de lugar
+    const editText = l => openIgEditor(l, { story: () => st, drawOpts: () => ({ photoId: gPhoto(st), adj: a, frames: a.frames, vals: gVals() }),
+      onChange: () => { gEdited(); drawPreview(c, st); }, onClose: () => renderPreviews() });
+    texts.forEach(l => { card.querySelector(`[data-t="${l.id}"]`).onclick = () => editText(l); });
+    let td = null, tap = null;
+    c.addEventListener('pointerdown', e => {
+      const p = toStory(e, c), v = gVals(), pad = 8 * W / c.clientWidth;
+      const l = [...texts].reverse().find(t => { if (t.locked) return false; const q = toLocal(p, t); return Math.abs(q.x) <= t.w / 2 + pad && Math.abs(q.y) <= layerH(t, v) / 2 + pad; });
+      if (!l) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      const now = Date.now(); if (tap && tap.id === l.id && now - tap.t < 380) { tap = null; editText(l); return; }
+      tap = { id: l.id, t: now }; td = { l, p, x: l.x, y: l.y, moved: false }; try { c.setPointerCapture(e.pointerId); } catch (_) {}
+    }, true);
+    c.addEventListener('pointermove', e => { if (!td) return; e.stopImmediatePropagation(); const p = toStory(e, c);
+      if (!td.moved && Math.hypot(p.x - td.p.x, p.y - td.p.y) < 6) return; td.moved = true;
+      td.l.x = Math.round(td.x + p.x - td.p.x); td.l.y = Math.round(td.y + p.y - td.p.y); drawPreview(c, st); }, true);
+    const tup = e => { if (!td) return; e.stopImmediatePropagation(); if (td.moved) { tap = null; gEdited(); } td = null; };
+    c.addEventListener('pointerup', tup, true); c.addEventListener('pointercancel', tup, true);
     // arrastar: dentro de um quadro mexe a foto do quadro; fora, mexe a foto de fundo
     let fd = null;
     c.addEventListener('pointerdown', e => {
@@ -2749,8 +3476,32 @@ function renderPreviews() {
   });
 }
 function stale() { if (G.files) { G.files = null; renderOuts(); } }
+function gEdited() { G.edited = true; stale(); updEditBar(); }
+function updEditBar() { const b = $('#gEditBar'); if (b) b.hidden = !G.edited; }
+/* salvar como modelo novo: opcional, com aviso para não encher a lista de cópias */
+async function gSaveNew() {
+  const fs = await allFolders(), base = G.src ? G.src.name : G.tpl.name;
+  $('#dlT').textContent = 'Salvar como modelo novo';
+  $('#dlBody').innerHTML = `<p class="note"><b>Só salve se esse texto vai ser usado de novo</b> com outras influencers. Mudança pequena (uma palavra, o lugar ou o tamanho da legenda) não precisa: já vale para as imagens que você gerar agora, e o modelo "${esc(base)}" continua igual. Assim a lista de modelos não enche de cópias parecidas.</p>
+    <label class="field"><span>Nome do modelo novo</span><input type="text" id="gnName" value="${esc(base + ' (nova versão)')}"></label>
+    <label class="field"><span>Pasta</span><select id="gnFolder"><option value="">Sem pasta</option>${fs.map(f => `<option value="${f.id}" ${G.src && f.id === G.src.folderId ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>
+    <button class="btn primary" id="gnOk">Salvar modelo novo</button>`;
+  $('#dlModal').hidden = false; const fechar = () => { $('#dlModal').hidden = true; }; $('#dlClose').onclick = fechar;
+  $('#gnOk').onclick = async () => {
+    const nm = $('#gnName').value.trim();
+    if (!nm) { toast('Dê um nome para o modelo novo.'); return; }
+    if (nm.toLowerCase() === base.toLowerCase()) { toast('Use um nome diferente do modelo original.'); return; }
+    const old = G.tpl, n = cloneTpl(old, nm); n.folderId = $('#gnFolder').value || null; delete n.example;
+    // leva junto as fotos e ajustes já escolhidos (os ids dos stories mudam na cópia)
+    const adj = {}, skip = new Set();
+    old.stories.forEach((s0, k) => { const s1 = n.stories[k], a0 = G.adj[s0.id]; if (G.skip.has(s0.id)) skip.add(s1.id);
+      if (a0) { const fr = {}; s0.layers.forEach((l, j) => { if (a0.frames && a0.frames[l.id]) fr[s1.layers[j].id] = a0.frames[l.id]; }); adj[s1.id] = { ...a0, frames: fr }; } });
+    await DB.put('templates', n);
+    Object.assign(G, { tplId: n.id, tpl: null, adj, skip, files: null }); fechar(); await renderGerar(); toast(`"${n.name}" salvo como modelo novo`);
+  };
+}
 function redrawPreviews() { document.querySelectorAll('#gPreviews canvas').forEach((c, i) => drawPreview(c, G.tpl.stories[i])); }
-$('#gTpl').onchange = e => { G.tplId = e.target.value; G.adj = {}; G.files = null; G.skip = new Set(); renderGerar(); };
+$('#gTpl').onchange = e => { G.tplId = e.target.value; G.tpl = null; G.adj = {}; G.files = null; G.skip = new Set(); renderGerar(); };
 $('#gBack').onclick = () => G.tplId && openEditor(G.tplId);
 function updPrep() {
   const n = G.tpl ? gOnly().size : 0, tot = G.tpl ? G.tpl.stories.length : 0;
@@ -2762,12 +3513,14 @@ function updPrep() {
 $('#gNome').oninput = e => { G.nome = e.target.value; stale(); redrawPreviews(); updPrep(); };
 $('#gLink').oninput = e => { G.link = e.target.value.trim(); stale(); redrawPreviews(); };
 $('#gGuide').onchange = redrawPreviews;
+$('#gSaveNew').onclick = gSaveNew;
+$('#gUndoEd').onclick = () => { G.tpl = null; G.edited = false; stale(); renderGerar(); };
 $('#gFoto').onchange = async e => {
   const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
   $('#busy').hidden = false;
   try {
     const ids = []; for (const f of files) ids.push(await saveImageFile(f));
-    const fotoStories = G.tpl.stories.filter(s => s.mode !== 'pronta');
+    const fotoStories = G.tpl.stories.filter(s => s.mode !== 'pronta' && s.mode !== 'video');
     // uma foto por story, na ordem; os stories que sobrarem ficam com a foto que já tinham
     fotoStories.slice(0, ids.length).forEach((s, i) => { const a = adjFor(s); a.ox = a.oy = 0; a.zoom = 1; a.photoId = ids[i]; });
     stale();
@@ -2800,7 +3553,7 @@ async function addOverlaysHere(files) {
       }
       if (full) st.layers.unshift(last); else st.layers.push(last); n++;
     }
-    st.mode = 'foto'; E.sel = last && !last.locked ? last.id : null; changed(); renderEditor(); afterAdd();
+    if (st.mode !== 'video') st.mode = 'foto'; E.sel = last && !last.locked ? last.id : null; changed(); renderEditor(); afterAdd();
     toast(n > 1 ? `${n} prints neste story: cada um anda sozinho` : 'Print adicionado neste story');
   } catch (e) { if (e && e.name !== 'Cancelado') throw e; }
   finally { $('#busy').hidden = true; }
@@ -2825,7 +3578,7 @@ async function addOverlays(files) {
         x: 540, y: 960, w: i.naturalWidth * Math.min(1, W / i.naturalWidth), h: i.naturalHeight * Math.min(1, W / i.naturalWidth), rot: 0, opacity: 1 }; // sem esticar
       const old = st.layers.findIndex(x => x.overlay);
       if (old >= 0) st.layers[old] = layer; else st.layers.unshift(layer);
-      st.mode = 'foto';
+      if (st.mode !== 'video') st.mode = 'foto';
     }
     E.sel = null; changed(); renderEditor();
     toast(files.length > 1 ? `${files.length} prints adicionados` : 'Print adicionado');
@@ -2927,52 +3680,114 @@ async function applyCrop(kind) {
   } finally { $('#busy').hidden = true; }
 }
 
+/* ---------------- vídeo nos stories ---------------- */
+const isVidBlob = b => !!b && /^video\//.test(b.type || '');
+const videoExt = b => /quicktime/.test(b.type) ? 'mov' : /webm/.test(b.type) ? 'webm' : 'mp4';
+const mediaTag = (u, f, cls = '') => isVidBlob(f.blob) ? `<video src="${u}#t=0.1" class="${cls}" muted playsinline controls preload="metadata" aria-label="${esc(f.name)}"></video>` : `<img src="${u}" alt="${esc(f.name)}" class="${cls}">`;
+async function getMediaBlob(id) {
+  if (!id) return null; const r = await DB.get('images', id); if (r && r.blob) return r.blob;
+  if (cloudOK) { try { const b = await cloudGetImg(id); await DB.put('images', { id, blob: b }); markUp(id); return b; } catch (e) {} }
+  return null;
+}
+function videoEl(blob) {
+  const v = document.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(blob); return v;
+}
+const once = (el, ev, ms = 15000) => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('tempo')), ms);
+  el.addEventListener(ev, () => { clearTimeout(t); res(); }, { once: true }); el.addEventListener('error', () => { clearTimeout(t); rej(new Error('vídeo')); }, { once: true }); });
+/* guarda o vídeo inteiro (sem mexer) e tira uma capa para mostrar no editor */
+async function saveVideoFile(file) {
+  const videoId = uid(); await DB.put('images', { id: videoId, blob: file });
+  const out = { videoId, posterId: null, videoName: file.name || 'vídeo', videoMB: Math.round(file.size / 1e5) / 10, videoDur: 0 };
+  const v = videoEl(file); v.muted = true;
+  try {
+    await once(v, 'loadeddata'); out.videoDur = v.duration || 0;
+    v.currentTime = Math.min(0.2, (v.duration || 1) / 2); await once(v, 'seeked');
+    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+    const pb = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92)); out.posterId = uid(); await DB.put('images', { id: out.posterId, blob: pb }); loaded.set(out.posterId, await blobToImage(pb));
+  } catch (e) { console.warn('sem capa do vídeo', e); }
+  finally { URL.revokeObjectURL(v.src); }
+  return out;
+}
+/* regrava o vídeo com as camadas por cima (textos, prints, push), no tempo real do vídeo, com o som */
+async function renderVideoStory(st, blob, o, onProgress) {
+  await Promise.all(storyImageIds(st).map(loadImg)); await fontsFor(st, o.vals);
+  const v = videoEl(blob), c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d');
+  await once(v, 'loadeddata');
+  const fps = 30, stream = c.captureStream(fps);
+  let ac = null, semSom = false;
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); const src = ac.createMediaElementSource(v), dst = ac.createMediaStreamDestination(); src.connect(dst);
+    dst.stream.getAudioTracks().forEach(t => stream.addTrack(t)); } catch (e) { semSom = true; }
+  const mime = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+    .find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+  if (!mime) throw new Error('Este navegador não grava vídeo. Use o modo Intacto ou o Chrome.');
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 16e6, audioBitsPerSecond: 192e3 }), chunks = [];
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  const done = new Promise(r => rec.onstop = r);
+  const frame = () => drawStory(ctx, st, { ...o, videoEl: v, guides: false, showRef: false, editor: false });
+  frame(); rec.start(500);
+  if (ac && ac.state === 'suspended') await ac.resume().catch(() => {});
+  try { await v.play(); } catch (e) { v.muted = true; semSom = true; await v.play(); }
+  await new Promise(res => {
+    const tick = () => { frame(); onProgress && onProgress(`Gravando o vídeo com o texto… ${Math.min(99, Math.round(v.currentTime / (v.duration || 1) * 100))}%`);
+      if (v.ended) return res(); v.requestVideoFrameCallback ? v.requestVideoFrameCallback(tick) : requestAnimationFrame(tick); };
+    v.addEventListener('ended', () => setTimeout(res, 120), { once: true });
+    v.requestVideoFrameCallback ? v.requestVideoFrameCallback(tick) : requestAnimationFrame(tick);
+  });
+  frame(); rec.stop(); await done; stream.getTracks().forEach(t => t.stop()); if (ac) ac.close().catch(() => {}); URL.revokeObjectURL(v.src);
+  if (semSom) toast('O vídeo saiu sem som: este navegador não deixou gravar o áudio.');
+  return new Blob(chunks, { type: mime.split(';')[0] });
+}
 async function generateFiles(tpl, opts) {
   const v = { nome: opts.nome || '', link: opts.link || '' }, out = [], base = opts.base || slug(opts.nome);
   for (let i = 0; i < tpl.stories.length; i++) {
     if (opts.only && !opts.only.has(tpl.stories[i].id)) continue;   // só os stories marcados
-    const st = tpl.stories[i], a = opts.adj?.[st.id] || { zoom: 1, ox: 0, oy: 0 };
+    const st = tpl.stories[i], a = opts.adj?.[st.id] || { zoom: 1, ox: 0, oy: 0 }, num = String(i + 1).padStart(2, '0');
+    if (st.mode === 'video' && !opts.transparent) {   // vídeo: o arquivo original, ou regravado com o que está por cima
+      const vb = await getMediaBlob(st.videoId); if (!vb) throw new Error(`Falta o vídeo do story ${i + 1}`);
+      const blob = st.videoText ? await renderVideoStory(st, vb, { adj: a, frames: a.frames, vals: v }, opts.onProgress) : vb;
+      out.push({ name: `${num}_${base}.${videoExt(blob)}`, blob }); continue;
+    }
     const photoId = opts.sample ? (st.sampleImageId || tpl.sampleImageId) : (a.photoId || opts.photoId || st.sampleImageId || tpl.sampleImageId);
     await Promise.all(storyImageIds(st, [photoId, ...Object.values(a.frames || {}).map(f => f.imageId)]).map(loadImg)); await fontsFor(st, v);
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     drawStory(c.getContext('2d'), st, { photoId, adj: a, frames: a.frames, vals: v, guides: false, showRef: false, editor: false, transparent: !!opts.transparent });
     const blob = await new Promise(r => c.toBlob(r, 'image/png')); c.width = c.height = 1;
-    out.push({ name: `${String(i + 1).padStart(2, '0')}_${base}.png`, blob });
+    out.push({ name: `${num}_${base}.png`, blob });
   }
   return out;
 }
 $('#gPrep').onclick = async () => {
   if (!G.nome.trim()) { toast('Escreva o nome da influencer.'); $('#gNome').focus(); return; }
   if (!gOnly().size) { toast('Marque pelo menos 1 story.'); return; }
-  const sem = G.tpl.stories.findIndex(s => !G.skip.has(s.id) && s.mode !== 'pronta' && !gPhoto(s));
+  const sem = G.tpl.stories.findIndex(s => !G.skip.has(s.id) && s.mode !== 'pronta' && s.mode !== 'video' && !gPhoto(s));
   if (sem >= 0) { toast(`Falta a foto do story ${sem + 1}. Toque em "Escolher foto deste story".`); return; }
   $('#busy').hidden = false;
   try {
-    G.files = await generateFiles(G.tpl, Object.assign({}, G, { only: gOnly() }));
+    G.files = await generateFiles(G.tpl, Object.assign({}, G, { only: gOnly(), onProgress: t => busyMsg(t) }));
     const h = await saveEntry({ kind: 'influencer', templateId: G.tpl.id, templateName: G.tpl.name, nome: G.nome.trim(), link: G.link,
       photoId: G.photoId, adj: JSON.parse(JSON.stringify(G.adj)), extra: G.extra || null }, G.files);
     if (typeof GeradorStories.onExport === 'function') { try { GeradorStories.onExport(h, G.files); } catch (e) { console.error(e); } }
     renderOuts(); toast('Imagens prontas e guardadas em Prontos'); $('#gResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  } catch (e) { console.error(e); toast('Não consegui gerar as imagens. Tente uma foto menor.'); }
-  finally { $('#busy').hidden = true; }
+  } catch (e) { console.error(e); toast(/vídeo/i.test(e.message || '') ? e.message : 'Não consegui gerar as imagens. Tente uma foto menor.'); }
+  finally { busyMsg(null); }
 };
 function canShareFiles(files) { try { return !!(navigator.canShare && navigator.canShare({ files })); } catch (e) { return false; } }
 function renderOuts() {
   const box = $('#gOuts'); box.innerHTML = ''; document.querySelectorAll('#gOuts img').forEach(i => URL.revokeObjectURL(i.src));
   const has = !!G.files; $('#gZip').hidden = !has; $('#gResult').hidden = !has;
   $('#gPrep').textContent = has ? 'Gerar de novo' : 'Gerar e salvar imagens'; updPrep();
-  if (has) $('#gZip').classList.toggle('primary', !canShareFiles(G.files.map(f => new File([f.blob], f.name, { type: 'image/png' }))));
-  const files = has ? G.files.map(f => new File([f.blob], f.name, { type: 'image/png' })) : [];
+  if (has) $('#gZip').classList.toggle('primary', !canShareFiles(G.files.map(f => new File([f.blob], f.name, { type: f.blob.type || 'image/png' }))));
+  const files = has ? G.files.map(f => new File([f.blob], f.name, { type: f.blob.type || 'image/png' })) : [];
   $('#gShare').hidden = !(has && canShareFiles(files));
   if (!has) return;
   G.files.forEach(f => {
     const d = document.createElement('div'); d.className = 'out';
-    d.innerHTML = `<img alt="${esc(f.name)}" src="${URL.createObjectURL(f.blob)}"><span>${esc(f.name)}</span><button class="btn sm">Baixar</button>`;
+    d.innerHTML = `${mediaTag(URL.createObjectURL(f.blob), f)}<span>${esc(f.name)}</span><button class="btn sm">Baixar</button>`;
     d.querySelector('button').onclick = () => download(f.blob, f.name); box.appendChild(d);
   });
 }
 $('#gShare').onclick = async () => {
-  const files = G.files.map(f => new File([f.blob], f.name, { type: 'image/png' }));
+  const files = G.files.map(f => new File([f.blob], f.name, { type: f.blob.type || 'image/png' }));
   try { await navigator.share({ files }); } catch (e) { if (e.name !== 'AbortError') toast('O compartilhamento não abriu. Use Baixar.'); }
 };
 $('#gZip').onclick = () => zipFiles(G.files, `${slug(G.nome)}_stories.zip`);
@@ -2993,19 +3808,19 @@ async function zipFiles(files, name) {
 }
 /* janela com as imagens prontas: compartilhar, baixar tudo ou uma a uma */
 function showFiles(title, files, zipName, transparent, folderId) {
-  const fl = files.map(f => new File([f.blob], f.name, { type: 'image/png' })), urls = [];
+  const fl = files.map(f => new File([f.blob], f.name, { type: f.blob.type || 'image/png' })), urls = [];
   $('#dlT').textContent = title;
   $('#dlBody').innerHTML = `<p class="small muted">Também ficam em <b>Prontos</b>, para baixar de novo depois.</p>
     <button class="btn" id="dlLib">Guardar na biblioteca como imagens</button>
     <div class="grid2">${canShareFiles(fl) ? '<button class="btn primary" id="dlShare">Compartilhar / salvar na galeria</button>' : ''}
     <button class="btn ${canShareFiles(fl) ? '' : 'primary'}" id="dlZip">Baixar tudo (.zip)</button></div>
     <div class="dl-files">${files.map((f, k) => { const u = URL.createObjectURL(f.blob); urls.push(u);
-      return `<div class="out"><img src="${u}" alt="${esc(f.name)}" class="${transparent ? 'tr' : ''}"><button class="btn sm" data-k="${k}">Baixar</button></div>`; }).join('')}</div>`;
+      return `<div class="out">${mediaTag(u, f, transparent ? 'tr' : '')}<button class="btn sm" data-k="${k}">Baixar</button></div>`; }).join('')}</div>`;
   $('#dlModal').hidden = false;
   if ($('#dlShare')) $('#dlShare').onclick = async () => { try { await navigator.share({ files: fl }); } catch (e) { if (e.name !== 'AbortError') toast('O compartilhamento não abriu. Use Baixar.'); } };
   $('#dlZip').onclick = () => zipFiles(files, zipName);
   $('#dlLib').onclick = async () => {
-    const ids = []; for (const f of files) { const id = uid(); await DB.put('images', { id, blob: f.blob }); loaded.set(id, await blobToImage(f.blob)); ids.push({ imageId: id, name: f.name }); }
+    const ids = []; for (const f of files) { if (isVidBlob(f.blob)) continue; const id = uid(); await DB.put('images', { id, blob: f.blob }); loaded.set(id, await blobToImage(f.blob)); ids.push({ imageId: id, name: f.name }); }
     await addAssets(ids, folderId ?? null); $('#dlLib').disabled = true; $('#dlLib').textContent = 'Guardadas na biblioteca';
   };
   $('#dlBody').querySelectorAll('[data-k]').forEach(b => b.onclick = () => download(files[+b.dataset.k].blob, files[+b.dataset.k].name));
@@ -3026,7 +3841,7 @@ function openDownload(tpl) {
     $('#busy').hidden = false;
     try {
       const base = slug(tpl.name) + (transparent ? '_camadas' : '');
-      const files = await generateFiles(tpl, { nome: tpl.previewName || 'Ana', link: '', sample: true, transparent, base, adj: {}, only });
+      const files = await generateFiles(tpl, { nome: tpl.previewName || 'Ana', link: '', sample: true, transparent, base, adj: {}, only, onProgress: t => busyMsg(t) });
       await saveEntry({ kind: transparent ? 'camadas' : 'modelo', templateId: tpl.id, templateName: tpl.name, nome: '' }, files);
       showFiles(transparent ? 'Camadas prontas' : 'Stories prontos', files, base + '.zip', transparent, tpl.folderId || null);
     } catch (e) { console.error(e); toast('Não consegui gerar as imagens.'); }
@@ -3067,18 +3882,19 @@ async function renderHist() {
     const title = h.kind === 'modelo' || h.kind === 'camadas' ? h.templateName : h.nome;
     const has = (h.fileIds || []).length > 0;
     r.innerHTML = `<div class="thumbs"></div><div style="min-width:0"><div class="who">${esc(title)}</div>
-      <div class="small muted">${kind}${h.kind === 'influencer' || !h.kind ? ', ' + esc(h.templateName) : ''}. ${h.files.length} ${h.files.length === 1 ? 'imagem' : 'imagens'}</div>
+      <div class="small muted">${kind}${h.kind === 'influencer' || !h.kind ? ', ' + esc(h.templateName) : ''}. ${h.files.length} ${h.files.length === 1 ? 'arquivo' : 'arquivos'}</div>
       <div class="small muted when">${when(h.date)}${h.link ? ', ' + esc(h.link) : ''}</div></div>
       <div class="row">${has ? '<button class="btn sm primary" data-a="v">Ver e baixar</button>' : ''}
       ${(h.kind === 'influencer' || !h.kind) && t ? '<button class="btn sm" data-a="o">Abrir de novo</button>' : ''}
       <button class="btn sm danger" data-a="d">Excluir</button></div>`;
     const th = r.querySelector('.thumbs');
-    if (has) (h.fileIds || []).slice(0, 3).forEach(async f => { const i = document.createElement('img'); i.className = 'th'; i.alt = ''; th.appendChild(i);
-      const rec = await DB.get('images', f.imageId); if (rec) i.src = URL.createObjectURL(rec.blob); });
+    if (has) (h.fileIds || []).slice(0, 3).forEach(async f => { const rec = await DB.get('images', f.imageId); if (!rec) return;
+      const vid = isVidBlob(rec.blob), i = document.createElement(vid ? 'video' : 'img'); i.className = 'th'; if (vid) { i.muted = true; i.playsInline = true; i.preload = 'metadata'; } else i.alt = '';
+      i.src = URL.createObjectURL(rec.blob) + (vid ? '#t=0.1' : ''); th.appendChild(i); });
     else if (t) { const st = t.stories[0], a = h.adj?.[st.id], c = document.createElement('canvas'); th.appendChild(c); c.width = 216; c.height = 384;
       const dr = () => { const x = c.getContext('2d'); x.setTransform(216 / W, 0, 0, 384 / H, 0, 0); drawStory(x, st, { photoId: a?.photoId || h.photoId, adj: a, vals: { nome: h.nome, link: h.link }, redraw: dr }); }; dr(); }
     if (r.querySelector('[data-a=v]')) r.querySelector('[data-a=v]').onclick = async () => showFiles(title, await entryFiles(h), `${slug(title)}_stories.zip`, h.kind === 'camadas');
-    if (r.querySelector('[data-a=o]')) r.querySelector('[data-a=o]').onclick = () => { Object.assign(G, { tplId: h.templateId, nome: h.nome, link: h.link || '', photoId: h.photoId, adj: JSON.parse(JSON.stringify(h.adj || {})), files: null, extra: h.extra, skip: new Set() }); show('gerar'); };
+    if (r.querySelector('[data-a=o]')) r.querySelector('[data-a=o]').onclick = () => { Object.assign(G, { tpl: null, tplId: h.templateId, nome: h.nome, link: h.link || '', photoId: h.photoId, adj: JSON.parse(JSON.stringify(h.adj || {})), files: null, extra: h.extra, skip: new Set() }); show('gerar'); };
     r.querySelector('[data-a=d]').onclick = async () => {
       if (!await ask(`Excluir "${title}" de Prontos?`)) return;
       for (const f of h.fileIds || []) await DB.del('images', f.imageId).catch(() => {});
@@ -3092,7 +3908,7 @@ async function renderHist() {
 const blobToDataURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
 /* empacota modelos + imagens num arquivo .json (backup, enviar para alguém, modelos da equipe) */
 async function packTemplates(tpls, extra) {
-  const ids = new Set(); tpls.forEach(t => { t.sampleImageId && ids.add(t.sampleImageId); t.stories.forEach(s => { storyImageIds(s).forEach(i => ids.add(i)); s.refImageId && ids.add(s.refImageId); s.sampleImageId && ids.add(s.sampleImageId); }); });
+  const ids = new Set(); tpls.forEach(t => { t.sampleImageId && ids.add(t.sampleImageId); t.stories.forEach(s => { storyImageIds(s).forEach(i => ids.add(i)); s.refImageId && ids.add(s.refImageId); s.sampleImageId && ids.add(s.sampleImageId); s.videoId && ids.add(s.videoId); }); });
   const images = {}; for (const id of ids) { const r = await DB.get('images', id); if (r) images[id] = await blobToDataURL(r.blob); }
   return { app: 'gerador-stories', version: 1, exportedAt: new Date().toISOString(), templates: tpls, images, ...(extra || {}) };
 }
@@ -3170,13 +3986,13 @@ async function cloudPutImg(id, blob) {
   for (let n = 0; n < total; n++) await cloudReq('imgput', { id, n, total, type: blob.type || 'image/png' }, { method: 'POST', body: blob.slice(n * PART, (n + 1) * PART) });
 }
 const tplImageIds = t => { const ids = new Set(); t.sampleImageId && ids.add(t.sampleImageId);
-  t.stories.forEach(s => { storyImageIds(s).forEach(i => ids.add(i)); s.refImageId && ids.add(s.refImageId); s.sampleImageId && ids.add(s.sampleImageId); }); return [...ids]; };
+  t.stories.forEach(s => { storyImageIds(s).forEach(i => ids.add(i)); s.refImageId && ids.add(s.refImageId); s.sampleImageId && ids.add(s.sampleImageId); s.videoId && ids.add(s.videoId); }); return [...ids]; };
 /* imagens já enviadas (cada imagem tem id próprio e nunca muda, então basta enviar uma vez) */
 const upSet = (() => { try { return new Set(JSON.parse(localStorage.getItem('gs-up') || '[]')); } catch (e) { return new Set(); } })();
 function markUp(id) { upSet.add(id); try { localStorage.setItem('gs-up', JSON.stringify([...upSet])); } catch (e) {} }
 /* fila de envio: todo projeto, pasta e imagem salvos vão para a nuvem sozinhos */
 const SYNC = { pend: new Set(), t: null, running: false, err: false };
-function queuePush(store, id) { if (!cloudOK) return; SYNC.pend.add(store + '|' + id); showCloud(); clearTimeout(SYNC.t); SYNC.t = setTimeout(runPush, 1200); }
+function queuePush(store, id) { if (!cloudOK || CLOUD_SEM.has(store)) return; SYNC.pend.add(store + '|' + id); showCloud(); clearTimeout(SYNC.t); SYNC.t = setTimeout(runPush, 1200); }
 async function runPush() {
   if (SYNC.running) return; SYNC.running = true; SYNC.err = false;
   try {
@@ -3188,7 +4004,7 @@ async function runPush() {
   } finally { SYNC.running = false; showCloud(); if (SYNC.err && SYNC.err !== 'senha') { clearTimeout(SYNC.t); SYNC.t = setTimeout(runPush, 15000); } }
 }
 async function pushItem(store, v) {
-  const imgs = store === 'templates' ? tplImageIds(v) : store === 'assets' ? [v.imageId] : [];
+  const imgs = store === 'templates' ? tplImageIds(v) : store === 'assets' ? [v.imageId] : store === 'presets' && v.kind === 'push' ? pushIconIds(v.props || {}) : [];
   for (const id of imgs) {
     if (!id || upSet.has(id)) continue;
     if (!(await cloudHasImg(id))) { const r = await DB.get('images', id); if (r) await cloudPutImg(id, r.blob); }
@@ -3205,7 +4021,7 @@ async function pushItem(store, v) {
   if (!r.ok) { const e = new Error('http ' + r.status); e.status = r.status; throw e; }
 }
 async function cloudDelete(store, id) {
-  if (!cloudOK) return;
+  if (!cloudOK || CLOUD_SEM.has(store)) return;
   SYNC.pend.delete(store + '|' + id);
   try { await cloudReq('del', { id, c: COLS[store].c }, { method: 'POST' }); } catch (e) { console.error(e); toast('Não consegui excluir na nuvem. Confira a internet.'); }
 }
@@ -3219,6 +4035,8 @@ async function cloudSync() {
     cloudOK = true; lastSync = Date.now();
     const open = current === 'editor' && E.tpl ? E.tpl.id : null;
     for (const [store, k] of Object.entries(COLS)) {
+      if (!Array.isArray(d[k.list])) { CLOUD_SEM.add(store); continue; }   // servidor antigo: não envia para não travar a fila
+      CLOUD_SEM.delete(store);
       const remote = d[k.list] || [], del = new Set(d[k.del] || []), local = await DB.all(store);
       for (const l of local) if (del.has(l.id) && l.id !== open) await DB.del(store, l.id, true);
       for (const t of remote) { const l = local.find(x => x.id === t.id);
@@ -3266,6 +4084,31 @@ async function seedExample() {
   await DB.put('templates', t);
   try { localStorage.setItem('gs-seeded', '1'); } catch (e) {}
 }
+// segundo exemplo (push dentro da sequência + enquete): entra uma vez por aparelho, não vai para a equipe
+async function seedExamplePush() {
+  let seeded = false; try { seeded = localStorage.getItem('gs-seeded-push') === '1'; } catch (e) {}
+  if (seeded) return;
+  try { localStorage.setItem('gs-seeded-push', '1'); } catch (e) {}
+  const c = document.createElement('canvas'); c.width = 900; c.height = 1600; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 900, 1600); g.addColorStop(0, '#f0b27a'); g.addColorStop(0.55, '#c0587e'); g.addColorStop(1, '#2c2140'); x.fillStyle = g; x.fillRect(0, 0, 900, 1600);
+  x.fillStyle = 'rgba(255,255,255,.22)'; x.beginPath(); x.arc(450, 640, 200, 0, 7); x.fill(); x.beginPath(); x.ellipse(450, 1260, 370, 410, 0, 0, 7); x.fill();
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9)), sampleId = uid();
+  await DB.put('images', { id: sampleId, blob });
+  const t = newTemplate('Exemplo · Push + enquete'); t.sampleImageId = sampleId; t.previewName = 'Ana'; t.example = true;
+  t.stories = [newStory(), newStory(), newStory()];
+  const P1 = { ...pushDefaults(), mode: 'uma', title: 'Mensagens', time: 'agora', message: '{nome}, chegou uma novidade pra você 👀', vp: 20 };
+  const P2 = { ...pushDefaults(), mode: 'varias', vpM: 21, list: [
+    { title: 'Lembrete', time: 'agora', message: 'Abrir o link dos stories da {nome}', badge: '', iconId: null, stack: 0 },
+    { title: 'Mensagens', time: 'há 2m', message: 'Já viu o que ela mostrou? 😍', badge: '2', iconId: null, stack: 1 },
+    { title: 'Calendário', time: 'há 1h', message: 'Hoje: dia de novidade', badge: '', iconId: null, stack: 0 }] };
+  const pl = P => ({ id: uid(), type: 'push', x: W / 2, y: Math.round((pushTopPt(P) + pushHeightPt(P) / 2) * PT), w: W, rot: 0, opacity: 1, p: pushProps(P) });
+  t.stories[0].layers.unshift(pl(P1));
+  t.stories[0].layers.push(textLayer({ text: 'Olha o que acabou de chegar 👀', y: 1250, size: 60 }));
+  t.stories[1].layers.unshift(pl(P2));
+  t.stories[1].layers.push(textLayer({ text: 'Eu também fiquei assim', bg: 'pill', bgColor: '#ffffff', color: '#6d1233', font: 'Poppins', weight: 600, size: 56, y: 1300 }));
+  t.stories[2].layers.push(textLayer({ text: 'E aí, vocês querem ver?', y: 900, size: 60 }), Object.assign(pollLayer(), { question: 'Mostro tudo amanhã?', options: ['Sim!', 'Quero agora'], y: 1180 }));
+  await DB.put('templates', t);
+}
 
 /* ---------------- API para integrar com outro app ---------------- */
 window.GeradorStories = {
@@ -3289,14 +4132,23 @@ window.GeradorStories = {
 };
 
 window.addEventListener('error', e => { console.error(e.error || e.message); toast('Algo deu errado. Recarregue a página e tente de novo.'); });
-window.addEventListener('unhandledrejection', e => { if (e.reason && e.reason.name === 'Cancelado') { e.preventDefault(); return; } console.error(e.reason); toast('Algo deu errado. Recarregue a página e tente de novo.'); });
+window.addEventListener('unhandledrejection', e => { if (e.reason && (e.reason.name === 'Cancelado' || e.reason.avisado)) { e.preventDefault(); return; } console.error(e.reason); toast('Algo deu errado. Recarregue a página e tente de novo.'); });
 function openHelp() { $('#help').hidden = false; $('.help-box').scrollTop = 0; $('#helpOk').focus({ preventScroll: true }); }
 $('#btnHelp').onclick = openHelp; $('#btnHelp2').onclick = openHelp;
+/* tema escuro / claro / automático */
+const THEMES = [['dark', '☾', 'Escuro'], ['light', '☀', 'Claro'], ['auto', '◐', 'Automático']];
+function paintThemeBtns() { const t = document.documentElement.dataset.theme || 'dark', k = THEMES.find(x => x[0] === t) || THEMES[0];
+  document.querySelectorAll('[data-theme-btn]').forEach(b => { b.innerHTML = `<span aria-hidden="true">${k[1]}</span><span class="tl"> ${k[2]}</span>`; b.title = 'Tema: ' + k[2] + ' (toque para trocar)'; });
+  const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.querySelector('meta[name=theme-color]').content = dark ? '#0a0a0c' : '#f4f2ed'; }
+document.querySelectorAll('[data-theme-btn]').forEach(b => b.onclick = () => { const t = document.documentElement.dataset.theme || 'dark', i = THEMES.findIndex(x => x[0] === t);
+  const n = THEMES[(i + 1) % THEMES.length][0]; document.documentElement.dataset.theme = n; try { localStorage.setItem('gs-theme', n); } catch (e) {} paintThemeBtns(); toast('Tema: ' + THEMES.find(x => x[0] === n)[2]); });
+paintThemeBtns();
 $('#helpOk').onclick = () => { $('#help').hidden = true; try { localStorage.setItem('gs-help', '1'); } catch (e) {} };
 $('#help').onclick = e => { if (e.target.id === 'help') $('#helpOk').click(); };
 (async () => { await DB.open(); show('modelos');
   // a nuvem sincroniza por trás; a tela não espera a internet. O exemplo só nasce se não houver nada nem na nuvem.
-  cloudSync().then(async () => { await seedExample(); renderTplList(); });
+  cloudSync().then(async () => { await seedExample(); await seedExamplePush(); renderTplList(); });
   let seen = false; try { seen = localStorage.getItem('gs-help') === '1'; } catch (e) {} if (!seen) openHelp(); document.fonts && document.fonts.ready.then(() => current === 'editor' && draw()); })();
 </script>
 </body>
