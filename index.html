@@ -620,7 +620,7 @@ body.igopen{overflow:hidden}
     <div class="hero" style="gap:8px"><h1>Criar push</h1><p>Monte uma notificação no estilo do iPhone, com o seu texto, e use nos stories.</p></div>
     <div class="pushwrap">
       <div class="pushstage"><canvas id="pushCv" width="1080" height="1920" aria-label="Prévia da notificação"></canvas>
-        <p class="small muted">Arraste as notificações para cima ou para baixo.</p></div>
+        <p class="small muted">Arraste as notificações para cima ou para baixo.</p><p class="small muted" style="opacity:.7">Versão 17/12 · desfoque novo</p></div>
       <div class="panel pushpanel">
         <div class="seg" id="puMode" role="group" aria-label="Tipo"><button data-mode="uma" aria-pressed="true">Uma notificação</button><button data-mode="varias" aria-pressed="false">Várias notificações</button></div>
         <section class="sec"><h4>Fundo</h4>
@@ -3055,7 +3055,7 @@ function pushBlur(src, X, Y, BW, BH, sigma) {
 // placa de vidro: fundo desfocado + cinza por cima + borda clara (em pixels do story)
 function pushGlass(ctx, P, bgc, X, Y, BW, BH, RR, a = {}) {
   const tint = `rgba(25,25,30,${(0.35 + P.gray / 100 * 0.45) * (a.fade || 1)})`;
-  const glass = bgc && P.blur > 0 ? pushBlur(bgc, X, Y, BW, BH, P.blur * 2.2) : null;
+  const glass = bgc && P.blur > 0 ? pushBlur(bgc, X, Y, BW, BH, 10 + P.blur * 1.6) : null;
   ctx.save(); ctx.shadowColor = `rgba(0,0,0,${a.shadow ?? .22})`; ctx.shadowBlur = 10 * PT; ctx.shadowOffsetY = 2 * PT;
   rrect(ctx, X, Y, BW, BH, RR); ctx.fillStyle = bgc ? '#000' : tint; ctx.fill(); ctx.restore();
   ctx.save(); rrect(ctx, X, Y, BW, BH, RR); ctx.clip();
