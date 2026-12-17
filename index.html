@@ -654,6 +654,8 @@ body.igopen{overflow:hidden}
         <section class="sec pu-fundo"><h4>Fundo</h4>
           <div class="row"><label class="btn sm filebtn">Enviar foto de fundo<input type="file" id="puBg" accept="image/*,video/*"></label>
             <button class="btn sm" id="puBgDef">Fundo padrão</button></div>
+          <div class="seg" id="puBgFit" role="group" aria-label="Encaixe da foto" hidden><button data-f="inteira" aria-pressed="true">Imagem inteira</button><button data-f="preencher" aria-pressed="false">Preencher a tela</button></div>
+          <p class="small muted" id="puBgFitTip" hidden>Imagem inteira: aparece toda, e o que sobra fica com ela mesma desfocada. Preencher: ocupa a tela toda e corta as bordas.</p>
           <label class="check"><input type="checkbox" id="puNoBg"> Só a notificação (fundo transparente)</label>
           <p class="small muted">Sem fundo, a notificação vira uma camada para colocar por cima da foto de cada influencer.</p></section>
         <section class="sec pu-varias" hidden><h4>Central de Notificações</h4>
@@ -3082,10 +3084,21 @@ let pushBgCache = { key: '', c: null };
 function pushBgCanvas(P, o) {
   if (PUSH_EDIT && P === PU && PUSH_EDIT.bgc) return PUSH_EDIT.bgc;   // fundo = o próprio story (foto, prints e textos)
   if (P.noBg) return null;
-  const bg = P.bgId ? img(P.bgId, o.redraw) : null, key = (P.bgId || '-') + (bg ? '1' : '0');
+  const bg = P.bgId ? img(P.bgId, o.redraw) : null, fit = P.bgFit === 'preencher' ? 'p' : 'i', key = (P.bgId || '-') + (bg ? '1' : '0') + fit;
   if (pushBgCache.key === key) return pushBgCache.c;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-  if (bg) { const r = coverRect(bg, null); drawImg(g, bg, r.x, r.y, r.w, r.h, {}); } else pushDefaultBg(g);
+  if (bg) {
+    const r = coverRect(bg, null);
+    if (fit === 'p' || Math.abs(r.w - W) + Math.abs(r.h - H) < 4) drawImg(g, bg, r.x, r.y, r.w, r.h, {});
+    else {   // imagem inteira: a foto toda no meio e, atrás, ela mesma ampliada e desfocada (como o Instagram faz)
+      const t = document.createElement('canvas'); t.width = 36; t.height = 64; const tg = t.getContext('2d');
+      tg.drawImage(bg, r.x * 36 / W, r.y * 64 / H, r.w * 36 / W, r.h * 64 / H);
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(t, -40, -70, W + 80, H + 140);
+      g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, W, H);
+      const s = Math.min(W / bg.naturalWidth, H / bg.naturalHeight), dw = bg.naturalWidth * s, dh = bg.naturalHeight * s;
+      drawImg(g, bg, (W - dw) / 2, (H - dh) / 2, dw, dh, {});
+    }
+  } else pushDefaultBg(g);
   pushBgCache = { key, c }; return c;
 }
 /* desfoque de verdade (gaussiano, 3 passadas de média) do pedaço do fundo atrás da placa, com cor um pouco mais viva
@@ -3242,7 +3255,9 @@ function renderPush() {
     $('#puVp').value = PU[vpKey()]; $('#puVpV').textContent = PU[vpKey()];
     val('#puHeadText', 'headerText'); val('#puGap', 'gapPt', '#puGapV');
     $('#puHead').checked = PU.header; $('#puClose').checked = PU.closeBtn; $('#puRecent').value = String(PU.recent ?? 1); $('#puRecent').disabled = !PU.header;
-    $('#puNoBg').checked = PU.noBg; $('#puBold').setAttribute('aria-pressed', String(PU.bold));
+    $('#puNoBg').checked = PU.noBg; $('#puBgFit').hidden = $('#puBgFitTip').hidden = !PU.bgId;
+    document.querySelectorAll('#puBgFit button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === (PU.bgFit === 'preencher' ? 'preencher' : 'inteira'))));
+    $('#puBold').setAttribute('aria-pressed', String(PU.bold));
     document.querySelectorAll('#puMode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === (multi() ? 'varias' : 'uma'))));
     document.querySelectorAll('.pushpanel .pu-uma').forEach(e => e.hidden = multi());
     document.querySelectorAll('.pushpanel .pu-varias').forEach(e => e.hidden = !multi());
@@ -3300,6 +3315,7 @@ function renderPush() {
   $('#puNoBg').onchange = e => set('noBg', e.target.checked);
   $('#puBold').onclick = () => { set('bold', !PU.bold); $('#puBold').setAttribute('aria-pressed', String(PU.bold)); };
   $('#puBg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; PU.noBg = false; set('bgId', await saveImageFile(f)); fill(); };
+  document.querySelectorAll('#puBgFit button').forEach(b => b.onclick = () => { set('bgFit', b.dataset.f); fill(); });
   $('#puBgDef').onclick = () => { PU.noBg = false; set('bgId', null); fill(); };
   $('#puIcon').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; set('iconId', await saveImageFile(f)); fill(); };
   $('#puIconDef').onclick = () => { set('iconId', null); fill(); };
