@@ -108,7 +108,7 @@ main{margin-left:var(--rail);padding:34px clamp(16px,4vw,48px) 80px;max-width:ca
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .field>span{font-size:.85rem;font-weight:600;color:var(--muted)}
-input[type=text],input[type=url],input[type=tel],input[type=number],input[type=search],select,textarea{width:100%;font:16px var(--f-body);color:var(--fg);background:var(--surface);
+input[type=text],input[type=url],input[type=tel],input[type=password],input[type=number],input[type=search],select,textarea{width:100%;font:16px var(--f-body);color:var(--fg);background:var(--surface);
   border:1px solid var(--field-line);border-radius:12px;padding:11px 14px;min-height:46px}
 input[type=search]{padding-left:40px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23888' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E") no-repeat 14px 50%}
 textarea{min-height:90px;resize:vertical}
@@ -320,6 +320,9 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .pickgrid button{border:1px solid var(--line);background:repeating-conic-gradient(var(--surface-2) 0 25%,var(--surface) 0 50%) 0 0/14px 14px;border-radius:10px;padding:0;cursor:pointer;overflow:hidden;aspect-ratio:3/4}
 .pickgrid button:hover{border-color:var(--fg)}
 .pickgrid img{width:100%;height:100%;object-fit:contain;display:block}
+.pickgrid button{position:relative}
+.pickgrid button.used img{opacity:.45}
+.usedb{position:absolute;left:6px;top:6px;background:#f5b700;color:#1a1300;font:700 11px var(--f-body);padding:3px 7px;border-radius:999px;pointer-events:none}
 
 /* ---------- editor ---------- */
 .ed-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -576,22 +579,55 @@ body.puopen{overflow:hidden}
 .ig-colors button{flex:none;width:30px;height:30px;border-radius:50%;border:2.5px solid #fff;cursor:pointer}
 .ig-colors button[aria-pressed="true"]{outline:3px solid #fff;outline-offset:2px}
 body.igopen{overflow:hidden}
+
+/* ---------- influenciadoras, recentes, configurações, menu ☰ ---------- */
+.menubtn{display:none}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55}
+.homelinks{display:flex;flex-wrap:wrap;gap:10px}.homelinks .btn svg{width:20px;height:20px}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.icard{display:flex;gap:14px;align-items:center;text-align:left;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;font:inherit}
+.icard:hover{border-color:var(--fg)}
+.icard .tx{display:flex;flex-direction:column;gap:3px;min-width:0}.icard .tx b{font-size:1.05rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icard .tx span{font-size:.85rem;color:var(--muted)}
+.av{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font:800 1rem var(--f-body)}
+.av.big{width:64px;height:64px;font-size:1.3rem}
+.inhead{display:flex;align-items:center;gap:14px}.inhead .tx{flex:1;min-width:0}.inhead h1{margin:0;overflow-wrap:anywhere}
+.cfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:start}
+.cfg .panel{display:flex;flex-direction:column;gap:10px}
+.usetag{display:inline-block;font-size:.75rem;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.usetag.new{background:var(--accent-soft);color:var(--accent-ink)}
+.inflchip{justify-content:flex-start;width:100%;margin:2px 0 4px}
+#gInInfo.warn{color:var(--fg);background:#f5b70026;border-radius:10px;padding:8px 10px}
+#gInInfo a{color:inherit;font-weight:600}
+@media (max-width:820px){
+  .menubtn{display:inline-flex}
+  body.menuopen .rail{display:flex;width:min(290px,84vw);z-index:60;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,.35);
+    padding-top:calc(18px + env(safe-area-inset-top,0px))}
+  body.menuopen{overflow:hidden}
+  .inhead .av.big{width:52px;height:52px}
+  .topbar .themebtn{display:none}
+  .topbar{gap:6px}.topbar .brand{font-size:1.2rem}
+}
 </style>
 </head>
 <body>
+<div class="scrim" id="scrim" hidden></div>
 <aside class="rail" aria-label="Menu">
   <a class="brand" href="#" data-go="modelos"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Estúdio de Stories</a>
   <button class="btn primary newbtn" data-new><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Criar</button>
   <nav class="navl tabs" aria-label="Seções">
     <button data-view="modelos" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>Início</button>
+    <button data-view="recentes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Recentes</button>
+    <button data-view="influ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.7-3.2 2.8-5 5.5-5s4.8 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.4.2 4 1.8 4.5 4.8"/></svg>Influenciadoras</button>
     <button data-view="biblioteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="16" rx="1.5"/><path d="m17.5 5.5 3 14"/></svg>Biblioteca</button>
     <button data-view="gerar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 17c.8-2 2-3 3.5-3s2.7 1 3.5 3"/></svg>Gerar</button>
     <button data-view="push"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><rect x="8" y="6" width="8" height="4" rx="1.2"/></svg>Criar push</button>
     <button data-view="historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v6h16v-6"/><path d="M12 3v11"/><path d="m8 10 4 4 4-4"/></svg>Prontos</button>
+    <button data-view="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configurações</button>
   </nav>
   <div class="foot"><p class="cloudpill" id="cloudPill"></p><div class="row"><button class="btn sm ghost" id="btnHelp">Como usar</button><button class="btn sm ghost themebtn" data-theme-btn aria-label="Trocar tema"></button></div></div>
 </aside>
-<header class="topbar"><a class="brand" href="#" data-go="modelos"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Estúdio</a>
+<header class="topbar"><button class="btn sm ghost icon menubtn" id="btnMenu" aria-label="Abrir menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="brand" href="#" data-go="modelos"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Estúdio</a>
   <button class="btn sm ghost themebtn" data-theme-btn aria-label="Trocar tema"></button><button class="btn sm ghost" id="btnHelp2">Como usar</button><button class="btn sm primary" data-new><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Criar</button></header>
 
 <main>
@@ -608,10 +644,43 @@ body.igopen{overflow:hidden}
       <button class="create" data-go="push"><span class="shape pushshape" aria-hidden="true"><i></i></span><b>Criar push</b><span>Notificação igual à do iPhone.</span></button>
       <label class="create filebtn"><span class="shape img" aria-hidden="true"><i></i></span><b>Enviar imagens</b><span>Prints e fotos para a biblioteca.</span><input type="file" id="homeUp" accept="image/*,video/*" multiple></label>
     </div>
+    <div class="homelinks"><button class="btn" data-go="recentes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Continuar de onde parou</button><button class="btn" data-go="influ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.7-3.2 2.8-5 5.5-5s4.8 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.4.2 4 1.8 4.5 4.8"/></svg>Influenciadoras</button></div>
+  </section>
+
+  <!-- RECENTES -->
+  <section id="v-recentes" class="view" hidden>
+    <div class="hero" style="gap:8px"><h1>Recentes</h1></div>
     <div class="shead"><h2>Continuar de onde parou</h2><button class="btn sm" data-go="biblioteca">Ver tudo</button></div>
     <div class="grid g-home" id="homeRecent"></div>
     <div class="shead" id="recentHead" hidden><h2>Prontos recentes</h2><button class="btn sm" id="seeAll">Ver todos</button></div>
     <div class="recent" id="recent"></div>
+  </section>
+
+  <!-- INFLUENCIADORAS -->
+  <section id="v-influ" class="view" hidden>
+    <div id="inList" class="view"></div>
+    <div id="inDetail" class="view" hidden></div>
+  </section>
+
+  <!-- CONFIGURAÇÕES -->
+  <section id="v-config" class="view" hidden>
+    <div class="hero" style="gap:8px"><h1>Configurações</h1></div>
+    <div class="cfg">
+      <div class="panel"><span class="label">Aparência</span><div class="seg" id="cfgTheme"><button data-t="light">Claro</button><button data-t="dark">Escuro</button><button data-t="auto">Automático</button></div></div>
+      <div class="panel"><span class="label">Equipe</span><p class="small" id="cfgCloud"></p>
+        <div class="row"><button class="btn sm" id="cfgSync">Sincronizar agora</button></div>
+        <label class="field"><span>Senha da equipe</span><input type="password" id="cfgKey" autocomplete="off" placeholder="Só se o app pedir"></label>
+        <button class="btn sm" id="cfgKeyOk">Salvar senha</button></div>
+      <div class="panel"><span class="label">WhatsApp</span>
+        <label class="field"><span>Mensagem de abertura padrão ({nome} vira o nome dela)</span><textarea id="cfgWa" rows="2"></textarea></label>
+        <label class="check"><input type="checkbox" id="cfgWarn" checked> Avisar quando uma imagem já foi usada com a influenciadora</label></div>
+      <div class="panel"><span class="label">Ajuda</span><div class="row"><button class="btn sm" id="cfgHelp">Como usar</button></div></div>
+      <div class="panel"><span class="label">Cópia de segurança</span>
+        <p class="small muted">Para abrir um projeto que alguém te mandou como arquivo, ou guardar uma cópia de tudo.</p>
+        <div class="row"><button class="btn sm" id="btnBackup">Baixar cópia</button>
+        <label class="btn sm filebtn">Abrir cópia<input type="file" id="inImport" accept=".json,application/json"></label>
+        <label class="btn sm filebtn">Recebi um projeto<input type="file" id="inImport2" accept=".json,application/json"></label></div></div>
+    </div>
   </section>
 
   <!-- BIBLIOTECA -->
@@ -625,16 +694,11 @@ body.igopen{overflow:hidden}
       <div class="libmain">
         <div class="fchips" id="folderChips"></div>
         <div class="libbar"><div class="libtitle"><h2 id="libTitle">Tudo</h2><span class="muted small" id="tplCount"></span></div>
-          <div class="seg" id="libKinds"><button data-k="all" aria-pressed="true">Tudo</button><button data-k="seq" aria-pressed="false">Sequências</button><button data-k="one" aria-pressed="false">Stories</button><button data-k="img" aria-pressed="false">Imagens</button></div></div>
+          <div class="seg" id="libKinds"><button data-k="all" aria-pressed="true">Tudo</button><button data-k="seq" aria-pressed="false">Sequências</button><button data-k="one" aria-pressed="false">Stories</button><button data-k="img" aria-pressed="false">Elementos</button><button data-k="new" aria-pressed="false">Nunca usados</button></div></div>
         <p class="small muted" id="cloudSt"></p>
         <div id="tplCards"></div>
       </div>
     </div>
-    <details class="more"><summary>Cópia de segurança</summary><div class="more-b">
-      <p class="small muted">Para abrir um projeto que alguém te mandou como arquivo, ou guardar uma cópia de tudo.</p>
-      <div class="row"><button class="btn" id="btnBackup">Baixar cópia</button>
-      <label class="btn filebtn">Abrir cópia<input type="file" id="inImport" accept=".json,application/json"></label>
-      <label class="btn filebtn">Recebi um projeto<input type="file" id="inImport2" accept=".json,application/json"></label></div></div></details>
   </section>
 
   <!-- REMOVER FUNDO -->
@@ -755,7 +819,8 @@ body.igopen{overflow:hidden}
       </div>
       <div class="panel">
         <span class="label">2. Influenciadora</span>
-        <label class="field"><span>Nome dela</span><input type="text" id="gNome" placeholder="Ex.: Ana Souza" autocomplete="off"></label>
+        <label class="field"><span>Nome dela</span><input type="text" id="gNome" placeholder="Ex.: Ana Souza" autocomplete="off" list="gInList"></label><datalist id="gInList"></datalist>
+        <p class="small muted" id="gInInfo" hidden></p>
         <label class="field"><span>Link (opcional)</span><input type="url" id="gLink" placeholder="https://..." autocomplete="off"></label>
       </div>
       <div class="panel">
@@ -813,15 +878,17 @@ body.igopen{overflow:hidden}
   </ol>
   <h3>Gerar e enviar</h3>
   <ol>
-    <li>Toque em <b>Gerar</b>, escolha a sequência e escreva o nome dela.</li>
+    <li>Toque em <b>Gerar</b>, escolha a sequência e escreva o nome dela (as que já existem aparecem na lista).</li>
     <li>Coloque a foto de cada story e arraste para enquadrar.</li>
     <li>Toque em <b>Gerar e salvar imagens</b> e depois em <b>Enviar pelo WhatsApp</b>: escreva a legenda de cada story ("posta esse primeiro"…). As legendas e o número dela ficam salvos.</li>
   </ol>
   <h3>Organizar</h3>
   <ol>
     <li>Tudo salva sozinho e vai para a equipe. Excluir também exclui para todos.</li>
-    <li>Ao tocar em <b>Salvar</b>, escolha a pasta da influenciadora (ou crie uma). As fotos de fundo ficam guardadas nela.</li>
-    <li>Na <b>Biblioteca</b> ficam sequências, stories e imagens, em pastas. O botão ⋯ move, renomeia, duplica, baixa ou exclui.</li>
+    <li><b>Influenciadoras</b> (no menu ☰ do celular): cada uma tem as fotos dela, as sequências montadas para ela e tudo o que já foi enviado.</li>
+    <li>No editor, toque em <b>Para qual influenciadora?</b>. Se você colocar uma prova social ou print que já foi usado com ela, o app avisa. Em Gerar, ele avisa também.</li>
+    <li>Na <b>Biblioteca</b> ficam sequências, stories e elementos (provas sociais, prints), em pastas. <b>Nunca usados</b> mostra o que ainda não saiu para ninguém.</li>
+    <li><b>Recentes</b> mostra o que você mexeu por último. <b>Configurações</b> tem tema, senha da equipe, mensagem do WhatsApp e cópia de segurança.</li>
   </ol>
   <p class="small muted">Dica: use o print original do celular. Imagem que passou pelo WhatsApp perde qualidade (mande como documento).</p>
   <div class="row"><button class="btn primary" id="helpOk">Entendi</button></div>
@@ -939,7 +1006,8 @@ const fill = (t, v) => String(t || '').replace(/\{nome\}/gi, v.nome || '{nome}')
 /* ---------------- banco local (IndexedDB, com memória de reserva) ---------------- */
 /* o que vai para a nuvem da equipe: projetos, pastas e imagens da biblioteca */
 const COLS = { templates: { c: 'template', list: 'templates', del: 'deleted' }, folders: { c: 'folder', list: 'folders', del: 'deletedFolders' }, assets: { c: 'asset', list: 'assets', del: 'deletedAssets' },
-  presets: { c: 'preset', list: 'presets', del: 'deletedPresets' } };
+  presets: { c: 'preset', list: 'presets', del: 'deletedPresets' },
+  influs: { c: 'influ', list: 'influs', del: 'deletedInflus' }, envios: { c: 'envio', list: 'envios', del: 'deletedEnvios' } };
 const CLOUD_SEM = new Set();   // coleções que o servidor ainda não conhece (função antiga): ficam só no aparelho
 const DB = {
   db: null, mem: null, _ready: null,
@@ -947,8 +1015,8 @@ const DB = {
   async open() {
     try {
       await new Promise((res, rej) => {
-        const r = indexedDB.open('gerador-stories', 3);
-        r.onupgradeneeded = () => { const d = r.result; for (const s of ['templates', 'images', 'history', 'folders', 'assets', 'presets']) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id' }); };
+        const r = indexedDB.open('gerador-stories', 4);
+        r.onupgradeneeded = () => { const d = r.result; for (const s of ['templates', 'images', 'history', 'folders', 'assets', 'presets', 'influs', 'envios']) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id' }); };
         r.onsuccess = () => {
           this.db = r.result; $('#blockBar').hidden = true;
           // se sair uma versão nova do app em outra aba, esta fecha o banco e recarrega, para não travar a atualização
@@ -960,7 +1028,7 @@ const DB = {
         r.onblocked = () => { $('#blockBar').hidden = false; };
       });
     } catch (e) {
-      this.mem = { templates: new Map(), images: new Map(), history: new Map(), folders: new Map(), assets: new Map(), presets: new Map() };
+      this.mem = { templates: new Map(), images: new Map(), history: new Map(), folders: new Map(), assets: new Map(), presets: new Map(), influs: new Map(), envios: new Map() };
       toast('Armazenamento local indisponível: nada será salvo ao fechar.');
     }
     this._ready();
@@ -1007,8 +1075,15 @@ function img(id, redraw) {
   loadImg(id); return null;
 }
 const isVideo = f => f && (/^video\//.test(f.type) || /\.(mov|mp4|m4v|webm|3gp)$/i.test(f.name || ''));
+async function contentId(blob) {
+  try { if (!crypto.subtle) return null;
+    const h = new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()));
+    return 'h' + [...h.slice(0, 12)].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (e) { return null; }
+}
 async function saveImageFile(file) {
   if (isVideo(file)) file = await pickVideoFrame(file);   // gravação de tela: escolhe o momento e vira imagem (sem som)
+  const cid = await contentId(file);
+  if (cid && (loaded.get(cid) || await DB.get('images', cid))) return cid;   // já temos esta mesma imagem
   let blob = file, i;
   try { i = await blobToImage(file); }
   catch (e) {
@@ -1024,7 +1099,7 @@ async function saveImageFile(file) {
     const png = file.type === 'image/png';
     blob = await new Promise(r => c.toBlob(r, png ? 'image/png' : 'image/jpeg', 0.92));
   }
-  const id = uid();
+  const id = cid || uid();
   await DB.put('images', { id, blob });
   loaded.set(id, blob === file ? i : await blobToImage(blob));
   return id;
@@ -1404,8 +1479,9 @@ function thumb(canvas, st, tpl, extra = {}) {
 let toastT;
 function toast(msg) { let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
   t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2800); }
-function ask(msg, yes = 'Excluir') {
+function ask(msg, yes = 'Excluir', safe) {
   return new Promise(res => { $('#modalMsg').textContent = msg; $('#modalYes').textContent = yes; $('#modal').hidden = false;
+    $('#modalYes').classList.toggle('danger', !safe); $('#modalYes').classList.toggle('primary', !!safe);
     const done = v => { $('#modal').hidden = true; res(v); }; $('#modalYes').onclick = () => done(true); $('#modalNo').onclick = () => done(false); });
 }
 function download(blob, name) {
@@ -1413,16 +1489,19 @@ function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 8000);
 }
 let current = 'modelos';
-const VIEWS = ['modelos', 'biblioteca', 'remover', 'push', 'editor', 'gerar', 'historico'];
+const VIEWS = ['modelos', 'recentes', 'influ', 'config', 'biblioteca', 'remover', 'push', 'editor', 'gerar', 'historico'];
 const REMOVER_PRONTO = false;   // em desenvolvimento: fica trancado até ficar bom
 const rmTrancado = () => { if (REMOVER_PRONTO) return false; toast('Remover fundo está em desenvolvimento. Volta em breve.'); return true; };
 function show(v) {
   if (v === 'remover' && rmTrancado()) return;
   if (PUSH_EDIT) { PU = PUSH_EDIT.back; PUSH_EDIT = null; } closePushOv();
-  current = v; document.body.dataset.view = v; if (v !== 'editor') { setSheet(''); if (typeof endPick === 'function' && E.pick) endPick(); }
+  menu(false); current = v; document.body.dataset.view = v; if (v !== 'editor') { setSheet(''); if (typeof endPick === 'function' && E.pick) endPick(); }
   for (const s of VIEWS) $('#v-' + s).hidden = s !== v;
   document.querySelectorAll('.navl [data-view], .tabbar [data-view]').forEach(b => b.setAttribute('aria-current', String(b.dataset.view === v)));
   if (v === 'modelos') renderHome();
+  if (v === 'recentes') renderRecentes();
+  if (v === 'influ') renderInflu();
+  if (v === 'config') renderConfig();
   if (v === 'biblioteca') renderLibrary();
   if (v === 'gerar') renderGerar();
   if (v === 'historico') renderHist();
@@ -1431,14 +1510,195 @@ function show(v) {
   window.scrollTo(0, 0);
 }
 const go = async v => { if (current === 'editor') await saveNow(); show(v); };
-document.querySelectorAll('.navl [data-view], .tabbar [data-view]').forEach(b => b.onclick = () => go(b.dataset.view));
-document.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.go); });
+document.querySelectorAll('.navl [data-view], .tabbar [data-view]').forEach(b => b.onclick = () => { if (b.dataset.view === 'influ') IN.id = null; go(b.dataset.view); });
+document.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); if (a.dataset.go === 'influ') IN.id = null; go(a.dataset.go); });
+/* menu ☰ do celular: abre a barra lateral por cima da tela */
+function menu(open) {
+  document.body.classList.toggle('menuopen', !!open); $('#scrim').hidden = !open;
+  const b = $('#btnMenu'); if (b) b.setAttribute('aria-expanded', String(!!open));
+}
+$('#btnMenu').onclick = () => menu(!document.body.classList.contains('menuopen'));
+$('#scrim').onclick = () => menu(false);
+document.querySelector('.rail').addEventListener('click', e => { if (e.target.closest('[data-new], #btnHelp, [data-go]')) menu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('menuopen')) menu(false); });
 
 /* ---------------- biblioteca: projetos (sequências e stories), imagens e pastas ---------------- */
 async function allTemplates() { return (await DB.all('templates')).sort((a, b) => b.updatedAt - a.updatedAt); }
-async function allAssets() { return (await DB.all('assets')).sort((a, b) => b.updatedAt - a.updatedAt); }
+async function allAssets() { return (await DB.all('assets')).filter(a => !a.influId).sort((a, b) => b.updatedAt - a.updatedAt); }   // biblioteca (sem as fotos das influenciadoras)
 async function allFolders() { return (await DB.all('folders')).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')); }
-const goGerar = id => { G.tplId = id; G.tpl = null; G.adj = {}; G.files = null; G.skip = new Set(); show('gerar'); };
+
+/* ---------------- influenciadoras e o que já foi usado com cada uma ----------------
+   Cada influenciadora tem as fotos dela (assets com influId), as sequências montadas para ela (t.influId) e os envios
+   (cada vez que alguém gera para ela fica um registro com as imagens que entraram). Com isso o app avisa quando uma
+   prova social, print ou foto já foi usada com ela, para os remarketings não repetirem conteúdo. */
+async function allInflus() { return (await DB.all('influs')).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')); }
+async function influPhotos(id) { return (await DB.all('assets')).filter(a => a.influId === id).sort((a, b) => b.updatedAt - a.updatedAt); }
+const sameName = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+async function findInflu(name) { return (await allInflus()).find(i => sameName(i.name, name)) || null; }
+async function ensureInflu(name, phone) {
+  const n = String(name || '').trim(); if (!n) return null;
+  const ex = await findInflu(n); if (ex) return ex;
+  const i = { id: uid(), name: n.slice(0, 120), phone: phone ? waPhone(phone) : '', createdAt: Date.now(), updatedAt: Date.now() };
+  await DB.put('influs', i); return i;
+}
+/* mapa imagem → onde já foi usada com esta influenciadora [{ label, at, tplId }] */
+async function usedWith(influId, exceptTplId) {
+  const m = new Map(), add = (id, u) => { if (!id) return; const l = m.get(id) || []; if (!l.some(x => x.label === u.label)) l.push(u); m.set(id, l); };
+  if (!influId) return m;
+  for (const e of await DB.all('envios')) if (e.influId === influId) e.ids.forEach(id => add(id, { label: e.tplName || 'Sequência', at: e.at, tplId: e.tplId, sent: true }));
+  for (const t of await DB.all('templates')) if (t.influId === influId && t.id !== exceptTplId) tplImageIds(t).forEach(id => add(id, { label: t.name, at: t.updatedAt, tplId: t.id }));
+  return m;
+}
+/* quantas influenciadoras já receberam cada imagem (para a biblioteca) */
+async function usageCount() {
+  const m = new Map(), add = (id, inf) => { if (!id || !inf) return; const s = m.get(id) || new Set(); s.add(inf); m.set(id, s); };
+  for (const e of await DB.all('envios')) e.ids.forEach(id => add(id, e.influId));
+  for (const t of await DB.all('templates')) if (t.influId) tplImageIds(t).forEach(id => add(id, t.influId));
+  return m;
+}
+const usedTxt = l => l.slice(0, 2).map(u => `"${u.label}" (${dateBR(u.at)})`).join(' e ') + (l.length > 2 ? ` e mais ${l.length - 2}` : '');
+/* antes de colocar uma imagem: se já foi usada com a influenciadora deste projeto, pergunta */
+async function okToUse(ids, tpl = E.tpl) {
+  const inf = tpl && tpl.influId; if (!inf || pref('warn', '1') !== '1') return true;
+  const m = await usedWith(inf, tpl.id), hit = [].concat(ids).filter(Boolean).map(id => m.get(id)).filter(Boolean);
+  if (!hit.length) return true;
+  const f = (await DB.get('influs', inf)) || { name: 'ela' }, busy = !$('#busy').hidden; $('#busy').hidden = true;   // o aviso fica por cima do "carregando"
+  const ok = await ask(`Atenção: essa imagem já foi usada com ${f.name} em ${usedTxt(hit[0])}. Usar mesmo assim?`, 'Usar mesmo assim', true);
+  $('#busy').hidden = !busy; return ok;
+}
+const goGerar = (id, influId) => { G.tplId = id; G.tpl = null; G.adj = {}; G.files = null; G.skip = new Set();
+  if (influId) { G.influId = influId; G.nome = ''; } show('gerar'); };
+/* escolher a influenciadora (ou nenhuma / nova) numa folha */
+async function pickInflu(title, cur) {
+  const is = await allInflus();
+  return new Promise(res => {
+    sheet(title, [{ label: 'Nenhuma', current: !cur, fn: () => res(null) }, ...is.map(i => ({ label: esc(i.name), current: i.id === cur, fn: () => res(i.id) })),
+      { label: '+ Nova influenciadora', fn: async () => { const n = await askName('Nova influenciadora', '', 'Criar', '', 'Nome dela'); const i = n ? await ensureInflu(n) : null; res(i ? i.id : undefined); } }]);
+    const close = $('#dlClose').onclick; $('#dlClose').onclick = () => { close(); res(undefined); };
+  });
+}
+const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?';
+const IN = { id: null };
+async function renderInflu() {
+  if (IN.id && !(await DB.get('influs', IN.id))) IN.id = null;
+  $('#inList').hidden = !!IN.id; $('#inDetail').hidden = !IN.id;
+  return IN.id ? renderInfluDetail(IN.id) : renderInfluList();
+}
+const openInflu = id => { IN.id = id; if (current !== 'influ') show('influ'); else { renderInflu(); window.scrollTo(0, 0); } };
+async function renderInfluList() {
+  const [is, ts, es, fs, ph] = await Promise.all([allInflus(), DB.all('templates'), DB.all('envios'), allFolders(), DB.all('assets')]), box = $('#inList');
+  box.innerHTML = `<div class="libhead"><h1>Influenciadoras</h1><div class="row">${is.length > 6 ? '<input type="search" id="inQ" placeholder="Buscar" aria-label="Buscar influenciadora">' : ''}
+      <button class="btn primary" id="inNew">${ICON.plus}Nova influenciadora</button></div></div>
+    <p class="small muted">Cada uma tem as fotos dela, as sequências montadas para ela e tudo o que já foi enviado. O app avisa quando uma imagem já foi usada com ela.</p>
+    <div class="igrid" id="inCards"></div><div id="inFolders"></div>`;
+  const cards = $('#inCards'), q = () => (($('#inQ') || {}).value || '').trim().toLowerCase();
+  const draw = () => { cards.innerHTML = '';
+    if (!is.length) cards.innerHTML = '<div class="empty" style="grid-column:1/-1"><b>Nenhuma influenciadora ainda.</b><span>Crie aqui, ou ela aparece sozinha quando você gerar stories com o nome dela.</span></div>';
+    is.filter(i => !q() || i.name.toLowerCase().includes(q())).forEach(i => {
+      const nt = ts.filter(t => t.influId === i.id).length, ie = es.filter(e => e.influId === i.id).sort((a, b) => b.at - a.at), np = ph.filter(a => a.influId === i.id).length;
+      const b = document.createElement('button'); b.className = 'icard';
+      b.innerHTML = `<span class="av" aria-hidden="true">${esc(initials(i.name))}</span><span class="tx"><b>${esc(i.name)}</b>
+        <span>${nt} ${nt === 1 ? 'sequência' : 'sequências'} · ${np} ${np === 1 ? 'foto' : 'fotos'}</span>
+        <span>${ie.length ? `${ie.length} ${ie.length === 1 ? 'envio' : 'envios'}, o último em ${dateBR(ie[0].at)}` : 'Nada enviado ainda'}</span></span>`;
+      b.onclick = () => openInflu(i.id); cards.appendChild(b); }); };
+  draw(); if ($('#inQ')) $('#inQ').oninput = draw;
+  $('#inNew').onclick = async () => { const n = await askName('Nova influenciadora', '', 'Criar', '', 'Nome dela'); if (!n) return;
+    const ex = await findInflu(n), i = ex || await ensureInflu(n); if (ex) toast(`${ex.name} já existe.`); openInflu(i.id); };
+  // pastas antigas com nome de influenciadora: dá para transformar
+  const loose = fs.filter(f => !is.some(i => sameName(i.name, f.name)));
+  if (loose.length) {
+    const fb = $('#inFolders');
+    fb.innerHTML = `<details class="more"><summary>Transformar uma pasta em influenciadora</summary><div class="more-b">
+      <p class="small muted">Se você criou pastas com o nome das influenciadoras, transforme aqui. As sequências da pasta passam a ser dela.</p>
+      <div class="chips">${loose.map(f => `<button data-f="${f.id}">📁 ${esc(f.name)}</button>`).join('')}</div></div></details>`;
+    fb.querySelectorAll('[data-f]').forEach(b => b.onclick = () => folderToInflu(fs.find(f => f.id === b.dataset.f)));
+  }
+}
+async function folderToInflu(f) {
+  if (!f) return;
+  const ts = (await DB.all('templates')).filter(t => t.folderId === f.id), as = (await DB.all('assets')).filter(a => a.folderId === f.id && !a.influId);
+  if (!await ask(`Criar a influenciadora "${f.name}" com ${ts.length} ${ts.length === 1 ? 'sequência' : 'sequências'} desta pasta?`, 'Criar', true)) return;
+  const i = await ensureInflu(f.name, f.phone);
+  for (const t of ts) if (!t.influId) { t.influId = i.id; t.updatedAt = Date.now(); await DB.put('templates', t); }
+  if (as.length && await ask(`Levar também as ${as.length} imagens da pasta para as fotos dela? (Escolha "Não" se forem provas sociais ou prints.)`, 'Levar', true)) {
+    for (const a of as) { a.influId = i.id; a.folderId = null; a.updatedAt = Date.now(); await DB.put('assets', a); } }
+  toast(`${i.name} criada`); openInflu(i.id);
+}
+async function renderInfluDetail(id) {
+  const i = await DB.get('influs', id), box = $('#inDetail');
+  const [ts, fs, ph, es, um] = await Promise.all([allTemplates(), allFolders(), influPhotos(id), DB.all('envios'), usedWith(id)]);
+  const mine = ts.filter(t => t.influId === id), env = es.filter(e => e.influId === id).sort((a, b) => b.at - a.at);
+  const phIds = new Set(ph.map(a => a.imageId)), usedEls = [...um.keys()].filter(k => !phIds.has(k));
+  box.innerHTML = `<div><button class="btn sm ghost" id="inBack">← Influenciadoras</button></div>
+    <div class="inhead"><span class="av big" aria-hidden="true">${esc(initials(i.name))}</span><div class="tx"><h1>${esc(i.name)}</h1>
+      <p class="muted small">${mine.length} ${mine.length === 1 ? 'sequência' : 'sequências'} · ${env.length} ${env.length === 1 ? 'envio' : 'envios'}${env.length ? `, o último em ${dateBR(env[0].at)}` : ''}</p></div>
+      <button class="btn sm icon" id="inMore" aria-label="Mais ações">${ICON.more}</button></div>
+    <div class="row"><button class="btn primary" id="inGen">Gerar para ela</button><button class="btn" id="inSeq">Nova sequência para ela</button>
+      <label class="btn filebtn">Enviar fotos dela<input type="file" id="inUp" accept="image/*,video/*" multiple></label></div>
+    <label class="field" style="max-width:340px"><span>WhatsApp dela</span><input type="tel" id="inTel" inputmode="tel" placeholder="Ex.: 11 91234-5678" value="${esc(i.phone || '')}"></label>
+    <div class="shead"><h2>Sequências dela</h2><button class="btn sm" id="inLink">Trazer uma sequência</button></div>
+    <div class="grid g-home" id="inTpls"></div>
+    <div class="shead"><h2>Fotos dela</h2><span class="muted small">${ph.length}</span></div>
+    <div class="pickgrid" id="inPh"></div>
+    <div class="shead"><h2>Já enviado</h2></div><div class="hist" id="inEnv"></div>
+    <div class="shead"><h2>Elementos já usados com ela</h2><span class="muted small">${usedEls.length}</span></div>
+    <p class="small muted">Provas sociais, prints e imagens que já saíram para ela. No editor, o app avisa antes de repetir.</p>
+    <div class="pickgrid" id="inUsed"></div>`;
+  $('#inBack').onclick = () => { IN.id = null; renderInflu(); };
+  $('#inGen').onclick = () => { const t = mine[0]; if (t) goGerar(t.id, id); else { G.nome = i.name; show('gerar'); } };
+  $('#inSeq').onclick = () => createProject('seq', id);
+  $('#inUp').onchange = async e => { const fl = [...e.target.files]; e.target.value = ''; await addAssets(fl, null, { influId: id }); renderInfluDetail(id); };
+  $('#inTel').onchange = async e => { i.phone = waPhone(e.target.value); i.updatedAt = Date.now(); await DB.put('influs', i); toast('WhatsApp salvo'); };
+  $('#inMore').onclick = () => sheet(i.name, [
+    { label: 'Renomear', fn: async () => { const n = await askName('Renomear', i.name, 'Salvar', '', 'Nome dela'); if (!n) return; i.name = n; i.updatedAt = Date.now(); await DB.put('influs', i); renderInfluDetail(id); } },
+    { label: 'Excluir', desc: 'As sequências continuam na biblioteca. As fotos dela são apagadas.', danger: true, fn: async () => {
+      if (!await ask(`Excluir ${i.name}${cloudOK ? ' para toda a equipe' : ''}? As sequências continuam na biblioteca.`)) return;
+      for (const t of await DB.all('templates')) if (t.influId === id) { delete t.influId; t.updatedAt = Date.now(); await DB.put('templates', t); }
+      for (const a of ph) await DB.del('assets', a.id);
+      await DB.del('influs', id); IN.id = null; renderInflu(); } }]);
+  $('#inLink').onclick = async () => { const t = await pickTemplate(`Trazer uma sequência para ${i.name}`); if (!t) return;
+    t.influId = id; t.updatedAt = Date.now(); await DB.put('templates', t); renderInfluDetail(id); toast(`"${t.name}" agora é de ${i.name}`); };
+  const tb = $('#inTpls');
+  if (!mine.length) tb.innerHTML = '<div class="empty" style="grid-column:1/-1"><b>Nenhuma sequência dela ainda.</b><span>Monte uma nova ou traga uma da biblioteca.</span></div>';
+  mine.forEach(t => tb.appendChild(projectTile(t, fs, true)));
+  const thumb = (g, imageId, title, fn) => { const b = document.createElement('button'); b.title = title; b.setAttribute('aria-label', title); b.innerHTML = '<img alt="">';
+    loadImg(imageId).then(im => { if (im) b.querySelector('img').src = im.src; }); b.onclick = fn; g.appendChild(b); };
+  const pg = $('#inPh');
+  if (!ph.length) pg.innerHTML = '<p class="small muted">Envie as fotos que ela mandou. Elas aparecem primeiro na hora de montar e de gerar para ela.</p>';
+  ph.forEach(a => thumb(pg, a.imageId, a.name + (um.has(a.imageId) ? ' (já usada)' : ''), () => sheet(a.name, [
+    { label: 'Criar story com esta foto', fn: () => storyFromAsset(a) },
+    { label: 'Baixar', fn: async () => { const r = await DB.get('images', a.imageId); if (r) download(r.blob, slug(a.name) + (r.blob.type === 'image/png' ? '.png' : '.jpg')); } },
+    { label: 'Excluir', danger: true, fn: async () => { if (await ask(`Excluir a foto "${a.name}"?`)) { await DB.del('assets', a.id); renderInfluDetail(id); } } }])));
+  [...pg.children].forEach((b, k) => { if (um.has(ph[k] && ph[k].imageId)) { b.classList.add('used'); b.insertAdjacentHTML('beforeend', '<span class="usedb">Já usada</span>'); } });
+  const eb = $('#inEnv');
+  if (!env.length) eb.innerHTML = '<p class="small muted">Quando você gerar stories para ela, eles ficam registrados aqui.</p>';
+  env.slice(0, 30).forEach(e => { const r = document.createElement('div'); r.className = 'hrow'; const t = ts.find(x => x.id === e.tplId);
+    r.innerHTML = `<div class="thumbs"></div><div style="min-width:0"><div class="who">${esc(e.tplName || 'Sequência')}</div>
+      <div class="small muted">${e.n || ''} ${e.n === 1 ? 'story' : 'stories'}${e.by ? ', por ' + esc(e.by) : ''}</div><div class="small muted when">${when(e.at)}</div></div>
+      <div class="row">${t ? '<button class="btn sm" data-a="o">Gerar de novo</button>' : ''}</div>`;
+    e.ids.slice(0, 3).forEach(imgId => { const im = document.createElement('img'); im.className = 'th'; im.alt = ''; loadImg(imgId).then(x => { if (x) im.src = x.src; }); r.querySelector('.thumbs').appendChild(im); });
+    if (t) r.querySelector('[data-a=o]').onclick = () => goGerar(t.id, id);
+    eb.appendChild(r); });
+  const ug = $('#inUsed');
+  usedEls.slice(0, 120).forEach(k => thumb(ug, k, 'Usada em ' + usedTxt(um.get(k)), () => toast('Usada em ' + usedTxt(um.get(k)))));
+}
+
+/* ---------------- configurações ---------------- */
+const pref = (k, d) => { try { const v = localStorage.getItem('gs-' + k); return v == null ? d : v; } catch (e) { return d; } };
+const setPref = (k, v) => { try { localStorage.setItem('gs-' + k, v); } catch (e) {} };
+function renderConfig() {
+  const t = document.documentElement.dataset.theme || 'dark';
+  $('#cfgTheme').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.t === t)); b.onclick = () => { document.documentElement.dataset.theme = b.dataset.t; setPref('theme', b.dataset.t); paintThemeBtns(); renderConfig(); }; });
+  $('#cfgWa').value = pref('wa-intro', WA_INTRO);
+  $('#cfgWa').onchange = e => { setPref('wa-intro', e.target.value.trim() || WA_INTRO); toast('Mensagem salva'); };
+  $('#cfgWarn').checked = pref('warn', '1') === '1'; $('#cfgWarn').onchange = e => setPref('warn', e.target.checked ? '1' : '0');
+  $('#cfgKey').value = teamKey();
+  $('#cfgKeyOk').onclick = () => { setPref('key', $('#cfgKey').value.trim()); toast('Senha salva'); resync(true); };
+  $('#cfgSync').onclick = async () => { $('#cfgSync').disabled = true; try { await resync(true); } finally { $('#cfgSync').disabled = false; renderConfig(); } toast('Sincronizado'); };
+  $('#cfgHelp').onclick = openHelp;
+  $('#cfgCloud').innerHTML = $('#cloudPill').innerHTML || 'Verificando…';
+}
+
 const LIB = { folder: 'all', kind: 'all' };
 const isSeq = t => t.stories.length > 1;
 const ICON = {
@@ -1470,9 +1730,9 @@ function projectTile(t, fs, compact) {
 }
 function assetTile(a, fs) {
   const el = document.createElement('div'); el.className = 'tile img';
-  const fname = folderName(fs, a.folderId);
+  const fname = folderName(fs, a.folderId), nu = LIB.uc && LIB.uc.has(a.imageId) ? LIB.uc.get(a.imageId).size : 0;
   el.innerHTML = `<div class="art" role="button" tabindex="0" aria-label="Opções de ${esc(a.name)}"><img alt=""></div>
-    <div class="meta"><div class="tx"><h3>${esc(a.name)}</h3><p>Imagem${a.w ? ` ${a.w} × ${a.h}` : ''}${fname ? `<br>Pasta ${esc(fname)}` : ''}</p></div></div>
+    <div class="meta"><div class="tx"><h3>${esc(a.name)}</h3><p>${nu ? `<span class="usetag">Usado com ${nu} ${nu === 1 ? 'influenciadora' : 'influenciadoras'}</span>` : '<span class="usetag new">Nunca usado</span>'}${fname ? `<br>Pasta ${esc(fname)}` : ''}</p></div></div>
     <div class="acts"><button class="btn sm primary" data-a="story">Criar story</button><button class="btn sm icon" data-a="more" aria-label="Mais ações para ${esc(a.name)}">${ICON.more}</button></div>`;
   loadImg(a.imageId).then(i => { if (i) el.querySelector('img').src = i.src; });
   el.querySelector('.art').onclick = () => assetActions(a);
@@ -1480,16 +1740,17 @@ function assetTile(a, fs) {
   el.querySelector('[data-a=more]').onclick = () => assetActions(a);
   return el;
 }
-async function renderHome() {
+async function renderHome() { showCloud(); }
+async function renderRecentes() {
   const [ts, fs] = await Promise.all([allTemplates(), allFolders()]), box = $('#homeRecent');
   box.innerHTML = '';
   if (!ts.length) { box.innerHTML = '<div class="empty" style="grid-column:1/-1"><b>Nada por aqui ainda.</b><span>Crie uma sequência ou um story único para começar.</span><div class="row"><button class="btn primary" data-mk>Criar</button></div></div>';
     box.querySelector('[data-mk]').onclick = () => createProject('seq'); }
-  ts.slice(0, 6).forEach(t => box.appendChild(projectTile(t, fs, true)));
+  ts.slice(0, 12).forEach(t => box.appendChild(projectTile(t, fs, true)));
   renderRecent(); showCloud();
 }
 async function renderLibrary() {
-  const [ts, as, fs] = await Promise.all([allTemplates(), allAssets(), allFolders()]);
+  const [ts, as, fs, uc] = await Promise.all([allTemplates(), allAssets(), allFolders(), usageCount()]); LIB.uc = uc;
   if (LIB.folder !== 'all' && LIB.folder !== 'none' && !fs.some(f => f.id === LIB.folder)) LIB.folder = 'all';
   const q = ($('#tplSearch').value || '').trim().toLowerCase();
   const inF = x => LIB.folder === 'all' || (LIB.folder === 'none' ? !x.folderId || !fs.some(f => f.id === x.folderId) : x.folderId === LIB.folder);
@@ -1510,15 +1771,17 @@ async function renderLibrary() {
   if (cur) { const b = document.createElement('button'); b.className = 'btn sm icon ghost'; b.id = 'fMore'; b.innerHTML = ICON.more; b.setAttribute('aria-label', 'Ações da pasta'); b.onclick = () => folderActions(cur); $('#libTitle').after(b); }
   $('#libKinds').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.k === LIB.kind)); b.onclick = () => { LIB.kind = b.dataset.k; renderLibrary(); }; });
   let items = [];
-  if (LIB.kind !== 'img') items.push(...ts.filter(t => (LIB.kind === 'all' || (LIB.kind === 'seq') === isSeq(t))).map(t => ({ t, at: t.updatedAt })));
+  if (LIB.kind !== 'img' && LIB.kind !== 'new') items.push(...ts.filter(t => (LIB.kind === 'all' || (LIB.kind === 'seq') === isSeq(t))).map(t => ({ t, at: t.updatedAt })));
   if (LIB.kind === 'all' || LIB.kind === 'img') items.push(...as.map(a => ({ a, at: a.updatedAt })));
+  if (LIB.kind === 'new') items.push(...as.filter(a => !uc.has(a.imageId)).map(a => ({ a, at: a.updatedAt })));
   items = items.filter(x => inF(x.t || x.a) && (!q || (x.t || x.a).name.toLowerCase().includes(q))).sort((x, y) => y.at - x.at);
   $('#tplCount').textContent = items.length ? `${items.length} ${items.length === 1 ? 'item' : 'itens'}` : '';
   const box = $('#tplCards'); box.innerHTML = '';
   if (!items.length) {
     const up = '<label class="btn filebtn">Enviar imagens<input type="file" accept="image/*,video/*" multiple data-up></label>', mk = '<button class="btn primary" data-mk>Criar</button>';
     box.innerHTML = `<div class="empty">${q ? '<b>Nada com esse nome.</b><span>Confira a busca ou procure em toda a biblioteca.</span><div class="row"><button class="btn" data-clear>Limpar a busca</button></div>'
-      : LIB.kind === 'img' ? `<b>Nenhuma imagem aqui.</b><span>Envie prints e fotos para usar nos stories.</span><div class="row">${up}</div>`
+      : LIB.kind === 'new' ? '<b>Todos os elementos daqui já foram usados.</b><span>Envie provas sociais e prints novos para ter material inédito.</span>'
+      : LIB.kind === 'img' ? `<b>Nenhum elemento aqui.</b><span>Envie prints e fotos para usar nos stories.</span><div class="row">${up}</div>`
       : LIB.kind === 'all' ? `<b>${LIB.folder === 'all' ? 'A biblioteca está vazia.' : 'Esta pasta está vazia.'}</b><span>Crie uma sequência ou um story, ou envie imagens para guardar aqui.</span><div class="row">${mk}${up}</div>`
       : `<b>Nenhum${LIB.kind === 'seq' ? 'a sequência' : ' story único'} aqui.</b><span>Crie um${LIB.kind === 'seq' ? 'a sequência' : ' story'} para começar.</span><div class="row">${mk}</div>`}</div>`;
     const mkb = box.querySelector('[data-mk]'); if (mkb) mkb.onclick = () => createProject(LIB.kind === 'one' ? 'one' : 'seq');
@@ -1526,7 +1789,7 @@ async function renderLibrary() {
     const cl = box.querySelector('[data-clear]'); if (cl) cl.onclick = () => { $('#tplSearch').value = ''; renderLibrary(); };
   }
   // blocos separados por tipo, cada um com a grade do seu formato
-  const groups = [['Sequências', items.filter(x => x.t && isSeq(x.t)), 'g-seq'], ['Stories', items.filter(x => x.t && !isSeq(x.t)), ''], ['Imagens', items.filter(x => x.a), '']].filter(g => g[1].length);
+  const groups = [['Sequências', items.filter(x => x.t && isSeq(x.t)), 'g-seq'], ['Stories', items.filter(x => x.t && !isSeq(x.t)), ''], ['Elementos', items.filter(x => x.a), '']].filter(g => g[1].length);
   for (const [title, its, cls] of groups) {
     const sec = document.createElement('section'); sec.className = 'libsec';
     sec.innerHTML = `${groups.length > 1 ? `<h3>${title}<span>${its.length}</span></h3>` : ''}<div class="grid ${cls}"></div>`;
@@ -1535,7 +1798,7 @@ async function renderLibrary() {
   }
   showCloud();
 }
-const renderTplList = () => current === 'biblioteca' ? renderLibrary() : current === 'modelos' ? renderHome() : null;
+const renderTplList = () => current === 'biblioteca' ? renderLibrary() : current === 'recentes' ? renderRecentes() : current === 'influ' ? renderInflu() : null;
 $('#tplSearch').oninput = () => renderLibrary();
 
 /* folha de ações (janela com uma lista de opções) */
@@ -1575,6 +1838,7 @@ function projectActions(t) {
     { label: 'Editar', fn: () => openEditor(t.id) },
     { label: 'Baixar as imagens', desc: 'Com a foto de teste ou só as camadas.', fn: () => openDownload(t) },
     { label: 'Mover para pasta', fn: async () => { const f = await pickFolder('Mover para', t.folderId); if (f === undefined) return; t.folderId = f; t.updatedAt = Date.now(); await DB.put('templates', t); renderTplList(); toast('Movido'); } },
+    { label: 'Para qual influenciadora', desc: 'Liga a sequência à página dela.', fn: async () => { const f = await pickInflu('Para qual influenciadora', t.influId); if (f === undefined) return; if (f) t.influId = f; else delete t.influId; t.updatedAt = Date.now(); await DB.put('templates', t); renderTplList(); toast('Pronto'); } },
     { label: 'Renomear', fn: async () => { const n = await askName('Renomear', t.name, 'Salvar'); if (!n) return; t.name = n; t.updatedAt = Date.now(); await DB.put('templates', t); renderTplList(); } },
     { label: 'Duplicar', desc: 'Cria uma cópia para mudar sem mexer neste.', fn: async () => { const n = cloneTpl(t, t.name + ' (cópia)'); await DB.put('templates', n); renderTplList(); toast('Cópia criada'); } },
     { label: 'Enviar como arquivo', desc: 'Para alguém de fora da equipe.', fn: () => shareTemplate(t) },
@@ -1592,18 +1856,24 @@ function assetActions(a) {
 }
 const curFolder = () => (LIB.folder !== 'all' && LIB.folder !== 'none') ? LIB.folder : null;
 /* guardar imagens na biblioteca */
-async function addAssets(files, folderId = curFolder()) {
+/* extra: { influId } guarda como foto da influenciadora (fica na página dela, não na biblioteca) */
+async function addAssets(files, folderId = curFolder(), extra = {}) {
   if (!files.length) return [];
-  busyMsg(`Guardando ${files.length > 1 ? files.length + ' imagens' : 'a imagem'}…`); const out = [];
+  busyMsg(`Guardando ${files.length > 1 ? files.length + ' imagens' : 'a imagem'}…`); const out = []; let rep = 0;
   try {
+    const have = await DB.all('assets');
     for (const f of files) {
       const imageId = f.imageId || await saveImageFile(f), i = loaded.get(imageId) || await loadImg(imageId);
-      const a = { id: uid(), name: (f.name || 'Imagem').replace(/\.[a-z0-9]+$/i, '').replace(/[_-]+/g, ' ').trim() || 'Imagem', imageId, folderId,
+      const same = have.find(x => x.imageId === imageId && (x.influId || null) === (extra.influId || null));
+      if (same) { out.push(same); rep++; continue; }   // a mesma imagem já está guardada: não duplica
+      const a = { id: uid(), name: (f.name || 'Imagem').replace(/\.[a-z0-9]+$/i, '').replace(/[_-]+/g, ' ').trim() || 'Imagem', imageId, folderId: extra.influId ? null : folderId,
         w: i ? i.naturalWidth : 0, h: i ? i.naturalHeight : 0, createdAt: Date.now(), updatedAt: Date.now() };
-      await DB.put('assets', a); out.push(a);
+      if (extra.influId) a.influId = extra.influId;
+      await DB.put('assets', a); out.push(a); have.push(a);
     }
   } finally { busyMsg(null); }
-  toast(out.length > 1 ? `${out.length} imagens guardadas na biblioteca` : 'Imagem guardada na biblioteca');
+  const novas = out.length - rep;
+  if (!extra.quiet) toast(novas ? `${novas > 1 ? novas + ' imagens guardadas' : 'Imagem guardada'}${rep ? ` (${rep} já estava${rep > 1 ? 'm' : ''} guardada${rep > 1 ? 's' : ''})` : ''}` : rep > 1 ? 'Essas imagens já estavam guardadas' : 'Essa imagem já estava guardada');
   return out;
 }
 $('#libUp').onchange = async e => { const fl = [...e.target.files]; e.target.value = ''; await addAssets(fl); LIB.kind = LIB.kind === 'seq' || LIB.kind === 'one' ? 'all' : LIB.kind; renderLibrary(); };
@@ -1617,29 +1887,37 @@ async function storyFromAsset(a) {
   await DB.put('templates', t); openEditor(t.id);
 }
 /* criar projeto: sequência ou story único, com nome e pasta */
-async function createProject(kind = 'seq') {
-  const fs = await allFolders(), n = (await DB.all('templates')).length + 1, cf = current === 'biblioteca' ? curFolder() : null;
+/* campo "Para qual influenciadora" (opcional) usado no Criar e no Salvar: p = prefixo dos ids */
+const influOpts = (is, cur) => `<option value="">Nenhuma</option>${is.map(i => `<option value="${i.id}" ${i.id === cur ? 'selected' : ''}>${esc(i.name)}</option>`).join('')}<option value="+">＋ Nova influenciadora…</option>`;
+function wireInfluSel(p) { const s = $('#' + p + 'Influ'), w = $('#' + p + 'InNewW'); s.onchange = () => { w.hidden = s.value !== '+'; if (s.value === '+') $('#' + p + 'InNew').focus(); }; }
+async function influFromSel(p) { const v = $('#' + p + 'Influ').value; if (v !== '+') return v || null;
+  const i = await ensureInflu($('#' + p + 'InNew').value); return i ? i.id : null; }   // nome em branco = nenhuma (não trava)
+async function createProject(kind = 'seq', influId) {
+  const fs = await allFolders(), is = await allInflus(), n = (await DB.all('templates')).length + 1, cf = current === 'biblioteca' ? curFolder() : null;
   $('#dlT').textContent = 'Criar';
   $('#dlBody').innerHTML = `    <div class="seg" id="cKind"><button data-k="seq" aria-pressed="${kind === 'seq'}">Sequência</button><button data-k="one" aria-pressed="${kind === 'one'}">Story único</button></div>
     <label class="field" id="cCountF"><span>Quantos stories</span><select id="cCount">${[2, 3, 4, 5, 6, 7, 8].map(v => `<option ${v === 3 ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
     <label class="field"><span>Nome</span><input type="text" id="cName" value="${kind === 'one' ? 'Story ' : 'Sequência '}${n}"></label>
-    <label class="field"><span>Pasta da influenciadora</span><select id="cFolder"><option value="">Sem pasta</option>${fs.map(f => `<option value="${f.id}" ${f.id === cf ? 'selected' : ''}>📁 ${esc(f.name)}</option>`).join('')}</select></label>
+    <div class="grid2"><label class="field"><span>Para qual influenciadora</span><select id="cInflu">${influOpts(is, influId)}</select></label>
+    <label class="field"><span>Pasta</span><select id="cFolder"><option value="">Sem pasta</option>${fs.map(f => `<option value="${f.id}" ${f.id === cf ? 'selected' : ''}>📁 ${esc(f.name)}</option>`).join('')}</select></label></div>
+    <label class="field" id="cInNewW" hidden><span>Nome da influenciadora nova</span><input type="text" id="cInNew" placeholder="Ex.: Ana Souza" autocomplete="off"></label>
     <button class="btn primary" id="cOk">Montar no editor</button>
     ${(await DB.all('templates')).length ? '<div class="orline">ou</div><button class="btn" id="cFrom">Começar de um modelo pronto</button>' : ''}`;
   $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
   if ($('#cFrom')) $('#cFrom').onclick = async () => {
-    const fd = $('#cFolder').value || null, src = await pickTemplate('Começar de um modelo pronto'); if (!src) return;
+    const fd = $('#cFolder').value || null, inf = await influFromSel('c'), src = await pickTemplate('Começar de um modelo pronto'); if (!src) return;
     const name = await askName('Nome do novo', src.name + ' (novo)', 'Criar e abrir no editor', `Você vai editar uma cópia de "${esc(src.name)}". O modelo salvo não muda.`); if (!name) return;
-    const t = cloneTpl(src, name); t.folderId = fd ?? src.folderId ?? null; t.basedOn = src.id; delete t.example;
+    const t = cloneTpl(src, name); t.folderId = fd ?? src.folderId ?? null; t.basedOn = src.id; delete t.example; if (inf) t.influId = inf; else delete t.influId;
     await DB.put('templates', t); await openEditor(t.id); toast('Cópia criada. O modelo original continua igual.');
   };
   const setK = k => { kind = k; $('#cKind').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k))); $('#cCountF').hidden = k === 'one';
     const v = $('#cName').value; if (/^(Story|Sequência) \d+$/.test(v)) $('#cName').value = (k === 'one' ? 'Story ' : 'Sequência ') + n; };
-  setK(kind);
+  setK(kind); wireInfluSel('c');
   $('#cKind').querySelectorAll('button').forEach(b => b.onclick = () => setK(b.dataset.k));
   $('#cName').onkeydown = e => { if (e.key === 'Enter') $('#cOk').click(); };
   $('#cOk').onclick = async () => {
     const t = newTemplate($('#cName').value.trim() || 'Sem nome', kind === 'one' ? 1 : +$('#cCount').value); t.folderId = $('#cFolder').value || null;
+    const inf = await influFromSel('c'); if (inf) t.influId = inf;
     $('#dlModal').hidden = true; await DB.put('templates', t); openEditor(t.id);
   };
 }
@@ -1756,7 +2034,16 @@ async function openEditor(id) {
   E.tpl = await DB.get('templates', id); E.si = 0; E.sel = null; E.undo = []; E.redo = [];
   if (dropCutSamples(E.tpl)) { E.tpl.updatedAt = Date.now(); await DB.put('templates', E.tpl); }
   $('#edName').value = E.tpl.name; $('#edSaved').textContent = '';
+  E.inf = E.tpl.influId ? await DB.get('influs', E.tpl.influId) : null;
   show('editor'); renderEditor();
+}
+/* "Para: fulana" no painel do story: escolher para quem é o projeto (opcional) */
+async function renderInfluBar() { if (!E.tpl) return; E.inf = E.tpl.influId ? await DB.get('influs', E.tpl.influId) : null; if (!selLayer()) renderPanel(); }
+async function chooseInflu() {
+  const f = await pickInflu('Para qual influenciadora', E.tpl.influId); if (f === undefined) return;
+  pushUndo(true); if (f) E.tpl.influId = f; else delete E.tpl.influId; changed(); await renderInfluBar();
+  if (f) { const m = await usedWith(f, E.tpl.id), ids = tplImageIds(E.tpl).filter(id => m.has(id));
+    if (ids.length) toast(`Atenção: ${ids.length} ${ids.length === 1 ? 'imagem deste projeto já foi usada' : 'imagens deste projeto já foram usadas'} com ${E.inf.name}.`); }
 }
 let rafPending = false;
 function draw() { if (rafPending) return; rafPending = true; requestAnimationFrame(() => { rafPending = false; drawNow(); }); }
@@ -2444,22 +2731,29 @@ $('#inLayerImg').onchange = e => { const f = e.target.files[0]; e.target.value =
 /* imagem no editor: da biblioteca ou do aparelho (e já guarda na biblioteca) */
 /* o: { title, onPick(imageId), tpl (mostra "Usar um modelo pronto") } */
 async function openImagePicker(o = {}) {
-  const as = await allAssets(), fs = await allFolders(), onPick = o.onPick || addImageId;
+  const inf = E.tpl && E.tpl.influId ? await DB.get('influs', E.tpl.influId) : null;
+  const lib = await allAssets(), fs = await allFolders(), onPick = o.onPick || addImageId;
+  const mine = inf ? (await influPhotos(inf.id)).map(a => Object.assign({}, a, { folderId: 'influ' })) : [];
+  const um = inf ? await usedWith(inf.id, E.tpl.id) : new Map();
+  const as = [...mine, ...lib].sort((a, b) => (um.has(a.imageId) ? 1 : 0) - (um.has(b.imageId) ? 1 : 0));   // o que ainda não foi usado com ela vem primeiro
   const used = fs.filter(f => as.some(a => a.folderId === f.id));
-  let fd = E.tpl && E.tpl.folderId && used.some(f => f.id === E.tpl.folderId) ? E.tpl.folderId : '';
+  let fd = mine.length && o.influFirst ? 'influ' : E.tpl && E.tpl.folderId && used.some(f => f.id === E.tpl.folderId) ? E.tpl.folderId : '';
   $('#dlT').textContent = o.title || 'Adicionar imagem';
   $('#dlBody').innerHTML = `<div class="grid2"><label class="btn primary filebtn">Enviar do aparelho<input type="file" id="ipFile" accept="image/*,video/*"></label>
     ${o.tpl === false ? '' : '<button class="btn" id="ipTpl">Usar um modelo pronto</button>'}</div>
     <label class="check"><input type="checkbox" id="ipKeep" checked> Guardar também na biblioteca</label>
     ${as.length ? `<div class="field"><span>Da biblioteca</span>
-      ${used.length ? `<div class="chips" id="ipFd"><button data-f="" aria-pressed="${!fd}">Todas</button>${used.map(f => `<button data-f="${f.id}" aria-pressed="${f.id === fd}">📁 ${esc(f.name)}</button>`).join('')}</div>` : ''}
+      ${used.length || mine.length ? `<div class="chips" id="ipFd"><button data-f="" aria-pressed="${!fd}">Todas</button>${mine.length ? `<button data-f="influ" aria-pressed="${fd === 'influ'}">📷 Fotos de ${esc(inf.name)}</button>` : ''}${used.map(f => `<button data-f="${f.id}" aria-pressed="${f.id === fd}">📁 ${esc(f.name)}</button>`).join('')}</div>` : ''}
+      ${inf && um.size ? `<p class="small muted">Marcadas com <b>Já usada</b>: já saíram com ${esc(inf.name)}.</p>` : ''}
       ${as.length > 8 ? '<input type="search" id="ipQ" placeholder="Buscar imagem" aria-label="Buscar imagem">' : ''}<div class="pickgrid" id="ipGrid"></div></div>`
       : '<p class="small muted">Sua biblioteca ainda não tem imagens. As que você enviar aqui ficam guardadas nela.</p>'}`;
   $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
   let q = '';
   const fill = () => { const g = $('#ipGrid'); if (!g) return; g.innerHTML = '';
-    as.filter(a => (!fd || a.folderId === fd) && (!q || a.name.toLowerCase().includes(q))).forEach(a => { const b = document.createElement('button'); b.title = a.name; b.setAttribute('aria-label', a.name);
-      b.innerHTML = '<img alt="">'; loadImg(a.imageId).then(i => { if (i) b.querySelector('img').src = i.src; });
+    as.filter(a => (!fd || a.folderId === fd) && (!q || a.name.toLowerCase().includes(q))).forEach(a => { const b = document.createElement('button'); const u = um.get(a.imageId);
+      b.title = u ? `${a.name} — já usada com ${inf.name} em ${usedTxt(u)}` : a.name; b.setAttribute('aria-label', b.title);
+      b.innerHTML = '<img alt="">' + (u ? '<span class="usedb">Já usada</span>' : ''); if (u) b.classList.add('used');
+      loadImg(a.imageId).then(i => { if (i) b.querySelector('img').src = i.src; });
       b.onclick = () => { $('#dlModal').hidden = true; onPick(a.imageId); }; g.appendChild(b); }); };
   fill(); if ($('#ipQ')) $('#ipQ').oninput = e => { q = e.target.value.trim().toLowerCase(); fill(); };
   document.querySelectorAll('#ipFd button').forEach(b => b.onclick = () => { fd = b.dataset.f;
@@ -2472,6 +2766,7 @@ $('#addImg').onclick = () => openImagePicker();
 async function addImageFile(f) { addImageId(await saveImageFile(f)); }
 async function addImageId(id) {
   const i = loaded.get(id) || await loadImg(id); if (!i) { toast('Não consegui abrir a imagem.'); return; }
+  if (!(await okToUse(id))) return;
   const ar = i.naturalWidth / i.naturalHeight, full = Math.abs(ar - 9 / 16) < 0.04; // print de story inteiro ocupa a tela toda
   const w = full ? W : Math.min(800, i.naturalWidth), h = full ? H : w * i.naturalHeight / i.naturalWidth;
   pushUndo(true); const l = { id: uid(), type: 'image', imageId: id, x: 540, y: 960, w, h, rot: 0, opacity: 1 };
@@ -2788,6 +3083,7 @@ function renderPanel() {
         <button class="btn sm" id="stRight" title="Mover para frente" aria-label="Mover story para frente" ${E.si < n - 1 ? '' : 'disabled'}>→</button>
         <button class="btn sm" id="stDup" title="Duplicar story" aria-label="Duplicar story">⧉</button>
         <button class="btn sm danger" id="stDel" title="Excluir story" aria-label="Excluir story">🗑</button></div></div>
+      <button class="btn sm inflchip ${E.inf ? 'on' : ''}" id="edInflu">👤 ${E.inf ? 'Para: ' + esc(E.inf.name) : 'Para qual influenciadora? (opcional)'}</button>
       ${sec('1. Fundo', `<div class="seg">
           <button id="mFoto" aria-pressed="${!pronta && !video}">Foto dela</button>
           <button id="mPronta" aria-pressed="${pronta}">Imagem fixa</button>
@@ -2848,6 +3144,7 @@ function renderPanel() {
     if ($('#rmRef')) $('#rmRef').onclick = () => { pushUndo(true); st.refImageId = null; changed(); renderPanel(); };
     bind('refOp', t => st.refOpacity = +t.value); bind('refTop', t => st.refOnTop = t.checked, 'change');
     $('#pvName').oninput = e => { E.tpl.previewName = e.target.value; changed(); };
+    $('#edInflu').onclick = chooseInflu;
     $('#stLeft').onclick = () => moveStory(-1); $('#stRight').onclick = () => moveStory(1);
     $('#stDup').onclick = () => { pushUndo(true); const c = JSON.parse(JSON.stringify(st)); c.id = uid(); remapIds(c.layers); E.tpl.stories.splice(E.si + 1, 0, c); E.si++; changed(); renderEditor(); };
     $('#stDel').onclick = async () => {
@@ -2912,7 +3209,7 @@ function renderPanel() {
     const fi = () => img(frameImgId(l, edO()));
     $('#fLabel').oninput = e => { l.label = e.target.value; changed(); renderLayersSoon(); };
     const applyFrame = (id, fit) => { pushUndo(true); l.imageId = id; l.fit = fit; l.useInfluencer = false; changed(); renderPanel(); toast('Imagem encaixada no quadro'); };
-    $('#fPick').onclick = () => openImagePicker({ title: 'Foto do quadro', tpl: false, onPick: id => openFrameEditor({ l, imageId: id, onApply: applyFrame }) });
+    $('#fPick').onclick = () => openImagePicker({ title: 'Foto do quadro', tpl: false, onPick: async id => { if (await okToUse(id)) openFrameEditor({ l, imageId: id, onApply: applyFrame }); } });
     if ($('#fEdit')) $('#fEdit').onclick = () => openFrameEditor({ l, imageId: l.imageId, fit: l.fit || DEF_FIT, onApply: applyFrame });
     bind('fInf', t => { l.useInfluencer = t.checked; l.fit = { ...DEF_FIT }; }, 'change');
     bind('fSlot', t => l.slot = t.checked, 'change');
@@ -3433,12 +3730,15 @@ async function renderGerar() {
   const loose = list.filter(t => !fs.some(f => f.id === t.folderId));
   sel.innerHTML = fs.map(f => { const its = list.filter(t => t.folderId === f.id); return its.length ? `<optgroup label="${esc(f.name)}">${its.map(opt).join('')}</optgroup>` : ''; }).join('')
     + (loose.length ? (fs.length ? `<optgroup label="Sem pasta">${loose.map(opt).join('')}</optgroup>` : loose.map(opt).join('')) : '');
+  G.is = await allInflus(); $('#gInList').innerHTML = G.is.map(i => `<option value="${esc(i.name)}"></option>`).join('');
+  const pre = G.influId && G.is.find(i => i.id === G.influId) || (!G.nome && list.find(t => t.id === G.tplId)?.influId && G.is.find(i => i.id === list.find(t => t.id === G.tplId).influId));
+  if (pre && !G.nome.trim()) G.nome = pre.name;
   $('#gNome').value = G.nome; $('#gLink').value = G.link;
   $('#gFotoInfo').textContent = 'Uma por story, na ordem. Ou escolha em cada story abaixo.';
   // trabalha numa cópia: mexer na legenda aqui vale só para estas imagens; o modelo salvo não muda
   const src = list.find(t => t.id === G.tplId); G.src = src;
   if (!G.tpl || G.tpl.id !== src.id || (!G.edited && G.tplAt !== src.updatedAt)) { G.tpl = JSON.parse(JSON.stringify(src)); G.tplAt = src.updatedAt; G.edited = false; }
-  renderPreviews(); renderOuts(); updEditBar();
+  G.influId = null; await gInflu(); renderPreviews(); renderOuts(); updEditBar();
 }
 /* foto de cada story: a escolhida para ele, a geral, ou a foto que o story já tem no modelo */
 function gPhoto(st) { return adjFor(st).photoId || G.photoId || st.sampleImageId || G.tpl.sampleImageId || null; }
@@ -3458,6 +3758,7 @@ function renderPreviews() {
     if (G.skip.has(st.id)) card.classList.add('off');
     card.innerHTML = `<div class="t"><label><input type="checkbox" data-inc ${G.skip.has(st.id) ? '' : 'checked'}> Story ${i + 1}</label><span class="tag">${isFoto ? 'Foto' : st.mode === 'video' ? '🎬 Vídeo' + (st.videoText ? ' + texto' : ' intacto') : 'Imagem fixa'}</span></div>
       ${isFoto ? `<label class="btn sm ${a.photoId ? '' : 'primary'} filebtn full">📷 ${a.photoId ? 'Trocar' : 'Escolher'} foto deste story<input type="file" accept="image/*,video/*" data-bg></label>` : ''}
+      ${isFoto && G.inPh && G.inPh.length ? '<button class="btn sm full" data-ph>Usar uma das fotos dela</button>' : ''}
       <canvas width="540" height="960"></canvas>
       ${isFoto ? `<label class="field"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="${a.zoom}" data-zoom></label>
       <button class="btn sm" data-a="c">Centralizar foto</button>` : ''}
@@ -3517,6 +3818,7 @@ function renderPreviews() {
       const photo = () => loaded.get(gPhoto(st));
       card.querySelector('[data-zoom]').oninput = e => { a.zoom = +e.target.value; clampAdj(photo(), a); stale(); drawPreview(c, st); };
       card.querySelector('[data-a=c]').onclick = () => { a.ox = a.oy = 0; stale(); drawPreview(c, st); };
+      if (card.querySelector('[data-ph]')) card.querySelector('[data-ph]').onclick = () => pickHerPhoto(id => { a.photoId = id; a.ox = a.oy = 0; a.zoom = 1; stale(); renderPreviews(); });
       card.querySelector('input[data-bg]').onchange = async e => { const f = e.target.files[0]; if (!f) return; a.photoId = await saveImageFile(f); a.ox = a.oy = 0; a.zoom = 1; stale(); renderPreviews(); };
       let d = null;
       c.onpointerdown = e => { d = { x: e.clientX, y: e.clientY, ox: a.ox, oy: a.oy }; c.setPointerCapture(e.pointerId); };
@@ -3526,6 +3828,13 @@ function renderPreviews() {
     }
     box.appendChild(card);
   });
+}
+function pickHerPhoto(cb) {
+  const i = (G.is || []).find(x => x.id === G.influId);
+  $('#dlT').textContent = 'Fotos de ' + (i ? i.name : 'dela'); $('#dlBody').innerHTML = '<div class="pickgrid" id="hpGrid"></div>';
+  $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
+  (G.inPh || []).forEach(a => { const b = document.createElement('button'); b.title = a.name; b.setAttribute('aria-label', a.name); b.innerHTML = '<img alt="">';
+    loadImg(a.imageId).then(im => { if (im) b.querySelector('img').src = im.src; }); b.onclick = () => { $('#dlModal').hidden = true; cb(a.imageId); }; $('#hpGrid').appendChild(b); });
 }
 function stale() { if (G.files) { G.files = null; renderOuts(); } }
 function gEdited() { G.edited = true; stale(); updEditBar(); }
@@ -3562,13 +3871,34 @@ function updPrep() {
   if (G.files) return;
   $('#gPrep').textContent = n === tot ? 'Gerar e salvar imagens' : `Gerar ${n} de ${tot}`; $('#gPrep').disabled = !n;
 }
-$('#gNome').oninput = e => { G.nome = e.target.value; stale(); redrawPreviews(); updPrep(); };
+$('#gNome').oninput = e => { G.nome = e.target.value; stale(); redrawPreviews(); updPrep(); clearTimeout(G.inT); G.inT = setTimeout(gInflu, 250); };
+/* quem é a influenciadora de Gerar: mostra o que já foi enviado para ela e oferece as fotos dela */
+async function gInflu() {
+  const nm = G.nome.trim(), i = nm ? (G.is || []).find(x => sameName(x.name, nm)) : null, info = $('#gInInfo'), old = G.influId;
+  G.influId = i ? i.id : null; info.hidden = !nm; G.inPh = i ? await influPhotos(i.id) : [];
+  if (!nm) { if (old !== G.influId && G.tpl) renderPreviews(); return; }
+  if (!i) { info.innerHTML = 'Nova por aqui: ela entra em <b>Influenciadoras</b> quando você gerar.'; if (old !== G.influId && G.tpl) renderPreviews(); return; }
+  const es = (await DB.all('envios')).filter(e => e.influId === i.id).sort((a, b) => b.at - a.at), same = G.tpl && es.find(e => e.tplId === G.tpl.id);
+  info.innerHTML = `${same ? `⚠️ "${esc(same.tplName)}" já foi enviada para ela em ${dateBR(same.at)}. ` : ''}${es.length ? `${es.length} ${es.length === 1 ? 'envio' : 'envios'} para ela.` : 'Nada enviado para ela ainda.'}${G.inPh.length ? ` ${G.inPh.length} ${G.inPh.length === 1 ? 'foto dela guardada' : 'fotos dela guardadas'}.` : ''} <a href="#" id="gInOpen">Ver a página dela</a>`;
+  info.classList.toggle('warn', !!same);
+  $('#gInOpen').onclick = e => { e.preventDefault(); openInflu(i.id); };
+  if (old !== G.influId && G.tpl) renderPreviews();
+}
+/* imagens que entram nos stories gerados (para o registro do que foi enviado) */
+function envioIds() {
+  const ids = new Set();
+  G.tpl.stories.filter(st => !G.skip.has(st.id)).forEach(st => { const a = adjFor(st);
+    [st.mode === 'pronta' ? st.bgImageId : st.mode === 'video' ? st.videoId : gPhoto(st), ...st.layers.filter(l => l.type === 'image' || l.type === 'frame').map(l => (l.slot && a.frames[l.id] && a.frames[l.id].imageId) || l.imageId)]
+      .filter(Boolean).forEach(id => ids.add(id)); });
+  return [...ids];
+}
 $('#gLink').oninput = e => { G.link = e.target.value.trim(); stale(); redrawPreviews(); };
 $('#gGuide').onchange = redrawPreviews;
 $('#gSaveNew').onclick = gSaveNew;
 $('#gUndoEd').onclick = () => { G.tpl = null; G.edited = false; stale(); renderGerar(); };
 $('#gFoto').onchange = async e => {
   const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
+  if (!G.tpl) { toast('Escolha a sequência primeiro.'); return; }
   $('#busy').hidden = false;
   try {
     const ids = []; for (const f of files) ids.push(await saveImageFile(f));
@@ -3592,7 +3922,8 @@ async function addOverlaysHere(files) {
   try {
     pushUndo(true); const st = curStory(); let last = null, n = 0;
     for (const f of files) {
-      const src = await saveImageFile(f), i = loaded.get(src), full = Math.abs(i.naturalWidth / i.naturalHeight - 9 / 16) < 0.04;
+      const src = await saveImageFile(f); if (!(await okToUse(src))) continue;
+      const i = loaded.get(src), full = Math.abs(i.naturalWidth / i.naturalHeight - 9 / 16) < 0.04;
       const k = full ? W / i.naturalWidth : Math.min(1, 900 / i.naturalWidth), cnt = st.layers.filter(x => x.overlay).length;
       // print de tela cheia fica travado; pedaço (legenda, enquete) entra solto, um pouco deslocado do anterior, pronto para arrastar
       last = { id: uid(), type: 'image', overlay: true, locked: full, imageId: src, bgTol: 30,
@@ -3624,7 +3955,8 @@ async function addOverlays(files) {
     for (let k = 0; k < files.length; k++) {
       const idx = E.si + k; if (idx >= 8) break;
       while (E.tpl.stories.length <= idx) E.tpl.stories.push(newStory());
-      const st = E.tpl.stories[idx], src = await saveImageFile(files[k]), i = loaded.get(src);
+      const src = await saveImageFile(files[k]); if (!(await okToUse(src))) continue;
+      const st = E.tpl.stories[idx], i = loaded.get(src);
       // o print entra igual ao arquivo enviado; apagar o fundo é opcional (painel do print → "Sem fundo")
       const layer = { id: uid(), type: 'image', overlay: true, locked: true, imageId: src, bgTol: 30,
         x: 540, y: 960, w: i.naturalWidth * Math.min(1, W / i.naturalWidth), h: i.naturalHeight * Math.min(1, W / i.naturalWidth), rot: 0, opacity: 1 }; // sem esticar
@@ -3813,9 +4145,20 @@ $('#gPrep').onclick = async () => {
   if (!gOnly().size) { toast('Marque pelo menos 1 story.'); return; }
   const sem = G.tpl.stories.findIndex(s => !G.skip.has(s.id) && s.mode !== 'pronta' && s.mode !== 'video' && !gPhoto(s));
   if (sem >= 0) { toast(`Falta a foto do story ${sem + 1}. Toque em "Escolher foto deste story".`); return; }
+  const ids = envioIds(), prevI = (G.is || []).find(x => sameName(x.name, G.nome));
+  if (prevI && pref('warn', '1') === '1') {
+    const sent = new Map(); (await DB.all('envios')).filter(e => e.influId === prevI.id && !(e.id === G.envioId && G.envioTpl === G.tpl.id && G.envioInf === prevI.id)).forEach(e => e.ids.forEach(id => { if (!sent.has(id)) sent.set(id, e); }));
+    const rep = ids.filter(id => sent.has(id));
+    if (rep.length) { const e = sent.get(rep[0]);
+      if (!await ask(`${rep.length} ${rep.length === 1 ? 'imagem destes stories já foi enviada' : 'imagens destes stories já foram enviadas'} para ${prevI.name} ("${e.tplName}", ${dateBR(e.at)}). Gerar mesmo assim?`, 'Gerar mesmo assim', true)) return; }
+  }
   $('#busy').hidden = false;
   try {
     G.files = await generateFiles(G.tpl, Object.assign({}, G, { only: gOnly(), onProgress: t => busyMsg(t) }));
+    const inf = await ensureInflu(G.nome); G.influId = inf.id; if (!(G.is || []).some(x => x.id === inf.id)) (G.is ||= []).push(inf);
+    const env = { id: G.envioId && G.envioTpl === G.tpl.id && G.envioInf === inf.id ? G.envioId : uid(), influId: inf.id, tplId: G.src ? G.src.id : G.tpl.id, tplName: G.tpl.name,
+      at: Date.now(), n: G.files.length, ids };
+    await DB.put('envios', env); Object.assign(G, { envioId: env.id, envioTpl: G.tpl.id, envioInf: inf.id }); gInflu();
     const h = await saveEntry({ kind: 'influenciadora', templateId: G.tpl.id, templateName: G.tpl.name, nome: G.nome.trim(), link: G.link,
       photoId: G.photoId, adj: JSON.parse(JSON.stringify(G.adj)), extra: G.extra || null }, G.files);
     if (typeof GeradorStories.onExport === 'function') { try { GeradorStories.onExport(h, G.files); } catch (e) { console.error(e); } }
@@ -3857,12 +4200,13 @@ async function openWhats(tpl, files, nome) {
   files = files.map(f => f.sid ? f : Object.assign({}, f, { sid: (tpl.stories[parseInt(f.name, 10) - 1] || {}).id }));   // arquivos antigos: o número do nome diz o story
   const n = files.length, wa = tpl.wa || {}, msgs = wa.msgs || {};
   const folder = tpl.folderId ? (await allFolders()).find(f => f.id === tpl.folderId) : null;
+  const inf = (nome && await findInflu(nome)) || (tpl.influId && await DB.get('influs', tpl.influId)) || null; if (inf && !nome) nome = inf.name;
   const urls = files.map(f => URL.createObjectURL(f.blob)); nome = nome || (folder && folder.name) || '';
   $('#dlT').textContent = 'Enviar pelo WhatsApp';
-  $('#dlBody').innerHTML = `<label class="field"><span>Mensagem de abertura ({nome} vira o nome dela)</span><textarea id="waIntro" rows="2">${esc(wa.intro || WA_INTRO)}</textarea></label>
+  $('#dlBody').innerHTML = `<label class="field"><span>Mensagem de abertura ({nome} vira o nome dela)</span><textarea id="waIntro" rows="2">${esc(wa.intro || pref('wa-intro', WA_INTRO))}</textarea></label>
     <div class="wa-list">${files.map((f, k) => `<div class="wa-row">${mediaTag(urls[k], f)}<label class="field"><span>Legenda do story ${k + 1}</span>
       <input type="text" data-wa="${k}" value="${esc(msgs[f.sid] ?? waDefault(k, n))}"></label></div>`).join('')}</div>
-    <label class="field"><span>WhatsApp da influenciadora (opcional)</span><input type="tel" id="waTel" inputmode="tel" placeholder="Ex.: 11 91234-5678" value="${esc(folder && folder.phone || '')}"></label>
+    <label class="field"><span>WhatsApp da influenciadora (opcional)</span><input type="tel" id="waTel" inputmode="tel" placeholder="Ex.: 11 91234-5678" value="${esc(inf && inf.phone || folder && folder.phone || '')}"></label>
     <label class="check"><input type="checkbox" id="waKeep" checked> Salvar estas legendas na sequência (a equipe usa da próxima vez)</label>
     <div class="grid2"><button class="btn primary" id="waAll">Tudo de uma vez</button><button class="btn" id="waOne">Um por um</button></div>
     <p class="small muted" id="waTip">De uma vez: vão todos os stories e uma mensagem com a ordem. Um por um: cada story vai com a sua legenda (você escolhe a conversa a cada envio).</p>
@@ -3879,7 +4223,8 @@ async function openWhats(tpl, files, nome) {
         t.wa = { intro: $('#waIntro').value.trim(), msgs: m }; t.updatedAt = Date.now(); tpl.wa = t.wa; await DB.put('templates', t);
         if (E.tpl && E.tpl.id === t.id) { E.tpl.wa = t.wa; E.tpl.updatedAt = t.updatedAt; } } }
     const tel = waPhone($('#waTel').value);
-    if (folder && tel !== (folder.phone || '')) { folder.phone = tel; folder.updatedAt = Date.now(); await DB.put('folders', folder); }
+    if (inf && tel && tel !== (inf.phone || '')) { inf.phone = tel; inf.updatedAt = Date.now(); await DB.put('influs', inf); }
+    else if (!inf && folder && tel !== (folder.phone || '')) { folder.phone = tel; folder.updatedAt = Date.now(); await DB.put('folders', folder); }
     return tel;
   };
   const openChat = tel => window.open(`https://wa.me/${tel}?text=${encodeURIComponent(text())}`, '_blank');
@@ -3971,28 +4316,36 @@ async function keepBgsInFolder(t, folderId) {
   return ids.length;
 }
 $('#edSave').onclick = async () => {
-  await saveNow(); const fs = await allFolders(), bgs = tplBgIds(E.tpl).length;
+  await saveNow(); const fs = await allFolders(), is = await allInflus(), bgs = tplBgIds(E.tpl).length;
   $('#dlT').textContent = 'Salvar';
   $('#dlBody').innerHTML = `<label class="field"><span>Nome</span><input type="text" id="svName" value="${esc(E.tpl.name)}"></label>
-    <label class="field"><span>Pasta da influenciadora</span><select id="svFolder"><option value="">Sem pasta</option>${fs.map(f => `<option value="${f.id}" ${f.id === E.tpl.folderId ? 'selected' : ''}>📁 ${esc(f.name)}</option>`).join('')}
-      <option value="+">＋ Criar pasta nova…</option></select></label>
-    <label class="field" id="svNewW" hidden><span>Nome da influenciadora (vira o nome da pasta)</span><input type="text" id="svNew" placeholder="Ex.: Ana Souza" autocomplete="off"></label>
-    ${bgs ? `<label class="check"><input type="checkbox" id="svBgs" checked> Guardar na pasta ${bgs > 1 ? `as ${bgs} fotos de fundo` : 'a foto de fundo'} desta sequência</label>` : ''}
+    <div class="grid2"><label class="field"><span>Para qual influenciadora</span><select id="svInflu">${influOpts(is, E.tpl.influId)}</select></label>
+    <label class="field"><span>Pasta</span><select id="svFolder"><option value="">Sem pasta</option>${fs.map(f => `<option value="${f.id}" ${f.id === E.tpl.folderId ? 'selected' : ''}>📁 ${esc(f.name)}</option>`).join('')}
+      <option value="+">＋ Nova pasta…</option></select></label></div>
+    <label class="field" id="svInNewW" hidden><span>Nome da influenciadora nova</span><input type="text" id="svInNew" placeholder="Ex.: Ana Souza" autocomplete="off"></label>
+    <label class="field" id="svNewW" hidden><span>Nome da pasta nova</span><input type="text" id="svNew" placeholder="Ex.: Remarketing dezembro" autocomplete="off"></label>
+    ${bgs ? `<label class="check" id="svBgsW"><input type="checkbox" id="svBgs" checked> Guardar ${bgs > 1 ? `as ${bgs} fotos de fundo` : 'a foto de fundo'} nas fotos dela</label>` : ''}
     <div class="grid2"><button class="btn primary" id="svOk">Salvar</button><button class="btn" id="svCopy">Salvar como novo</button></div>`;
   $('#dlModal').hidden = false; $('#dlClose').onclick = () => { $('#dlModal').hidden = true; };
-  if (!E.tpl.folderId && fs.length === 0) { $('#svFolder').value = '+'; $('#svNewW').hidden = false; }
+  wireInfluSel('sv');
+  const bgW = () => { if ($('#svBgsW')) $('#svBgsW').hidden = !$('#svInflu').value; }; bgW();
+  const ch = $('#svInflu').onchange; $('#svInflu').onchange = () => { ch(); bgW(); };
   $('#svFolder').onchange = () => { $('#svNewW').hidden = $('#svFolder').value !== '+'; if ($('#svFolder').value === '+') $('#svNew').focus(); };
   const nm = () => $('#svName').value.trim() || 'Sem nome';
   const fd = async () => { const v = $('#svFolder').value; if (v !== '+') return v || null;
-    const n = $('#svNew').value.trim(); if (!n) return undefined;
-    const ex = fs.find(f => f.name.trim().toLowerCase() === n.toLowerCase()); if (ex) return ex.id;
+    const n = $('#svNew').value.trim(); if (!n) return null;   // sem nome: fica sem pasta (não trava o salvar)
+    const ex = fs.find(f => sameName(f.name, n)); if (ex) return ex.id;
     const f = { id: uid(), name: n, createdAt: Date.now(), updatedAt: Date.now() }; await DB.put('folders', f); return f.id; };
-  const finish = async (t, verb) => { const k = $('#svBgs') && $('#svBgs').checked ? await keepBgsInFolder(t, t.folderId) : 0;
-    const f = t.folderId && (await allFolders()).find(x => x.id === t.folderId);
-    $('#dlModal').hidden = true; toast(`"${t.name}" ${verb}${f ? ` na pasta ${f.name}` : ''}${k ? ` com ${k > 1 ? k + ' fotos' : 'a foto'} de fundo` : ''}`); };
-  const go = async copy => { const f = await fd(); if (f === undefined) { toast('Escreva o nome da influenciadora.'); $('#svNew').focus(); return; }
-    if (!copy) { E.tpl.name = nm(); E.tpl.folderId = f; $('#edName').value = E.tpl.name; E.tpl.updatedAt = Date.now(); await saveNow(); await finish(E.tpl, 'salvo'); return; }
-    const n = cloneTpl(E.tpl, nm() === E.tpl.name ? nm() + ' (cópia)' : nm()); n.folderId = f; await DB.put('templates', n);
+  const finish = async (t, verb) => {
+    let k = 0; if (t.influId && $('#svBgs') && $('#svBgs').checked) {
+      const have = new Set((await influPhotos(t.influId)).map(a => a.imageId)), ids = tplBgIds(t).filter(id => !have.has(id));
+      if (ids.length) await addAssets(ids.map((imageId, j) => ({ imageId, name: `${t.name} · foto ${j + 1}` })), null, { influId: t.influId, quiet: true }); k = ids.length; }
+    const f = t.folderId && (await allFolders()).find(x => x.id === t.folderId), inf = t.influId && await DB.get('influs', t.influId);
+    $('#dlModal').hidden = true; toast(`"${t.name}" ${verb}${inf ? ` para ${inf.name}` : ''}${f ? ` na pasta ${f.name}` : ''}${k ? ` (+${k > 1 ? k + ' fotos' : '1 foto'} dela)` : ''}`); };
+  const go = async copy => { const f = await fd(), inf = await influFromSel('sv');
+    const setInf = t => { if (inf) t.influId = inf; else delete t.influId; };
+    if (!copy) { E.tpl.name = nm(); E.tpl.folderId = f; setInf(E.tpl); $('#edName').value = E.tpl.name; E.tpl.updatedAt = Date.now(); await saveNow(); renderInfluBar(); await finish(E.tpl, 'salvo'); return; }
+    const n = cloneTpl(E.tpl, nm() === E.tpl.name ? nm() + ' (cópia)' : nm()); n.folderId = f; setInf(n); await DB.put('templates', n);
     await finish(n, 'criado como novo'); await openEditor(n.id); };
   $('#svOk').onclick = () => go(false); $('#svCopy').onclick = () => go(true);
 };
@@ -4196,9 +4549,9 @@ function showCloud() {
 // sem conexão na abertura: tenta de novo sozinho (antes ficava "só neste aparelho" até recarregar a página)
 let syncing = null;
 async function resync(force) {
-  if (syncing || document.visibilityState !== 'visible') return;
+  if (syncing) return syncing; if (document.visibilityState !== 'visible') return;
   if (!force && cloudOK && Date.now() - lastSync < 20000) return;
-  syncing = cloudSync().then(ok => { if (ok === 'novo') renderTplList(); }).finally(() => { syncing = null; });
+  return syncing = cloudSync().then(ok => { if (ok === 'novo') renderTplList(); }).finally(() => { syncing = null; });
 }
 document.addEventListener('visibilitychange', () => resync());
 addEventListener('online', () => resync(true));

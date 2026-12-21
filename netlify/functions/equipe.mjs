@@ -1,8 +1,8 @@
 /* Banco de dados geral do Gerador de Stories (Netlify Functions + Netlify Blobs).
    Todo modelo salvo no app vem para cá e aparece para todo mundo que abre o site.
 
-   Guarda quatro tipos (c): template (projetos: sequências e stories), folder (pastas), asset (imagens da biblioteca)
-   e preset (padrões de legenda/enquete: estilo, tamanho e posição; e pushes salvos, kind 'push').
+   Guarda seis tipos (c): template (projetos: sequências e stories), folder (pastas), asset (imagens da biblioteca),
+   preset (padrões de legenda/enquete e pushes salvos), influ (influenciadoras) e envio (o que foi gerado para cada uma).
    GET  /api/equipe?a=list                       → { templates, deleted, folders, deletedFolders, assets, deletedAssets, presets, deletedPresets }
    POST /api/equipe?a=put&c=TIPO    (JSON)       → salva um item (409 + {current} se o do servidor for mais novo)
    POST /api/equipe?a=del&c=TIPO&id=ID           → exclui um item para todos
@@ -21,13 +21,17 @@ const json = (d, status = 200) => new Response(JSON.stringify(d), { status, head
 const okId = id => /^[A-Za-z0-9_-]{1,64}$/.test(id || '');
 const MAX_PART = 4.5 * 1024 * 1024;
 // prefixo do item e do "excluído" de cada tipo (template mantém t-/d- das versões anteriores)
-const COL = { template: ['t-', 'd-'], folder: ['f-', 'xf-'], asset: ['a-', 'xa-'], preset: ['p-', 'xp-'] };
+const COL = { template: ['t-', 'd-'], folder: ['f-', 'xf-'], asset: ['a-', 'xa-'], preset: ['p-', 'xp-'], influ: ['i-', 'xi-'], envio: ['e-', 'xe-'] };
 const valid = {
   template: t => okId(t.id) && Array.isArray(t.stories) && typeof t.name === 'string',
   folder: f => okId(f.id) && typeof f.name === 'string' && f.name.length <= 120,
   asset: a => okId(a.id) && okId(a.imageId) && typeof a.name === 'string',
   preset: p => okId(p.id) && typeof p.name === 'string' && p.name.length <= 120 && ['text', 'poll', 'push'].includes(p.kind)
-    && p.props && typeof p.props === 'object' && JSON.stringify(p.props).length <= (p.kind === 'push' ? 40000 : 4000)
+    && p.props && typeof p.props === 'object' && JSON.stringify(p.props).length <= (p.kind === 'push' ? 40000 : 4000),
+  // influenciadora: nome, WhatsApp e observações
+  influ: i => okId(i.id) && typeof i.name === 'string' && i.name.length <= 120 && JSON.stringify(i).length <= 8000,
+  // envio: o que foi gerado para uma influenciadora (quais imagens entraram), para avisar quando algo se repete
+  envio: e => okId(e.id) && okId(e.influId) && Array.isArray(e.ids) && e.ids.length <= 400 && JSON.stringify(e).length <= 30000
 };
 
 export default async (req) => {
@@ -43,9 +47,9 @@ export default async (req) => {
         const [{ blobs: is }, { blobs: ds }] = await Promise.all([modelos.list({ prefix: p }), modelos.list({ prefix: x })]);
         return [(await Promise.all(is.map(b => modelos.get(b.key, { type: 'json' })))).filter(Boolean), ds.map(b => b.key.slice(x.length))];
       };
-      const [[templates, deleted], [folders, deletedFolders], [assets, deletedAssets], [presets, deletedPresets]] =
-        await Promise.all([get(...COL.template), get(...COL.folder), get(...COL.asset), get(...COL.preset)]);
-      return json({ templates, deleted, folders, deletedFolders, assets, deletedAssets, presets, deletedPresets });
+      const [[templates, deleted], [folders, deletedFolders], [assets, deletedAssets], [presets, deletedPresets], [influs, deletedInflus], [envios, deletedEnvios]] =
+        await Promise.all([get(...COL.template), get(...COL.folder), get(...COL.asset), get(...COL.preset), get(...COL.influ), get(...COL.envio)]);
+      return json({ templates, deleted, folders, deletedFolders, assets, deletedAssets, presets, deletedPresets, influs, deletedInflus, envios, deletedEnvios });
     }
 
     if (a === 'put' && write) {
