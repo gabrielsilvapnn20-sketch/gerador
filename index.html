@@ -554,7 +554,7 @@ body.puopen{overflow:hidden}
 .pushpanel .sec{display:flex;flex-direction:column;gap:10px}
 .gtexts{display:flex;flex-wrap:wrap;gap:6px}.gtexts .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .geditbar{border-color:var(--accent)}
-.puicon{width:56px;height:56px;border-radius:13px;object-fit:cover;background:var(--surface-2)}
+.puicon{width:56px;height:56px;border-radius:13px;object-fit:contain;background:var(--surface-2)}
 .pulist{display:flex;flex-direction:column;gap:12px}
 .puitem{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface)}
 .puitem-h{display:flex;align-items:center;gap:4px}.puitem-h .grow{flex:1}.puitem-h .btn.sm{padding:0 9px}
@@ -3447,6 +3447,17 @@ function pushGlass(ctx, P, bgc, X, Y, BW, BH, RR, a = {}) {
   g.addColorStop(0, `rgba(255,255,255,${.26 * r})`); g.addColorStop(0.5, `rgba(255,255,255,${.08 * r})`); g.addColorStop(1, `rgba(255,255,255,${.18 * r})`);
   ctx.save(); rrect(ctx, X + 0.75, Y + 0.75, BW - 1.5, BH - 1.5, RR); ctx.strokeStyle = g; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
 }
+/* cor média da borda de uma imagem (fundo do ícone quando ela não é quadrada) */
+const ICON_BG = new WeakMap();
+function iconEdgeColor(im) {
+  if (ICON_BG.has(im)) return ICON_BG.get(im);
+  let col = '#ffffff';
+  try { const c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, 24, 24);
+    const d = g.getImageData(0, 0, 24, 24).data; let r = 0, gg = 0, b = 0, a = 0;
+    for (let k = 0; k < 24; k++) for (const [x, y] of [[k, 0], [k, 23], [0, k], [23, k]]) { const i = (y * 24 + x) * 4, w = d[i + 3] / 255; r += d[i] * w; gg += d[i + 1] * w; b += d[i + 2] * w; a += w; }
+    if (a > 8) col = `rgb(${Math.round(r / a)},${Math.round(gg / a)},${Math.round(b / a)})`; } catch (e) {}
+  ICON_BG.set(im, col); return col;
+}
 function drawPushCard(ctx, P, it, L, bgc, o, stack = 0) {
   // bordinhas atrás (a mais funda primeiro)
   for (let i = stack; i >= 1; i--) {
@@ -3461,7 +3472,11 @@ function drawPushCard(ctx, P, it, L, bgc, o, stack = 0) {
   ctx.save(); ctx.scale(PT, PT);
   const ix = L.x + L.padL, iy = L.y + (L.h - L.ic) / 2, ir = L.ic * 0.2237;
   const icon = it.iconId ? img(it.iconId, o.redraw) : null;
-  if (icon) { ctx.save(); rrect(ctx, ix, iy, L.ic, L.ic, ir); ctx.clip(); const s0 = Math.max(L.ic / icon.naturalWidth, L.ic / icon.naturalHeight);
+  if (icon) { ctx.save(); rrect(ctx, ix, iy, L.ic, L.ic, ir); ctx.clip();
+    // quase quadrada: preenche o ícone; comprida ou alta: aparece inteira, com a cor da borda dela em volta (sem cortar os lados)
+    const ar = icon.naturalWidth / icon.naturalHeight, sq = ar > 0.9 && ar < 1.11;
+    if (!sq) { ctx.fillStyle = iconEdgeColor(icon); ctx.fillRect(ix, iy, L.ic, L.ic); }
+    const s0 = (sq ? Math.max : Math.min)(L.ic / icon.naturalWidth, L.ic / icon.naturalHeight) * (sq ? 1 : 0.92);
     const iw = icon.naturalWidth * s0, ih = icon.naturalHeight * s0; ctx.drawImage(icon, ix + (L.ic - iw) / 2, iy + (L.ic - ih) / 2, iw, ih); ctx.restore(); }
   else drawDefaultIcon(ctx, ix, iy, L.ic, ir);
   const bt = String(it.badge || '').trim();
