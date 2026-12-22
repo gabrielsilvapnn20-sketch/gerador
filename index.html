@@ -744,9 +744,9 @@ body.igopen{overflow:hidden}
         <section class="sec pu-fundo"><h4>Fundo</h4>
           <div class="row"><label class="btn sm filebtn">Enviar foto de fundo<input type="file" id="puBg" accept="image/*,video/*"></label>
             <button class="btn sm" id="puBgDef">Fundo padrão</button></div>
-          <div class="seg" id="puBgFit" role="group" aria-label="Encaixe da foto" hidden><button data-f="inteira" aria-pressed="true">Imagem inteira</button><button data-f="preencher" aria-pressed="false">Preencher a tela</button></div>
+          <div class="seg" id="puBgFit" role="group" aria-label="Encaixe da foto" hidden><button data-f="preencher" aria-pressed="true">Preencher a tela</button><button data-f="inteira" aria-pressed="false">Imagem inteira</button></div>
           <label class="field" id="puBgZoomW" hidden><span>Zoom da foto</span><input type="range" id="puBgZoom" min="1" max="3" step="0.01" value="1"></label>
-          <p class="small muted" id="puBgFitTip" hidden>Arraste a foto na prévia para escolher o que aparece. Imagem inteira: a foto toda, sem cortar os lados. Preencher: ocupa a tela toda.</p>
+          <p class="small muted" id="puBgFitTip" hidden>Arraste a foto na prévia para escolher a parte que aparece. Imagem inteira: mostra a foto toda, com faixas onde sobrar espaço.</p>
           <label class="check"><input type="checkbox" id="puNoBg"> Só a notificação (sem fundo)</label>
 </section>
         <section class="sec"><h4>Pushes salvos</h4>
@@ -3326,6 +3326,7 @@ var PUSH_EDIT = null;   // editando o push de um story (camada): { tplId, si, la
 let PU = (() => { try { return { ...pushDefaults(), ...JSON.parse(localStorage.getItem('gs-push') || '{}') }; } catch (e) { return pushDefaults(); } })();
 if (PU.ts > 30 || PU.ms > 30) { PU.ts = 15; PU.ms = 15; }   // versão anterior guardava em pixels
 if (!Array.isArray(PU.list)) PU.list = pushDefaults().list;
+if (!PU.fit2) { PU.bgFit = 'preencher'; PU.bgZoom = 1; PU.bgX = PU.bgY = 0; PU.fit2 = 1; }   // a foto volta a preencher a tela (padrão)
 const savePU = () => { if (PUSH_EDIT) return; try { localStorage.setItem('gs-push', JSON.stringify(PU)); } catch (e) {} };
 function pushDefaultBg(ctx) {
   let g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#b65fd0'); g.addColorStop(0.45, '#8a3fe0'); g.addColorStop(1, '#13b8e6');
@@ -3384,7 +3385,7 @@ function pushGroupLayout(P, topFix) {
 let pushBgCache = { key: '', c: null };
 /* lugar da foto de fundo do push: "inteira" cabe toda na tela, "preencher" cobre a tela; o zoom e o arraste ajustam o enquadramento */
 function pushBgPlace(P, bg) {
-  const nw = bg.naturalWidth, nh = bg.naturalHeight, base = (P.bgFit === 'preencher' ? Math.max : Math.min)(W / nw, H / nh);
+  const nw = bg.naturalWidth, nh = bg.naturalHeight, base = (P.bgFit === 'inteira' ? Math.min : Math.max)(W / nw, H / nh);
   const s = base * clamp(P.bgZoom || 1, 1, 4), dw = nw * s, dh = nh * s;
   const lim = (off, d, T) => d >= T ? clamp(off, (T - d) / 2, (d - T) / 2) : clamp(off, (d - T) / 2, (T - d) / 2);
   const ox = lim(P.bgX || 0, dw, W), oy = lim(P.bgY || 0, dh, H);
@@ -3585,7 +3586,7 @@ function renderPush() {
     val('#puHeadText', 'headerText'); val('#puGap', 'gapPt', '#puGapV');
     $('#puHead').checked = PU.header; $('#puClose').checked = PU.closeBtn; $('#puRecent').value = String(PU.recent ?? 1); $('#puRecent').disabled = !PU.header;
     $('#puNoBg').checked = PU.noBg; $('#puBgFit').hidden = $('#puBgFitTip').hidden = $('#puBgZoomW').hidden = !PU.bgId || PU.noBg; $('#puBgZoom').value = PU.bgZoom || 1;
-    document.querySelectorAll('#puBgFit button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === (PU.bgFit === 'preencher' ? 'preencher' : 'inteira'))));
+    document.querySelectorAll('#puBgFit button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === (PU.bgFit === 'inteira' ? 'inteira' : 'preencher'))));
     $('#puBold').setAttribute('aria-pressed', String(PU.bold));
     document.querySelectorAll('#puMode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === (multi() ? 'varias' : 'uma'))));
     document.querySelectorAll('.pushpanel .pu-uma').forEach(e => e.hidden = multi());
@@ -3643,7 +3644,7 @@ function renderPush() {
   $('#puRecent').onchange = e => set('recent', +e.target.value);
   $('#puNoBg').onchange = e => set('noBg', e.target.checked);
   $('#puBold').onclick = () => { set('bold', !PU.bold); $('#puBold').setAttribute('aria-pressed', String(PU.bold)); };
-  $('#puBg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; PU.noBg = false; Object.assign(PU, { bgZoom: 1, bgX: 0, bgY: 0 }); set('bgId', await saveImageFile(f)); fill(); };
+  $('#puBg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; PU.noBg = false; Object.assign(PU, { bgFit: 'preencher', bgZoom: 1, bgX: 0, bgY: 0 }); set('bgId', await saveImageFile(f)); fill(); };
   document.querySelectorAll('#puBgFit button').forEach(b => b.onclick = () => { Object.assign(PU, { bgZoom: 1, bgX: 0, bgY: 0 }); set('bgFit', b.dataset.f); fill(); });
   $('#puBgZoom').oninput = e => set('bgZoom', +e.target.value);
   $('#puBgDef').onclick = () => { PU.noBg = false; set('bgId', null); fill(); };
