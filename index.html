@@ -608,6 +608,9 @@ body.igopen{overflow:hidden}
   .topbar .themebtn{display:none}
   .topbar{gap:6px}.topbar .brand{font-size:1.2rem}
 }
+.shapes{display:flex;flex-wrap:wrap;gap:6px}.shapes button{border:1px solid var(--line-2);background:var(--surface);color:var(--fg);font:600 13px var(--f-body);padding:8px 12px;border-radius:999px;cursor:pointer;min-height:38px}
+.shapes button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.ig-hint{margin:-4px 0 0;font-size:13px;color:rgba(255,255,255,.7);text-align:center}
 </style>
 </head>
 <body>
@@ -954,6 +957,7 @@ body.igopen{overflow:hidden}
   <textarea id="igText" rows="2" aria-label="Texto" placeholder="Escreva aqui"></textarea>
   <div class="ig-styles" id="igStyles" role="listbox" aria-label="Estilo"></div>
   <div class="ig-colors" id="igColors" aria-label="Cor do texto"></div>
+  <p class="ig-hint" id="igHint">Para pintar só uma palavra: selecione ela no texto e toque numa cor.</p>
 </div>
 <div class="puov" id="puOv" hidden role="dialog" aria-modal="true" aria-label="Criar push"><div class="puov-body" id="puOvBody"></div></div>
 <div class="pickbar" id="pickBar" hidden><span>👆 Toque na foto em que o quadro deve ficar</span><button class="btn sm" id="pickCancel">Cancelar</button></div>
@@ -1272,11 +1276,44 @@ function layoutText(l, vals) {
   const PAD = { none: [0, 0], ig: [.32, .06], pill: [.45, .12], block: [.45, .32], line: [.3, .07], round: [.42, .1], rect: [.38, .26], tight: [.16, .05] }[l.bg] || [.45, 0];
   const padX = l.size * PAD[0], padY = l.size * PAD[1];
   const maxW = Math.max(20, l.w - padX * 2);
-  let full = fill(l.text, vals); if (l.upper) full = full.toUpperCase();
+  const segs = textSegs(l, vals);
+  let full = segs ? segs.map(g => g.t).join('') : fill(l.text, vals); if (l.upper && !segs) full = full.toUpperCase();
   const lines = wrapLines(full, maxW);
+  let cols = null, starts = null;
+  if (segs) {   // cor de cada letra e onde cada linha começa no texto
+    cols = []; segs.forEach(g => { for (let k = 0; k < g.t.length; k++) cols.push(g.c); });
+    starts = []; let pos = 0; lines.forEach(ln => { const at = full.indexOf(ln, pos); starts.push(at < 0 ? pos : at); pos = (at < 0 ? pos : at) + ln.length; });
+  }
   const lineH = l.size * (l.lineHeight || 1.22);
   const widths = lines.map(s => mctx.measureText(s).width);
-  return { lines, widths, lineH, padX, padY, h: lines.length * lineH + padY * 2 };
+  return { lines, widths, lineH, padX, padY, h: lines.length * lineH + padY * 2, cols, starts };
+}
+/* cor em partes do texto (selecionar uma palavra e tocar numa cor): l.runs = [{ s, e, c }] nas posições do texto escrito */
+function textSegs(l, vals) {
+  const raw = String(l.text || ''), runs = (l.runs || []).filter(r => r.e > r.s).sort((a, b) => a.s - b.s);
+  if (!runs.length) return null;
+  const segs = []; let p = 0;
+  for (const r of runs) { const a = Math.max(p, r.s), b = Math.min(raw.length, r.e); if (b <= a) continue;
+    if (a > p) segs.push({ t: raw.slice(p, a), c: null }); segs.push({ t: raw.slice(a, b), c: r.c }); p = b; }
+  if (p < raw.length) segs.push({ t: raw.slice(p), c: null });
+  segs.forEach(g => { g.t = fill(g.t, vals); if (l.upper) g.t = g.t.toUpperCase(); });
+  return segs;
+}
+/* depois de editar o texto, as partes coloridas acompanham as letras */
+function shiftRuns(l, before, after) {
+  if (!l.runs || before === after) return;
+  let a = 0; while (a < before.length && a < after.length && before[a] === after[a]) a++;
+  let b = 0; while (b < before.length - a && b < after.length - a && before[before.length - 1 - b] === after[after.length - 1 - b]) b++;
+  const oEnd = before.length - b, d = after.length - before.length;
+  const mv = (p, end) => p <= a ? p : p >= oEnd ? p + d : end ? a + (after.length - b - a) : a;
+  l.runs = l.runs.map(r => ({ s: mv(r.s, false), e: mv(r.e, true), c: r.c })).filter(r => r.e > r.s);
+  if (!l.runs.length) delete l.runs;
+}
+function setRun(l, s, e, c) {
+  const rs = [];
+  (l.runs || []).forEach(r => { if (r.e <= s || r.s >= e) rs.push(r); else { if (r.s < s) rs.push({ s: r.s, e: s, c: r.c }); if (r.e > e) rs.push({ s: e, e: r.e, c: r.c }); } });
+  if (c && c.toLowerCase() !== String(l.color || '').toLowerCase()) rs.push({ s, e, c });
+  if (rs.length) l.runs = rs.sort((x, y) => x.s - y.s); else delete l.runs;
 }
 function layerH(l, vals) { return l.type === 'push' ? pushLayerH(l) : l.type === 'text' ? layoutText(l, vals).h : l.type === 'poll' ? pollLayout(l, vals).h : l.h; }
 
@@ -1342,6 +1379,11 @@ function drawText(ctx, l, vals, redraw) {
   }
   L.lines.forEach((ln, i) => {
     const tw = L.widths[i], cy = top + L.padY + L.lineH * (i + 0.5);
+    // pedaços da linha com a cor de cada um (sem partes coloridas, é a linha inteira na cor do texto)
+    const parts = []; if (L.cols) { const st = L.starts[i]; for (let k = 0; k < ln.length; k++) { const c = L.cols[st + k] || null;
+      if (parts.length && parts[parts.length - 1].c === c) parts[parts.length - 1].t += ln[k]; else parts.push({ t: ln[k], c }); } }
+    if (!parts.length) parts.push({ t: ln, c: null });
+    const each = fn => { let x = 0; parts.forEach(pt => { fn(pt.t, x, pt.c || l.color); x += ctx.measureText(pt.t).width; }); };
     const tx = l.align === 'left' ? aL : l.align === 'right' ? aR - tw : (aL + aR) / 2 - tw / 2;
     if (l.bg === 'ig' && ln.trim()) {
       ctx.fillStyle = hexA(l.bgColor, l.bgOpacity); const ph = L.lineH + 2;
@@ -1355,10 +1397,10 @@ function drawText(ctx, l, vals, redraw) {
       ctx.fillStyle = hexA(l.bgColor, l.bgOpacity); const ph = L.lineH * 0.98;
       rrect(ctx, tx - L.padX, cy - ph / 2, tw + 2 * L.padX, ph, ph / 2); ctx.fill();
     }
-    if (l.glow) { ctx.shadowColor = l.color; ctx.shadowBlur = l.size * 0.45; ctx.fillStyle = l.color; ctx.fillText(ln, tx, cy); ctx.shadowBlur = l.size * 0.15; }
+    if (l.glow) { each((t, x, c) => { ctx.shadowColor = c; ctx.shadowBlur = l.size * 0.45; ctx.fillStyle = c; ctx.fillText(t, tx + x, cy); }); ctx.shadowBlur = l.size * 0.15; }
     else if (l.shadow) { ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = l.size * 0.18; ctx.shadowOffsetY = l.size * 0.04; }
-    if (l.stroke) { ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, l.size * 0.14); ctx.strokeStyle = l.color === '#000000' ? '#ffffff' : '#000000'; ctx.strokeText(ln, tx, cy); }
-    ctx.fillStyle = l.glow ? '#ffffff' : l.color; ctx.fillText(ln, tx, cy);
+    if (l.stroke) { ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, l.size * 0.14); each((t, x, c) => { ctx.strokeStyle = c === '#000000' ? '#ffffff' : '#000000'; ctx.strokeText(t, tx + x, cy); }); }
+    each((t, x, c) => { if (l.glow) ctx.shadowColor = c; ctx.fillStyle = l.glow ? '#ffffff' : c; ctx.fillText(t, tx + x, cy); });
     ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   });
 }
@@ -1411,7 +1453,32 @@ function drawStory(ctx, st, o) {
   ctx.restore();
 }
 /* o print sai exatamente como foi enviado (sem sombra nem cor por trás) */
-function drawPrint(ctx, l, i, o) { drawImg(ctx, i, -l.w / 2, -l.h / 2, l.w, l.h, o); }
+/* forma da imagem (como no Instagram): círculo, arredondada, coração, estrela, com ou sem borda branca */
+function shapePath(ctx, sh, w, h) {
+  const x = -w / 2, y = -h / 2; ctx.beginPath();
+  if (sh === 'circle') ctx.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2);
+  else if (sh === 'round') { rrect(ctx, x, y, w, h, Math.min(w, h) * 0.12); }
+  else if (sh === 'heart') {
+    ctx.moveTo(0, y + h * 0.28);
+    ctx.bezierCurveTo(0, y + h * 0.02, x + w * 0.02, y - h * 0.02, x, y + h * 0.3);
+    ctx.bezierCurveTo(x - w * 0.01, y + h * 0.58, x + w * 0.3, y + h * 0.76, 0, y + h);
+    ctx.bezierCurveTo(x + w * 0.7, y + h * 0.76, x + w * 1.01, y + h * 0.58, x + w, y + h * 0.3);
+    ctx.bezierCurveTo(x + w * 0.98, y - h * 0.02, 0, y + h * 0.02, 0, y + h * 0.28); ctx.closePath();
+  } else if (sh === 'star') {
+    for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 0.45 : 1;
+      ctx[k ? 'lineTo' : 'moveTo'](Math.cos(a) * r * w / 2, Math.sin(a) * r * h / 2 + h * 0.04); }
+    ctx.closePath();
+  } else ctx.rect(x, y, w, h);
+}
+const SQUARE_SHAPES = ['circle', 'heart', 'star'];
+function drawPrint(ctx, l, i, o) {
+  const sh = l.shape || 'orig';
+  if (sh === 'orig' && !l.border) { drawImg(ctx, i, -l.w / 2, -l.h / 2, l.w, l.h, o); return; }
+  const nw = i.naturalWidth || i.videoWidth || i.width, nh = i.naturalHeight || i.videoHeight || i.height;
+  const s = Math.max(l.w / nw, l.h / nh), dw = nw * s, dh = nh * s;   // a imagem cobre a forma (corta o que sobra, centralizado)
+  ctx.save(); shapePath(ctx, sh, l.w, l.h); ctx.clip(); drawImg(ctx, i, -dw / 2, -dh / 2, dw, dh, o); ctx.restore();
+  if (l.border) { ctx.save(); shapePath(ctx, sh, l.w, l.h); ctx.lineWidth = Math.min(l.w, l.h) * 0.05; ctx.strokeStyle = '#ffffff'; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore(); }
+}
 function drawSafe(ctx) {
   ctx.fillStyle = 'rgba(30,140,255,.18)'; ctx.fillRect(0, 0, W, SAFE_TOP); ctx.fillRect(0, H - SAFE_BOTTOM, W, SAFE_BOTTOM);
   ctx.strokeStyle = 'rgba(80,170,255,.9)'; ctx.lineWidth = 3; ctx.setLineDash([18, 12]);
@@ -3008,15 +3075,21 @@ function openIgEditor(l, opt) {
   $('#igStyles').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const s2 = IG_STYLES[+b.dataset.k][1];
     upd(() => igSetStyle(l, s2));
     b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); };
+  let sel = null;   // trecho selecionado no texto (guardado porque tocar na cor pode tirar o foco)
+  const keepSel = () => { if (document.activeElement === ta) sel = ta.selectionEnd > ta.selectionStart && !(ta.selectionStart === 0 && ta.selectionEnd === ta.value.length) ? [ta.selectionStart, ta.selectionEnd] : null; };
+  ['select', 'keyup', 'pointerup', 'input'].forEach(ev => ta.addEventListener(ev, keepSel));
+  document.addEventListener('selectionchange', keepSel);
+  $('#igColors').onpointerdown = e => e.preventDefault();   // não fecha o teclado nem perde a seleção
   $('#igColors').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; const c = b.dataset.c;
+    if (sel && l.text === ta.value) { const [a, z] = sel; upd(() => setRun(l, a, z, c)); try { ta.focus(); ta.setSelectionRange(a, z); } catch (_) {} return; }
     upd(() => igSetBg(l, igBgMode(l), c)); };
   $('#igBg').onclick = () => upd(() => igSetBg(l, (igBgMode(l) + 1) % 3));
   $('#igAlign').onclick = () => upd(() => { l.align = { center: 'left', left: 'right', right: 'center' }[l.align || 'center']; });
   $('#igSize').oninput = e => upd(() => { l.size = +e.target.value; });
   ta.value = l.text === 'Toque para editar' ? '' : l.text;
-  ta.oninput = () => upd(() => { l.text = ta.value; });
+  ta.oninput = () => upd(() => { shiftRuns(l, l.text, ta.value); l.text = ta.value; });
   const close = () => {
-    box.hidden = true; document.body.classList.remove('igopen'); document.removeEventListener('keydown', onKey);
+    box.hidden = true; document.body.classList.remove('igopen'); document.removeEventListener('keydown', onKey); document.removeEventListener('selectionchange', keepSel);
     O.onClose();
   };
   const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
@@ -3234,6 +3307,9 @@ function renderPanel() {
     p.innerHTML = head(l.overlay ? 'Print' : 'Imagem', l.locked ? 'Travada: não sai do lugar quando você toca no story.' : '')
       + sec('Posição', `<button class="btn sm ${l.locked ? 'on' : ''}" id="pLock">${l.locked ? '🔒 Destravar para mover' : '🔓 Travar no lugar'}</button>
         ${l.overlay ? `<div class="grid2"><button class="btn sm" id="ovOrig">Tamanho original</button><button class="btn sm" id="ovFull">Tela cheia</button></div>` : ''}`)
+      + (l.overlay ? '' : sec('Forma', `<div class="shapes" id="pShape">${[['orig', 'Original'], ['round', 'Arredondada'], ['circle', 'Círculo'], ['heart', 'Coração'], ['star', 'Estrela']].map(([k, n]) =>
+          `<button data-s="${k}" aria-pressed="${(l.shape || 'orig') === k}">${n}</button>`).join('')}</div>
+        <label class="check"><input type="checkbox" id="pBorder" ${l.border ? 'checked' : ''}> Borda branca</label>`))
       + sec('Fundo do print', `<div class="seg" id="pBgMode"><button data-m="sem" aria-pressed="${!!l.srcImageId}">Sem fundo</button><button data-m="orig" aria-pressed="${!l.srcImageId}">Fundo original</button></div>
 `, 'Sem fundo apaga a cor lisa das bordas (ex.: o preto).')
       + sec('Story pronto?', `<button class="btn sm" id="pCut">Tirar só a foto de fundo</button>`, 'Mantém legendas, adesivos e setas do print e apaga a foto de trás, para trocar por outra ao gerar.')
@@ -3248,6 +3324,13 @@ function renderPanel() {
     $('#pImg').onchange = async e => { const f = e.target.files[0]; if (!f) return; pushUndo(true); const id = await saveImageFile(f), i = loaded.get(id);
       l.imageId = id; delete l.srcImageId; l.h = l.w * i.naturalHeight / i.naturalWidth; changed(); renderPanel(); };
     $('#pTol').oninput = e => { l.bgTol = +e.target.value; };
+    if ($('#pShape')) {
+      $('#pShape').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const k = b.dataset.s, i = loaded.get(l.imageId); pushUndo(true);
+        if (SQUARE_SHAPES.includes(k)) { const m = Math.min(l.w, l.h); l.w = l.h = m; }
+        else if (i) l.h = l.w * (i.naturalHeight || i.videoHeight) / (i.naturalWidth || i.videoWidth);
+        if (k === 'orig') delete l.shape; else l.shape = k; changed(); renderPanel(); });
+      $('#pBorder').onchange = e => { pushUndo(true); if (e.target.checked) l.border = true; else delete l.border; changed(); };
+    }
     const ovSize = full => { const i = loaded.get(l.imageId); if (!i) return; pushUndo(true);
       const k = full ? W / i.naturalWidth : Math.min(1, W / i.naturalWidth); l.w = i.naturalWidth * k; l.h = i.naturalHeight * k; l.x = 540; l.y = 960; l.rot = 0; changed(); };
     if ($('#ovOrig')) { $('#ovOrig').onclick = () => ovSize(false); $('#ovFull').onclick = () => ovSize(true); }
@@ -3283,7 +3366,7 @@ function renderPanel() {
       + sec('Padrões', `<div class="pchips" id="pPre"></div><div class="row"><button class="btn sm" id="preSave">Salvar como padrão</button><button class="btn sm" id="preBulk">Aplicar em vários…</button></div>`, '')
       + more('tx-mais', 'Girar', rot)
       + acts;
-    bind('pText', t => { l.text = t.value; if (l.protected && !t.value.trim()) l.text = 'Publicidade'; renderLayersSoon(); });
+    bind('pText', t => { shiftRuns(l, l.text, t.value); l.text = t.value; if (l.protected && !t.value.trim()) l.text = 'Publicidade'; renderLayersSoon(); });
     bind('pSize', t => { l.size = +t.value; $('#pSizeV').textContent = t.value; });
     $('#pIg').querySelectorAll('button').forEach(b => b.onclick = () => { pushUndo(true); igSetStyle(l, IG_STYLES[+b.dataset.k][1]); changed(); renderPanel(); });
     $('#pSw').querySelectorAll('button').forEach(b => b.onclick = () => { pushUndo(true); igSetBg(l, igBgMode(l), b.dataset.c); changed(); renderPanel(); });
