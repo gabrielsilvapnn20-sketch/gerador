@@ -747,6 +747,7 @@ body.igopen{overflow:hidden}
         <section class="sec pu-fundo"><h4>Fundo</h4>
           <div class="row"><label class="btn sm filebtn">Enviar foto de fundo<input type="file" id="puBg" accept="image/*,video/*"></label>
             <button class="btn sm" id="puBgDef">Fundo padrão</button></div>
+          <div class="row" id="puClockW" hidden><button class="btn sm" id="puClock">🕒 Trocar o horário da foto</button><button class="btn sm ghost" id="puClockUndo" hidden>Voltar à foto original</button></div>
           <div class="seg" id="puBgFit" role="group" aria-label="Encaixe da foto" hidden><button data-f="preencher" aria-pressed="true">Preencher a tela</button><button data-f="inteira" aria-pressed="false">Imagem inteira</button></div>
           <label class="field" id="puBgZoomW" hidden><span>Zoom da foto</span><input type="range" id="puBgZoom" min="1" max="3" step="0.01" value="1"></label>
           <p class="small muted" id="puBgFitTip" hidden>Arraste a foto na prévia para escolher a parte que aparece. Imagem inteira: mostra a foto toda, com faixas onde sobrar espaço.</p>
@@ -1474,9 +1475,8 @@ const SQUARE_SHAPES = ['circle', 'heart', 'star'];
 function drawPrint(ctx, l, i, o) {
   const sh = l.shape || 'orig';
   if (sh === 'orig' && !l.border) { drawImg(ctx, i, -l.w / 2, -l.h / 2, l.w, l.h, o); return; }
-  const nw = i.naturalWidth || i.videoWidth || i.width, nh = i.naturalHeight || i.videoHeight || i.height;
-  const s = Math.max(l.w / nw, l.h / nh), dw = nw * s, dh = nh * s;   // a imagem cobre a forma (corta o que sobra, centralizado)
-  ctx.save(); shapePath(ctx, sh, l.w, l.h); ctx.clip(); drawImg(ctx, i, -dw / 2, -dh / 2, dw, dh, o); ctx.restore();
+  const q = frameRect(i, l, l.fit || DEF_FIT);   // a imagem cobre a forma; l.fit = zoom e posição escolhidos no "Ajustar"
+  ctx.save(); shapePath(ctx, sh, l.w, l.h); ctx.clip(); drawImg(ctx, i, q.x, q.y, q.w, q.h, o); ctx.restore();
   if (l.border) { ctx.save(); shapePath(ctx, sh, l.w, l.h); ctx.lineWidth = Math.min(l.w, l.h) * 0.05; ctx.strokeStyle = '#ffffff'; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore(); }
 }
 function drawSafe(ctx) {
@@ -2620,6 +2620,58 @@ async function frameCandidates(id, l) {
   return (await detectPhotos(id, true)).map(r => { const rw = r.x1 - r.x0 + 1, rh = r.y1 - r.y0 + 1;
     return { r, sc: Math.sqrt(rw * rh / tot) - Math.abs(Math.log((rw / rh) / ar)) * 0.35 }; }).sort((a, b) => b.sc - a.sc).map(x => x.r);
 }
+/* escolher a parte da imagem que fica dentro da forma (como o "pince para cortar" do Instagram):
+   arrastar move, pinça (dois dedos), roda do mouse ou a barra dão zoom; o resto da imagem aparece apagado em volta */
+function openShapeEditor(l) {
+  const i = loaded.get(l.imageId); if (!i) return;
+  const fit = { ...(l.fit || DEF_FIT) }, before = JSON.stringify(l);
+  $('#dlT').textContent = 'Escolher a parte que aparece';
+  $('#dlBody').innerHTML = `<div class="shapes" id="seShape">${[['round', 'Arredondada'], ['circle', 'Círculo'], ['heart', 'Coração'], ['star', 'Estrela']].map(([k, n]) =>
+      `<button data-s="${k}" aria-pressed="${l.shape === k}">${n}</button>`).join('')}</div>
+    <div class="fe-stage"><canvas id="seCv" aria-label="Arraste a imagem para escolher o que fica na forma"></canvas></div>
+    <p class="small muted">Arraste a imagem. Para zoom: dois dedos, a roda do mouse ou a barra.</p>
+    <label class="field"><span>Zoom</span><input type="range" id="seZoom" min="1" max="6" step="0.01"></label>
+    <label class="check"><input type="checkbox" id="seBorder" ${l.border ? 'checked' : ''}> Borda branca</label>
+    <div class="grid2"><button class="btn primary" id="seOk">Pronto</button><button class="btn" id="seCancel">Cancelar</button></div>`;
+  $('#dlModal').hidden = false;
+  const cv = $('#seCv'), dpr = window.devicePixelRatio || 1;
+  let k = 1;
+  const size = () => { const mw = Math.min(360, window.innerWidth - 70), mh = Math.min(380, window.innerHeight * 0.42);
+    k = Math.min(mw / (l.w * 1.5), mh / (l.h * 1.5)); const cw = l.w * 1.5 * k, ch = l.h * 1.5 * k;
+    cv.style.width = Math.round(cw) + 'px'; cv.style.height = Math.round(ch) + 'px'; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); };
+  const paint = () => {
+    const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height);
+    x.setTransform(k * dpr, 0, 0, k * dpr, cv.width / 2, cv.height / 2);
+    const q = frameRect(i, l, fit);
+    x.globalAlpha = 0.35; x.drawImage(i, q.x, q.y, q.w, q.h); x.globalAlpha = 1;   // o que fica de fora, apagado
+    x.save(); shapePath(x, l.shape, l.w, l.h); x.clip(); x.drawImage(i, q.x, q.y, q.w, q.h); x.restore();
+    x.save(); shapePath(x, l.shape, l.w, l.h); x.lineWidth = (l.border ? Math.min(l.w, l.h) * 0.05 : 3 / k);
+    x.strokeStyle = '#fff'; if (!l.border) x.setLineDash([10 / k, 7 / k]); x.stroke(); x.restore();
+    $('#seZoom').value = fit.zoom;
+  };
+  const setZoom = z => { fit.zoom = clamp(z, 1, 6); clampFit(i, l, fit); paint(); };
+  const P = new Map(); let d = null, pinch = null;
+  cv.style.touchAction = 'none';
+  cv.onpointerdown = e => { P.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    if (P.size === 2) { const [a, b] = [...P.values()]; pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y), z: fit.zoom }; d = null; }
+    else if (P.size === 1) d = { x: e.clientX, y: e.clientY, ox: fit.ox, oy: fit.oy }; };
+  cv.onpointermove = e => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && P.size >= 2) { const [a, b] = [...P.values()]; setZoom(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.dist); return; }
+    if (d) { fit.ox = d.ox + (e.clientX - d.x) / k; fit.oy = d.oy + (e.clientY - d.y) / k; clampFit(i, l, fit); paint(); } };
+  cv.onpointerup = cv.onpointercancel = e => { P.delete(e.pointerId); if (P.size < 2) pinch = null; if (!P.size) d = null; };
+  cv.onwheel = e => { e.preventDefault(); setZoom(fit.zoom * (1 - e.deltaY * 0.0015)); };
+  $('#seZoom').oninput = e => setZoom(+e.target.value);
+  $('#seBorder').onchange = e => { if (e.target.checked) l.border = true; else delete l.border; paint(); draw(); };
+  $('#seShape').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const sk = b.dataset.s;
+    if (SQUARE_SHAPES.includes(sk) && !SQUARE_SHAPES.includes(l.shape)) { const m = Math.min(l.w, l.h); l.w = l.h = m; fit.zoom = 1; fit.ox = fit.oy = 0; }
+    else if (!SQUARE_SHAPES.includes(sk) && SQUARE_SHAPES.includes(l.shape)) { l.h = l.w * i.naturalHeight / i.naturalWidth; fit.zoom = 1; fit.ox = fit.oy = 0; }
+    l.shape = sk; $('#seShape').querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); size(); clampFit(i, l, fit); paint(); draw(); });
+  const done = ok => { $('#dlModal').hidden = true;
+    if (!ok) { Object.assign(l, JSON.parse(before)); if (!JSON.parse(before).border) delete l.border; draw(); renderPanel(); return; }
+    pushUndo(true); l.fit = { zoom: fit.zoom, ox: fit.ox, oy: fit.oy }; changed(); renderPanel(); };
+  $('#seOk').onclick = () => done(true); $('#seCancel').onclick = () => done(false); $('#dlClose').onclick = () => done(false);
+  size(); clampFit(i, l, fit); paint();
+}
 async function openFrameEditor(o) {
   const l = o.l; let id = o.imageId, i = null, fit = o.fit ? { ...o.fit } : null, cands = [], ci = -1;
   $('#dlT').textContent = 'Encaixar no ' + (l.label || 'quadro').toLowerCase().replace(/^quadro/, 'quadro');
@@ -3309,7 +3361,8 @@ function renderPanel() {
         ${l.overlay ? `<div class="grid2"><button class="btn sm" id="ovOrig">Tamanho original</button><button class="btn sm" id="ovFull">Tela cheia</button></div>` : ''}`)
       + (l.overlay ? '' : sec('Forma', `<div class="shapes" id="pShape">${[['orig', 'Original'], ['round', 'Arredondada'], ['circle', 'Círculo'], ['heart', 'Coração'], ['star', 'Estrela']].map(([k, n]) =>
           `<button data-s="${k}" aria-pressed="${(l.shape || 'orig') === k}">${n}</button>`).join('')}</div>
-        <label class="check"><input type="checkbox" id="pBorder" ${l.border ? 'checked' : ''}> Borda branca</label>`))
+        <label class="check"><input type="checkbox" id="pBorder" ${l.border ? 'checked' : ''}> Borda branca</label>
+        ${l.shape ? '<button class="btn sm" id="pShapeAdj">✋ Escolher a parte que aparece</button>' : ''}`, 'Na forma, arraste a imagem e dê zoom para escolher o que fica dentro.'))
       + sec('Fundo do print', `<div class="seg" id="pBgMode"><button data-m="sem" aria-pressed="${!!l.srcImageId}">Sem fundo</button><button data-m="orig" aria-pressed="${!l.srcImageId}">Fundo original</button></div>
 `, 'Sem fundo apaga a cor lisa das bordas (ex.: o preto).')
       + sec('Story pronto?', `<button class="btn sm" id="pCut">Tirar só a foto de fundo</button>`, 'Mantém legendas, adesivos e setas do print e apaga a foto de trás, para trocar por outra ao gerar.')
@@ -3326,9 +3379,12 @@ function renderPanel() {
     $('#pTol').oninput = e => { l.bgTol = +e.target.value; };
     if ($('#pShape')) {
       $('#pShape').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const k = b.dataset.s, i = loaded.get(l.imageId); pushUndo(true);
+        if (SQUARE_SHAPES.includes(k) !== SQUARE_SHAPES.includes(l.shape)) delete l.fit;
         if (SQUARE_SHAPES.includes(k)) { const m = Math.min(l.w, l.h); l.w = l.h = m; }
         else if (i) l.h = l.w * (i.naturalHeight || i.videoHeight) / (i.naturalWidth || i.videoWidth);
-        if (k === 'orig') delete l.shape; else l.shape = k; changed(); renderPanel(); });
+        if (k === 'orig') { delete l.shape; delete l.fit; } else l.shape = k; changed(); renderPanel();
+        if (k !== 'orig') openShapeEditor(l); });
+      if ($('#pShapeAdj')) $('#pShapeAdj').onclick = () => openShapeEditor(l);
       $('#pBorder').onchange = e => { pushUndo(true); if (e.target.checked) l.border = true; else delete l.border; changed(); };
     }
     const ovSize = full => { const i = loaded.get(l.imageId); if (!i) return; pushUndo(true);
@@ -3464,6 +3520,153 @@ function pushGroupLayout(P, topFix) {
   const top = topFix ?? clamp(SCREEN_PT * P.vpM / 100, 8, Math.max(8, SCREEN_PT - h - 8));
   cards.forEach(c => c.L.y = top + c.off);
   return { top, h, head, cards, headTop: top + headOff, nr };
+}
+/* ---------------- trocar o horário de um print da tela de bloqueio ----------------
+   1) acha o relógio (o bloco de números brancos grandes perto do topo);
+   2) apaga só as letras dele, preenchendo com o que tem em volta (de fora para dentro, em camadas cada vez mais largas);
+   3) escreve o horário novo no mesmo lugar, na mesma altura e cor. No iPhone a letra é a do próprio sistema (a mesma do relógio). */
+const CLOCK_FONT = '-apple-system, "SF Pro Display", "SF Pro", Inter, "Helvetica Neue", Arial, sans-serif';
+function imgPixels(i, x0, y0, w, h) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(i, x0, y0, w, h, 0, 0, w, h); return g.getImageData(0, 0, w, h);
+}
+const lumOf = (d, k) => 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2];
+const satOf = (d, k) => Math.max(d[k], d[k + 1], d[k + 2]) - Math.min(d[k], d[k + 1], d[k + 2]);
+/* procura o relógio: a faixa de linhas mais alta com muitos pontos brancos, na parte de cima da tela */
+function findClock(i) {
+  const W0 = i.naturalWidth, H0 = i.naturalHeight, y0 = Math.round(H0 * 0.06), h = Math.round(H0 * 0.34), x0 = Math.round(W0 * 0.06), w = Math.round(W0 * 0.88);
+  const def = { x: W0 * 0.18, y: H0 * 0.12, w: W0 * 0.64, h: H0 * 0.09, found: false };
+  // ponto de letra: branco e com borda nítida por perto (nuvem e céu claro são borrados, não contam)
+  const d = imgPixels(i, x0, y0, w, h).data, rows = new Array(h).fill(0), e = Math.max(2, Math.round(W0 / 300));
+  const white = k => { const L = lumOf(d, k); if (L < 215 || satOf(d, k) > 60) return false; const p = k >> 2, x = p % w;
+    const a = x >= e ? lumOf(d, k - e * 4) : L, c = x < w - e ? lumOf(d, k + e * 4) : L, u = p >= e * w ? lumOf(d, k - e * w * 4) : L, v = p < (h - e) * w ? lumOf(d, k + e * w * 4) : L;
+    return L - Math.min(a, c, u, v) > 35; };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (white((y * w + x) * 4)) rows[y]++;
+  const on = rows.map(n => n > Math.max(4, w * 0.012));
+  let best = null;
+  for (let y = 0; y < h;) {
+    if (!on[y]) { y++; continue; }
+    let z = y, gap = 0; while (z + 1 < h && (on[z + 1] || gap < 3)) { z++; gap = on[z] ? 0 : gap + 1; }
+    z -= gap; const bh = z - y + 1, mass = rows.slice(y, z + 1).reduce((a, b) => a + b, 0), e2 = z;
+    if (bh > H0 * 0.035 && bh < H0 * 0.2 && (!best || bh * mass > best.bh * best.mass)) best = { y, e: e2, bh, mass };
+    y = z + gap + 1;
+  }
+  if (!best || best.bh > H0 * 0.2) return def;
+  let xa = w, xb = -1;
+  for (let x = 0; x < w; x++) { let n = 0; for (let y = best.y; y <= best.e; y++) if (white((y * w + x) * 4)) n++; if (n >= 2) { xa = Math.min(xa, x); xb = Math.max(xb, x); } }
+  if (xb < xa) return def;
+  return { x: x0 + xa, y: y0 + best.y, w: xb - xa + 1, h: best.bh, found: true };
+}
+/* desfoque em caixa (3 passadas ≈ gaussiano) de um canal */
+function boxBlur(src, w, h, r) {
+  let a = Float32Array.from(src), b = new Float32Array(src.length);
+  for (let pass = 0; pass < 3; pass++) {
+    for (let y = 0; y < h; y++) { let s = 0; const o = y * w; for (let x = -r; x <= r; x++) s += a[o + clamp(x, 0, w - 1)];
+      for (let x = 0; x < w; x++) { b[o + x] = s / (2 * r + 1); s += a[o + clamp(x + r + 1, 0, w - 1)] - a[o + clamp(x - r, 0, w - 1)]; } }
+    for (let x = 0; x < w; x++) { let s = 0; for (let y = -r; y <= r; y++) s += b[clamp(y, 0, h - 1) * w + x];
+      for (let y = 0; y < h; y++) { a[y * w + x] = s / (2 * r + 1); s += b[clamp(y + r + 1, 0, h - 1) * w + x] - b[clamp(y - r, 0, h - 1) * w + x]; } }
+  }
+  return a;
+}
+/* apaga o relógio de dentro da caixa e devolve um canvas do tamanho da foto, mais a cor das letras */
+function eraseClock(i, box) {
+  const W0 = i.naturalWidth, H0 = i.naturalHeight, m = Math.round(Math.max(12, box.h * 0.7));
+  const rx = Math.max(0, Math.floor(box.x - m)), ry = Math.max(0, Math.floor(box.y - m)), rw = Math.min(W0, Math.ceil(box.x + box.w + m)) - rx, rh = Math.min(H0, Math.ceil(box.y + box.h + m)) - ry;
+  const id = imgPixels(i, rx, ry, rw, rh), d = id.data, n = rw * rh;
+  const bx0 = Math.round(box.x - rx), by0 = Math.round(box.y - ry), bx1 = Math.round(box.x + box.w - rx), by1 = Math.round(box.y + box.h - ry);
+  const inBox = (x, y) => x >= bx0 && x < bx1 && y >= by0 && y < by1;
+  // fundo em volta da caixa (para saber o que é letra)
+  const ring = []; for (let y = Math.max(0, by0 - 6); y < Math.min(rh, by1 + 6); y++) for (let x = Math.max(0, bx0 - 6); x < Math.min(rw, bx1 + 6); x++) if (!inBox(x, y)) ring.push(lumOf(d, (y * rw + x) * 4));
+  ring.sort((a, b) => a - b); const bgL = ring.length ? ring[ring.length >> 1] : 80;
+  // cor das letras = o mais claro da caixa; só o que chega perto dela é letra (nuvem e céu claro ficam)
+  const ls = []; for (let y = by0; y < by1; y++) for (let x = bx0; x < bx1; x++) ls.push(lumOf(d, (y * rw + x) * 4));
+  ls.sort((a, b) => a - b); const topL = ls.length ? ls[Math.floor(ls.length * 0.97)] : 255, thr = Math.max(bgL + 30, topL - 38);
+  let mask = new Uint8Array(n), cnt = 0, boxN = 0, cr = 0, cg = 0, cb = 0, cn = 0;
+  for (let y = by0; y < by1; y++) for (let x = bx0; x < bx1; x++) { const p = y * rw + x, k = p * 4, L = lumOf(d, k); boxN++;
+    if (L >= thr && satOf(d, k) < 80) { mask[p] = 1; cnt++; if (L >= topL - 12) { cr += d[k]; cg += d[k + 1]; cb += d[k + 2]; cn++; } } }
+  if (cnt > boxN * 0.6 || cnt < boxN * 0.02) { mask.fill(0); for (let y = by0; y < by1; y++) for (let x = bx0; x < bx1; x++) mask[y * rw + x] = 1; }   // fundo claro demais: apaga a caixa toda
+  // engorda a máscara (pega a borda suave das letras)
+  const grow = Math.max(2, Math.round(box.h * 0.05)), mk = boxBlur(mask, rw, rh, grow);
+  mask = mk.map(v => v > 0.02 ? 1 : 0);
+  // preenche de fora para dentro com médias cada vez mais largas do que não é letra
+  const known = new Float32Array(n), ch = [0, 1, 2].map(c => { const a = new Float32Array(n); for (let p = 0; p < n; p++) if (!mask[p]) a[p] = d[p * 4 + c]; return a; });
+  for (let p = 0; p < n; p++) known[p] = mask[p] ? 0 : 1;
+  const out = [0, 1, 2].map(() => new Float32Array(n)), done = new Uint8Array(n);
+  for (const r of [2, 4, 8, 16, 32, 64, 128]) {
+    if (r > Math.max(rw, rh)) break;
+    const kb = boxBlur(known, rw, rh, r), cbs = ch.map(a => boxBlur(a, rw, rh, r));
+    let left = 0;
+    for (let p = 0; p < n; p++) if (mask[p] && !done[p]) { if (kb[p] > 0.12) { for (let c = 0; c < 3; c++) out[c][p] = cbs[c][p] / kb[p]; done[p] = 1; } else left++; }
+    if (!left) break;
+  }
+  // junta com a foto, com a borda suave, e um granulado leve para não ficar "liso demais"
+  for (let p = 0; p < n; p++) if (!mask[p] || !done[p]) for (let c = 0; c < 3; c++) out[c][p] = d[p * 4 + c];   // fora da máscara: a própria foto
+  // alisa o preenchimento (cada ponto vira a média dos vizinhos, várias vezes): some a marca das camadas
+  const mp = []; for (let p = 0; p < n; p++) { const x = p % rw; if (mask[p] && x > 0 && x < rw - 1 && p >= rw && p < n - rw) mp.push(p); }
+  for (let it = 0; it < 120; it++) for (let c = 0; c < 3; c++) { const o2 = out[c]; for (const p of mp) o2[p] = (o2[p - 1] + o2[p + 1] + o2[p - rw] + o2[p + rw]) * 0.25; }
+  const soft = boxBlur(mask, rw, rh, 1);
+  for (let p = 0; p < n; p++) { const a = soft[p]; if (a <= 0) continue; const k = p * 4, g = (Math.random() - 0.5) * 3;
+    for (let c = 0; c < 3; c++) d[k + c] = clamp(d[k + c] * (1 - a) + (out[c][p] + g) * a, 0, 255); }
+  const c = document.createElement('canvas'); c.width = W0; c.height = H0; const g = c.getContext('2d'); g.drawImage(i, 0, 0); g.putImageData(id, rx, ry);
+  return { canvas: c, color: cn ? `rgb(${Math.round(cr / cn)},${Math.round(cg / cn)},${Math.round(cb / cn)})` : '#ffffff' };
+}
+/* escreve o horário: mesma altura dos números antigos, centralizado onde estava o relógio */
+function drawClockText(g, box, text, o) {
+  const weight = o.weight || 600; let px = 100;
+  g.font = `${weight} ${px}px ${CLOCK_FONT}`; const m = g.measureText('0123456789'), dh = (m.actualBoundingBoxAscent || px * 0.72);
+  px = px * box.h / dh * (o.size || 1); g.font = `${weight} ${px}px ${CLOCK_FONT}`;
+  try { g.letterSpacing = `${(o.track ?? -0.02) * px}px`; } catch (_) {}
+  g.fillStyle = o.color || '#fff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.save(); g.translate(box.x + box.w / 2, box.y + box.h + (o.dy || 0)); g.scale(o.wide || 1, 1); g.fillText(text, 0, 0); g.restore();
+  try { g.letterSpacing = '0px'; } catch (_) {}
+}
+async function openClockEditor(imageId, onApply) {
+  const i = await loadImg(imageId); if (!i) { toast('Não consegui abrir a foto.'); return; }
+  const W0 = i.naturalWidth, H0 = i.naturalHeight;
+  let box = findClock(i), base = null, color = '#fff';
+  const now = new Date(), o = { text: `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`, weight: 600, size: 1, wide: 1 };
+  $('#dlT').textContent = 'Trocar o horário da foto';
+  $('#dlBody').innerHTML = `<p class="small muted" id="ckMsg"></p>
+    <div class="fe-stage ckstage"><canvas id="ckCv" aria-label="Prévia. Arraste o quadrado para o relógio, se precisar."></canvas></div>
+    <div class="grid2"><label class="field"><span>Horário novo</span><input type="text" id="ckTime" inputmode="numeric" maxlength="5" value="${o.text}"></label>
+      <label class="field"><span>Espessura</span><select id="ckW"><option value="400">Fina</option><option value="500">Média</option><option value="600" selected>Normal</option><option value="700">Grossa</option></select></label></div>
+    <label class="field"><span>Tamanho</span><input type="range" id="ckSize" min="0.8" max="1.2" step="0.01" value="1"></label>
+    <label class="field"><span>Largura</span><input type="range" id="ckWide" min="0.8" max="1.2" step="0.01" value="1"></label>
+    <label class="check"><input type="checkbox" id="ckBox"> Mostrar a área que vai ser trocada</label>
+    <div class="grid2"><button class="btn primary" id="ckOk">Usar esta foto</button><button class="btn" id="ckCancel">Cancelar</button></div>`;
+  $('#dlModal').hidden = false; const close = () => { $('#dlModal').hidden = true; }; $('#dlClose').onclick = close; $('#ckCancel').onclick = close;
+  // a prévia mostra a parte de cima da foto (onde fica o relógio)
+  const cv = $('#ckCv'), dpr = window.devicePixelRatio || 1, vy0 = 0, vh = Math.round(H0 * 0.42);
+  const cw = Math.min(340, window.innerWidth - 70), k = cw / W0; cv.style.width = cw + 'px'; cv.style.height = Math.round(vh * k) + 'px';
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(vh * k * dpr);
+  const showBox = () => $('#ckBox').checked;
+  const paint = () => { const x = cv.getContext('2d'); x.setTransform(k * dpr, 0, 0, k * dpr, 0, -vy0 * k * dpr); x.imageSmoothingQuality = 'high';
+    x.drawImage(base ? base.canvas : i, 0, 0); if (base) drawClockText(x, box, o.text, Object.assign({ color }, o));
+    if (showBox() || !base) { x.save(); x.strokeStyle = '#ff5a1f'; x.lineWidth = 3 / k; x.setLineDash([12 / k, 8 / k]); x.strokeRect(box.x, box.y, box.w, box.h); x.restore(); } };
+  const rebuild = () => { busyMsg('Apagando o horário antigo…'); setTimeout(() => { try { base = eraseClock(i, box); color = base.color; } finally { busyMsg(null); } paint(); }, 30); };
+  $('#ckMsg').textContent = box.found ? 'Achei o relógio e troquei pelo horário novo. Se não ficou no lugar, marque "Mostrar a área" e arraste o quadrado.'
+    : 'Não achei o relógio sozinho. Marque "Mostrar a área", arraste o quadrado para cima dos números e ajuste o canto.';
+  if (!box.found) $('#ckBox').checked = true;
+  // arrastar o quadrado (ou o canto de baixo, para mudar o tamanho)
+  let d = null; cv.style.touchAction = 'none';
+  const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k + vy0 }; };
+  cv.onpointerdown = e => { if (!showBox()) return; const p = pt(e), tol = 30 / k, nearCorner = Math.abs(p.x - (box.x + box.w)) < tol && Math.abs(p.y - (box.y + box.h)) < tol;
+    if (!nearCorner && !(p.x > box.x && p.x < box.x + box.w && p.y > box.y && p.y < box.y + box.h)) return;
+    d = { p, b: { ...box }, corner: nearCorner }; cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove = e => { if (!d) return; const p = pt(e), dx = p.x - d.p.x, dy = p.y - d.p.y;
+    if (d.corner) { box.w = Math.max(40, d.b.w + dx); box.h = Math.max(20, d.b.h + dy); } else { box.x = d.b.x + dx; box.y = d.b.y + dy; }
+    base = null; paint(); };
+  cv.onpointerup = cv.onpointercancel = () => { if (d) { d = null; rebuild(); } };
+  $('#ckBox').onchange = paint;
+  $('#ckTime').oninput = e => { let v = e.target.value.replace(/[^\d:]/g, ''); if (/^\d{3,4}$/.test(v)) v = v.slice(0, v.length - 2) + ':' + v.slice(-2); o.text = v || ' '; paint(); };
+  $('#ckW').onchange = e => { o.weight = +e.target.value; paint(); };
+  $('#ckSize').oninput = e => { o.size = +e.target.value; paint(); };
+  $('#ckWide').oninput = e => { o.wide = +e.target.value; paint(); };
+  $('#ckOk').onclick = async () => { if (!base) return;
+    const c = document.createElement('canvas'); c.width = W0; c.height = H0; const g = c.getContext('2d'); g.drawImage(base.canvas, 0, 0); drawClockText(g, box, o.text, Object.assign({ color }, o));
+    const blob = await new Promise(r => c.toBlob(r, 'image/png')); close(); onApply(await saveImageFile(new File([blob], 'tela-bloqueio.png', { type: 'image/png' }))); };
+  if (document.fonts) await Promise.all([400, 500, 600, 700].map(w => document.fonts.load(`${w} 40px ${CLOCK_FONT}`).catch(() => {})));
+  paint(); rebuild();
 }
 let pushBgCache = { key: '', c: null };
 /* lugar da foto de fundo do push: "inteira" cabe toda na tela, "preencher" cobre a tela; o zoom e o arraste ajustam o enquadramento */
@@ -3668,7 +3871,7 @@ function renderPush() {
     $('#puVp').value = PU[vpKey()]; $('#puVpV').textContent = PU[vpKey()];
     val('#puHeadText', 'headerText'); val('#puGap', 'gapPt', '#puGapV');
     $('#puHead').checked = PU.header; $('#puClose').checked = PU.closeBtn; $('#puRecent').value = String(PU.recent ?? 1); $('#puRecent').disabled = !PU.header;
-    $('#puNoBg').checked = PU.noBg; $('#puBgFit').hidden = $('#puBgFitTip').hidden = $('#puBgZoomW').hidden = !PU.bgId || PU.noBg; $('#puBgZoom').value = PU.bgZoom || 1;
+    $('#puNoBg').checked = PU.noBg; $('#puBgFit').hidden = $('#puBgFitTip').hidden = $('#puBgZoomW').hidden = $('#puClockW').hidden = !PU.bgId || PU.noBg; $('#puClockUndo').hidden = !PU.bgSrcId; $('#puBgZoom').value = PU.bgZoom || 1;
     document.querySelectorAll('#puBgFit button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === (PU.bgFit === 'inteira' ? 'inteira' : 'preencher'))));
     $('#puBold').setAttribute('aria-pressed', String(PU.bold));
     document.querySelectorAll('#puMode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === (multi() ? 'varias' : 'uma'))));
@@ -3727,10 +3930,12 @@ function renderPush() {
   $('#puRecent').onchange = e => set('recent', +e.target.value);
   $('#puNoBg').onchange = e => set('noBg', e.target.checked);
   $('#puBold').onclick = () => { set('bold', !PU.bold); $('#puBold').setAttribute('aria-pressed', String(PU.bold)); };
-  $('#puBg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; PU.noBg = false; Object.assign(PU, { bgFit: 'preencher', bgZoom: 1, bgX: 0, bgY: 0 }); set('bgId', await saveImageFile(f)); fill(); };
+  $('#puBg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; PU.noBg = false; delete PU.bgSrcId; Object.assign(PU, { bgFit: 'preencher', bgZoom: 1, bgX: 0, bgY: 0 }); set('bgId', await saveImageFile(f)); fill(); };
   document.querySelectorAll('#puBgFit button').forEach(b => b.onclick = () => { Object.assign(PU, { bgZoom: 1, bgX: 0, bgY: 0 }); set('bgFit', b.dataset.f); fill(); });
   $('#puBgZoom').oninput = e => set('bgZoom', +e.target.value);
-  $('#puBgDef').onclick = () => { PU.noBg = false; set('bgId', null); fill(); };
+  $('#puClock').onclick = () => openClockEditor(PU.bgSrcId || PU.bgId, id => { if (!PU.bgSrcId) PU.bgSrcId = PU.bgId; set('bgId', id); fill(); toast('Horário trocado'); });
+  $('#puClockUndo').onclick = () => { const o = PU.bgSrcId; delete PU.bgSrcId; set('bgId', o); fill(); };
+  $('#puBgDef').onclick = () => { PU.noBg = false; delete PU.bgSrcId; set('bgId', null); fill(); };
   $('#puIcon').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; set('iconId', await saveImageFile(f)); fill(); };
   $('#puIconDef').onclick = () => { set('iconId', null); fill(); };
   $('#puReset').onclick = () => { const m = PU.mode, bg = PU.bgId; PU = pushDefaults(); PU.mode = m; if (PUSH_EDIT) PU.bgId = bg; savePU(); fill(); };
