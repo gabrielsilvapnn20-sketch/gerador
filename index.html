@@ -549,7 +549,7 @@ body.puopen{overflow:hidden}
 .pushwrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:860px){.pushwrap{grid-template-columns:1fr}}
 .pushstage{display:flex;flex-direction:column;align-items:center;gap:8px;position:sticky;top:16px}
-#pushCv{width:100%;max-width:420px;aspect-ratio:9/16;height:auto;border-radius:22px;background:#111 repeating-conic-gradient(#1b1b1b 0% 25%,#141414 0% 50%) 50%/28px 28px;touch-action:none;cursor:ns-resize;box-shadow:0 18px 40px -18px rgba(30,20,60,.45)}
+#pushCv{width:100%;max-width:420px;aspect-ratio:9/16;height:auto;border-radius:22px;background:#111 repeating-conic-gradient(#1b1b1b 0% 25%,#141414 0% 50%) 50%/28px 28px;touch-action:none;cursor:grab;box-shadow:0 18px 40px -18px rgba(30,20,60,.45)}
 @media(max-width:860px){.pushstage{position:sticky;top:62px;z-index:6;background:var(--bg);padding:6px 0 8px}#pushCv{width:auto;height:min(38vh,320px);max-width:100%}}
 .pushpanel .sec{display:flex;flex-direction:column;gap:10px}
 .gtexts{display:flex;flex-wrap:wrap;gap:6px}.gtexts .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -720,7 +720,7 @@ body.igopen{overflow:hidden}
       <div class="row"><button class="btn primary" id="puApply">Inserir no story</button><button class="btn ghost" id="puCancel">Cancelar</button></div></div>
     <div class="pushwrap">
       <div class="pushstage"><canvas id="pushCv" width="1080" height="1920" aria-label="Prévia da notificação"></canvas>
-        <p class="small muted">Arraste a notificação para subir ou descer.</p></div>
+        <p class="small muted">Arraste a notificação para subir ou descer, e a foto para enquadrar.</p></div>
       <div class="panel pushpanel">
         <div class="seg" id="puMode" role="group" aria-label="Tipo"><button data-mode="uma" aria-pressed="true">Uma notificação</button><button data-mode="varias" aria-pressed="false">Várias notificações</button></div>
         <section class="sec pu-uma"><h4>Notificação</h4>
@@ -745,7 +745,8 @@ body.igopen{overflow:hidden}
           <div class="row"><label class="btn sm filebtn">Enviar foto de fundo<input type="file" id="puBg" accept="image/*,video/*"></label>
             <button class="btn sm" id="puBgDef">Fundo padrão</button></div>
           <div class="seg" id="puBgFit" role="group" aria-label="Encaixe da foto" hidden><button data-f="inteira" aria-pressed="true">Imagem inteira</button><button data-f="preencher" aria-pressed="false">Preencher a tela</button></div>
-          <p class="small muted" id="puBgFitTip" hidden>Imagem inteira: aparece toda, e o que sobra fica com ela mesma desfocada. Preencher: ocupa a tela toda e corta as bordas.</p>
+          <label class="field" id="puBgZoomW" hidden><span>Zoom da foto</span><input type="range" id="puBgZoom" min="1" max="3" step="0.01" value="1"></label>
+          <p class="small muted" id="puBgFitTip" hidden>Arraste a foto na prévia para escolher o que aparece. Imagem inteira: a foto toda, sem cortar os lados. Preencher: ocupa a tela toda.</p>
           <label class="check"><input type="checkbox" id="puNoBg"> Só a notificação (sem fundo)</label>
 </section>
         <section class="sec"><h4>Pushes salvos</h4>
@@ -3381,23 +3382,36 @@ function pushGroupLayout(P, topFix) {
   return { top, h, head, cards, headTop: top + headOff, nr };
 }
 let pushBgCache = { key: '', c: null };
+/* lugar da foto de fundo do push: "inteira" cabe toda na tela, "preencher" cobre a tela; o zoom e o arraste ajustam o enquadramento */
+function pushBgPlace(P, bg) {
+  const nw = bg.naturalWidth, nh = bg.naturalHeight, base = (P.bgFit === 'preencher' ? Math.max : Math.min)(W / nw, H / nh);
+  const s = base * clamp(P.bgZoom || 1, 1, 4), dw = nw * s, dh = nh * s;
+  const lim = (off, d, T) => d >= T ? clamp(off, (T - d) / 2, (d - T) / 2) : clamp(off, (d - T) / 2, (T - d) / 2);
+  const ox = lim(P.bgX || 0, dw, W), oy = lim(P.bgY || 0, dh, H);
+  return { x: (W - dw) / 2 + ox, y: (H - dh) / 2 + oy, dw, dh, ox, oy };
+}
+/* cor média de uma faixa da imagem (em cima ou embaixo), para o fundo que sobra */
+function edgeColor(im, side) {
+  try { const c = document.createElement('canvas'); c.width = 16; c.height = 16; const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(im, 0, side === 'top' ? 0 : im.naturalHeight * 0.9, im.naturalWidth, im.naturalHeight * 0.1, 0, 0, 16, 16);
+    const d = g.getImageData(0, 0, 16, 16).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
+    const n = d.length / 4, k = 0.82;   // um pouco mais escura, para a foto se destacar
+    return `rgb(${Math.round(r / n * k)},${Math.round(gg / n * k)},${Math.round(b / n * k)})`; } catch (e) { return '#222'; }
+}
 function pushBgCanvas(P, o) {
   if (PUSH_EDIT && P === PU && PUSH_EDIT.bgc) return PUSH_EDIT.bgc;   // fundo = o próprio story (foto, prints e textos)
   if (P.noBg) return null;
-  const bg = P.bgId ? img(P.bgId, o.redraw) : null, fit = P.bgFit === 'preencher' ? 'p' : 'i', key = (P.bgId || '-') + (bg ? '1' : '0') + fit;
+  const bg = P.bgId ? img(P.bgId, o.redraw) : null;
+  const key = [P.bgId || '-', bg ? 1 : 0, P.bgFit, P.bgZoom, P.bgX, P.bgY].join('|');
   if (pushBgCache.key === key) return pushBgCache.c;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   if (bg) {
-    const r = coverRect(bg, null);
-    if (fit === 'p' || Math.abs(r.w - W) + Math.abs(r.h - H) < 4) drawImg(g, bg, r.x, r.y, r.w, r.h, {});
-    else {   // imagem inteira: a foto toda no meio e, atrás, ela mesma ampliada e desfocada (como o Instagram faz)
-      const t = document.createElement('canvas'); t.width = 36; t.height = 64; const tg = t.getContext('2d');
-      tg.drawImage(bg, r.x * 36 / W, r.y * 64 / H, r.w * 36 / W, r.h * 64 / H);
-      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(t, -40, -70, W + 80, H + 140);
-      g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, W, H);
-      const s = Math.min(W / bg.naturalWidth, H / bg.naturalHeight), dw = bg.naturalWidth * s, dh = bg.naturalHeight * s;
-      drawImg(g, bg, (W - dw) / 2, (H - dh) / 2, dw, dh, {});
+    const r = pushBgPlace(P, bg);
+    if (r.x > 0.5 || r.y > 0.5 || r.x + r.dw < W - 0.5 || r.y + r.dh < H - 0.5) {   // sobra espaço: degradê com as cores de cima e de baixo da foto (como o Instagram)
+      const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, edgeColor(bg, 'top')); gr.addColorStop(1, edgeColor(bg, 'bottom'));
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
     }
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; drawImg(g, bg, r.x, r.y, r.dw, r.dh, {});
   } else pushDefaultBg(g);
   pushBgCache = { key, c }; return c;
 }
@@ -3570,7 +3584,7 @@ function renderPush() {
     $('#puVp').value = PU[vpKey()]; $('#puVpV').textContent = PU[vpKey()];
     val('#puHeadText', 'headerText'); val('#puGap', 'gapPt', '#puGapV');
     $('#puHead').checked = PU.header; $('#puClose').checked = PU.closeBtn; $('#puRecent').value = String(PU.recent ?? 1); $('#puRecent').disabled = !PU.header;
-    $('#puNoBg').checked = PU.noBg; $('#puBgFit').hidden = $('#puBgFitTip').hidden = !PU.bgId;
+    $('#puNoBg').checked = PU.noBg; $('#puBgFit').hidden = $('#puBgFitTip').hidden = $('#puBgZoomW').hidden = !PU.bgId || PU.noBg; $('#puBgZoom').value = PU.bgZoom || 1;
     document.querySelectorAll('#puBgFit button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === (PU.bgFit === 'preencher' ? 'preencher' : 'inteira'))));
     $('#puBold').setAttribute('aria-pressed', String(PU.bold));
     document.querySelectorAll('#puMode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === (multi() ? 'varias' : 'uma'))));
@@ -3629,8 +3643,9 @@ function renderPush() {
   $('#puRecent').onchange = e => set('recent', +e.target.value);
   $('#puNoBg').onchange = e => set('noBg', e.target.checked);
   $('#puBold').onclick = () => { set('bold', !PU.bold); $('#puBold').setAttribute('aria-pressed', String(PU.bold)); };
-  $('#puBg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; PU.noBg = false; set('bgId', await saveImageFile(f)); fill(); };
-  document.querySelectorAll('#puBgFit button').forEach(b => b.onclick = () => { set('bgFit', b.dataset.f); fill(); });
+  $('#puBg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; PU.noBg = false; Object.assign(PU, { bgZoom: 1, bgX: 0, bgY: 0 }); set('bgId', await saveImageFile(f)); fill(); };
+  document.querySelectorAll('#puBgFit button').forEach(b => b.onclick = () => { Object.assign(PU, { bgZoom: 1, bgX: 0, bgY: 0 }); set('bgFit', b.dataset.f); fill(); });
+  $('#puBgZoom').oninput = e => set('bgZoom', +e.target.value);
   $('#puBgDef').onclick = () => { PU.noBg = false; set('bgId', null); fill(); };
   $('#puIcon').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; set('iconId', await saveImageFile(f)); fill(); };
   $('#puIconDef').onclick = () => { set('iconId', null); fill(); };
@@ -3653,8 +3668,14 @@ function renderPush() {
   let drag = null;
   cvp.onpointerdown = e => { const r = cvp.getBoundingClientRect(), py = (e.clientY - r.top) * H / r.height;
     let t, b; if (multi()) { const G = pushGroupLayout(PU); t = G.top; b = G.top + G.h; } else { const L = pushLayout(PU); t = L.y; b = L.y + L.h; }
-    if (py < (t - 12) * PT || py > (b + 12) * PT) return; drag = { y0: py, vp0: PU[vpKey()] }; try { cvp.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); };
+    if (py < (t - 12) * PT || py > (b + 12) * PT) {   // fora da notificação: arrasta a foto de fundo
+      const bg = PU.bgId && !PU.noBg && !PUSH_EDIT ? loaded.get(PU.bgId) : null; if (!bg) return;
+      const px = (e.clientX - r.left) * W / r.width, pl = pushBgPlace(PU, bg);
+      drag = { photo: true, x0: px, y0: py, bx: pl.ox, by: pl.oy, sx: W / r.width }; try { cvp.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); return; }
+    drag = { y0: py, vp0: PU[vpKey()] }; try { cvp.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); };
   cvp.onpointermove = e => { if (!drag) return; const r = cvp.getBoundingClientRect(), py = (e.clientY - r.top) * H / r.height;
+    if (drag.photo) { const px = (e.clientX - r.left) * W / r.width, bg = loaded.get(PU.bgId); if (!bg) return;
+      PU.bgX = drag.bx + px - drag.x0; PU.bgY = drag.by + py - drag.y0; const pl = pushBgPlace(PU, bg); PU.bgX = pl.ox; PU.bgY = pl.oy; paint(); return; }
     PU[vpKey()] = Math.round(clamp(drag.vp0 + (py - drag.y0) / H * 100, 2, 92)); $('#puVp').value = PU[vpKey()]; $('#puVpV').textContent = PU[vpKey()]; paint(); };
   cvp.onpointerup = cvp.onpointercancel = () => { if (drag) { drag = null; savePU(); } };
   const blob = async () => { await Promise.all([PU.bgId && loadImg(PU.bgId), PU.iconId && loadImg(PU.iconId), ...PU.list.map(it => it.iconId && loadImg(it.iconId))]);
