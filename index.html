@@ -769,6 +769,7 @@ body.igopen{overflow:hidden}
           <button class="btn sm" id="puBold" aria-pressed="false">Negrito</button></div></details>
         <div class="row"><button class="btn primary" id="puDl">Baixar imagem</button><button class="btn" id="puSave">Salvar na biblioteca</button>
           <button class="btn" id="puStory">Usar num story</button><button class="btn ghost" id="puReset">Recomeçar</button></div>
+          <button class="btn sm" id="puUndoReset" hidden>↩ Voltar como estava antes de recomeçar</button>
       </div>
     </div>
   </section>
@@ -3972,6 +3973,7 @@ function renderPush() {
   const multi = () => PU.mode === 'varias', vpKey = () => multi() ? 'vpM' : 'vp';
   const val = (id, k, show) => { const el = $(id); el.value = PU[k]; if (show) $(show).textContent = PU[k]; };
   const fill = () => {
+    try { $('#puUndoReset').hidden = !localStorage.getItem('gs-push-prev'); } catch (e) {}
     val('#puTitle', 'title'); val('#puTime', 'time'); val('#puMsg', 'message'); val('#puBadge', 'badge');
     val('#puBlur', 'blur', '#puBlurV'); val('#puGray', 'gray', '#puGrayV'); val('#puTs', 'ts', '#puTsV'); val('#puMs', 'ms', '#puMsV');
     $('#puVp').value = PU[vpKey()]; $('#puVpV').textContent = PU[vpKey()];
@@ -4044,7 +4046,12 @@ function renderPush() {
   $('#puBgDef').onclick = () => { PU.noBg = false; delete PU.bgSrcId; set('bgId', null); fill(); };
   $('#puIcon').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; set('iconId', await saveImageFile(f)); fill(); };
   $('#puIconDef').onclick = () => { set('iconId', null); fill(); };
-  $('#puReset').onclick = () => { const m = PU.mode, bg = PU.bgId; PU = pushDefaults(); PU.mode = m; if (PUSH_EDIT) PU.bgId = bg; savePU(); fill(); };
+  // recomeçar pergunta antes e guarda o que tinha: dá para voltar (mesmo depois de fechar o app)
+  $('#puReset').onclick = async () => { if (!await ask('Recomeçar apaga as notificações e o fundo deste push. Dá para voltar depois pelo botão "Voltar como estava".', 'Recomeçar')) return;
+    try { localStorage.setItem('gs-push-prev', JSON.stringify(PU)); } catch (e) {}
+    const m = PU.mode, bg = PU.bgId; PU = pushDefaults(); PU.mode = m; if (PUSH_EDIT) PU.bgId = bg; savePU(); fill(); };
+  $('#puUndoReset').onclick = () => { let b = null; try { b = JSON.parse(localStorage.getItem('gs-push-prev') || 'null'); } catch (e) {}
+    if (!b) return; PU = { ...pushDefaults(), ...b }; try { localStorage.removeItem('gs-push-prev'); } catch (e) {} savePU(); fill(); toast('Push voltou como estava'); };
   // editando o push de um story
   const ed = PUSH_EDIT;
   $('#puEditBar').hidden = !ed; document.querySelectorAll('.pushpanel .pu-fundo').forEach(e => e.hidden = !!ed);
