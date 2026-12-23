@@ -3621,6 +3621,9 @@ function eraseClock(i, box) {
   const sr = whole ? 0 : strokeRatio(mask, rw, bx0, bx1 - 1, by0, by1);
   const avg = (ya, yb) => { let r = 0, g = 0, b = 0, c = 0; for (let y = Math.round(ya); y < yb; y++) for (let x = bx0; x < bx1; x++) { const p = y * rw + x;
       if (mask[p] && L[p] - rowBg[y] >= topD * 0.6) { r += d[p * 4]; g += d[p * 4 + 1]; b += d[p * 4 + 2]; c++; } } return c ? [r / c, g / c, b / c] : [255, 255, 255]; };
+  // cor dos números: a média dos pontos mais claros deles
+  let colB = [255, 255, 255]; if (!whole) { let r = 0, g = 0, b = 0, c = 0; for (let y = by0; y < by1; y++) for (let x = bx0; x < bx1; x++) { const p = y * rw + x;
+      if (mask[p] && L[p] >= topL - 12) { r += d[p * 4]; g += d[p * 4 + 1]; b += d[p * 4 + 2]; c++; } } if (c) colB = [r / c, g / c, b / c]; }
   const bh = by1 - by0, top = whole ? [255, 255, 255] : avg(by0, by0 + bh * 0.3), bot = whole ? [255, 255, 255] : avg(by0 + bh * 0.7, by1);
   // onde os números estão de verdade dentro da caixa (a caixa pode ter sobra)
   let gl = null;
@@ -3654,7 +3657,7 @@ function eraseClock(i, box) {
     for (let c = 0; c < 3; c++) d[k + c] = clamp(d[k + c] * (1 - a) + (out[c][p] + g) * a, 0, 255); }
   const c = document.createElement('canvas'); c.width = W0; c.height = H0; const g = c.getContext('2d'); g.drawImage(i, 0, 0); g.putImageData(id, rx, ry);
   const rgb = a => `rgb(${a.map(Math.round).join(',')})`, glass = (lumOf(top, 0) + lumOf(bot, 0)) / 2 < 225;
-  return { canvas: c, top: rgb(top), bot: rgb(bot), glass, stroke: sr, gl, topL };
+  return { canvas: c, top: rgb(top), bot: rgb(bot), glass, stroke: sr, gl, topL, color: rgb(colB) };
 }
 /* a espessura da letra que mais parece com a dos números antigos */
 function matchWeight(sr) {
@@ -3677,7 +3680,8 @@ function drawClockText(g, box0, text, o) {
   const pad = box.h * 0.04 / 1.08, hh = box.h - pad * 2;   // a caixa tem uma folguinha em volta dos números
   px = px * hh / dh * (o.size || 1); g.font = `${weight} ${px}px ${CLOCK_FONT}`;
   try { g.letterSpacing = `${(o.track ?? -0.02) * px}px`; } catch (_) {}
-  const tw = g.measureText(text).width || 1, fit = o.fitW ? clamp((box.w - pad * 2) / tw, 0.4, 1.8) : 1, sx = fit * (o.wide || 1);
+  const tw = g.measureText(text).width || 1, fit = Math.max(0.35, Math.min(1, (box.w - pad * 2) * 1.15 / tw)),   // só aperta se o horário novo não couber onde estava o antigo (relógio estreito)
+    sx = fit * (o.wide || 1);
   const by = box.y + box.h - pad;
   let fs = o.color || '#fff';
   if (o.glass) { fs = g.createLinearGradient(0, by - hh, 0, by); fs.addColorStop(0, o.top); fs.addColorStop(1, o.bot); }
@@ -3693,12 +3697,12 @@ async function openClockEditor(imageId, onApply) {
   const i = await loadImg(imageId); if (!i) { toast('Não consegui abrir a foto.'); return; }
   const W0 = i.naturalWidth, H0 = i.naturalHeight;
   let box = findClock(i), base = null, autoW = 600;
-  const now = new Date(), o = { text: `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`, weight: 0, size: 1, wide: 1, fitW: true, style: 'auto' };
+  const now = new Date(), o = { text: `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`, weight: 600, size: 1, wide: 1, style: 'auto' };   // a letra do relógio do iPhone, sem esticar: fica igual à original
   $('#dlT').textContent = 'Trocar o horário da foto';
   $('#dlBody').innerHTML = `<p class="small muted" id="ckMsg"></p>
     <div class="fe-stage ckstage"><canvas id="ckCv" aria-label="Prévia. Arraste o quadrado ou os cantos para cobrir o relógio."></canvas></div>
     <div class="grid2"><label class="field"><span>Horário novo</span><input type="text" id="ckTime" inputmode="numeric" maxlength="5" value="${o.text}"></label>
-      <label class="field"><span>Espessura</span><select id="ckW"><option value="0" selected>Igual à foto</option><option value="300">Fina</option><option value="400">Leve</option><option value="500">Média</option><option value="600">Normal</option><option value="700">Grossa</option></select></label></div>
+      <label class="field"><span>Espessura</span><select id="ckW"><option value="300">Fina</option><option value="400">Leve</option><option value="500">Média</option><option value="600" selected>Normal</option><option value="700">Grossa</option></select></label></div>
     <div class="seg" id="ckStyle"><button data-v="auto" aria-pressed="true">Cor igual à foto</button><button data-v="white" aria-pressed="false">Branco</button></div>
     <label class="field"><span>Tamanho</span><input type="range" id="ckSize" min="0.8" max="1.2" step="0.01" value="1"></label>
     <label class="field"><span>Largura</span><input type="range" id="ckWide" min="0.7" max="1.3" step="0.01" value="1"></label>
@@ -3713,7 +3717,7 @@ async function openClockEditor(imageId, onApply) {
   const cw = Math.min(340, window.innerWidth - 70, 420 * W0 / vh), k = cw / W0; cv.style.width = cw + 'px'; cv.style.height = Math.round(vh * k) + 'px';
   cv.width = Math.round(cw * dpr); cv.height = Math.round(vh * k * dpr);
   const showBox = () => $('#ckBox').checked;
-  const opts = () => Object.assign({}, o, { weight: o.weight || autoW, glass: o.style === 'auto' && base && base.glass, color: o.style === 'auto' && base ? base.top : '#fff', top: base && base.top, bot: base && base.bot, gl: base && base.gl });
+  const opts = () => Object.assign({}, o, { weight: o.weight || autoW, glass: false, color: o.style === 'auto' && base ? base.color : '#fff', top: base && base.top, bot: base && base.bot, gl: base && base.gl });
   const hs = () => 9 / k;   // tamanho das bolinhas dos cantos
   // pessoa na frente: o que for pintado volta da foto original por cima do horário novo
   const prot = document.createElement('canvas'); prot.width = W0; prot.height = H0; const pg = prot.getContext('2d'); let painted = false, tool = null;
@@ -3734,7 +3738,7 @@ async function openClockEditor(imageId, onApply) {
     if (!tool && (showBox() || !base)) { x.save(); x.strokeStyle = '#ff5a1f'; x.lineWidth = 3 / k; x.setLineDash([12 / k, 8 / k]); x.strokeRect(box.x, box.y, box.w, box.h); x.setLineDash([]);
       x.fillStyle = '#fff'; [[box.x, box.y], [box.x + box.w, box.y], [box.x, box.y + box.h], [box.x + box.w, box.y + box.h]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, hs(), 0, 7); x.fill(); x.stroke(); });
       x.restore(); } };
-  const rebuild = () => { busyMsg('Apagando o horário antigo…'); setTimeout(() => { try { base = eraseClock(i, box); autoW = matchWeight(base.stroke); } finally { busyMsg(null); } paint(); }, 30); };
+  const rebuild = () => { busyMsg('Apagando o horário antigo…'); setTimeout(() => { try { base = eraseClock(i, box);  } finally { busyMsg(null); } paint(); }, 30); };
   $('#ckMsg').textContent = box.found ? 'Achei o relógio e troquei pelo horário novo. Se sobrar pedaço do número antigo, puxe os cantos do quadrado até cobrir tudo.'
     : 'Não achei o relógio sozinho. Arraste o quadrado para cima dos números e puxe os cantos até cobrir tudo.';
   // arrastar o quadrado ou qualquer canto
