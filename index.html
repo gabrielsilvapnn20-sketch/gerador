@@ -493,10 +493,10 @@ details.more[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
   body[data-sheet="stories"] .editor .strip,body[data-sheet="add"] .editor .toolbar,
   body[data-sheet="edit"] #propPanel,body[data-sheet="layers"] #layersPanel{
     display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));
-    max-height:44vh;max-height:44dvh;overflow-y:auto;z-index:35;background:var(--surface);margin:0;
+    max-height:40vh;max-height:40dvh;overflow-y:auto;z-index:35;background:var(--surface);margin:0;
     border:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:0 -12px 30px rgba(0,0,0,.22);
     padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
-  body[data-sheet="add"] .editor .toolbar{gap:14px;align-items:stretch}
+  body[data-sheet="add"] .editor .toolbar{gap:14px;align-items:stretch;flex-wrap:nowrap}
   body[data-sheet="add"] .tgroup{align-items:stretch}
   body[data-sheet="add"] .tgroup .row{display:grid;grid-template-columns:1fr 1fr}
   body[data-view="editor"] .ednav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:36;background:var(--surface);border-top:1px solid var(--line);
@@ -576,7 +576,7 @@ body.puopen{overflow:hidden}
 .ig-styles button{flex:none;height:38px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:16px;cursor:pointer;white-space:nowrap}
 .ig-styles button[aria-selected="true"]{background:#fff;color:#111}
 .ig-colors{display:flex;gap:10px;overflow-x:auto;padding:2px;scrollbar-width:none}
-.ig-colors button{flex:none;width:30px;height:30px;border-radius:50%;border:2.5px solid #fff;cursor:pointer}
+.ig-colors button{flex:none;width:34px;height:34px;border-radius:50%;border:2.5px solid #fff;cursor:pointer}
 .ig-colors button[aria-pressed="true"]{outline:3px solid #fff;outline-offset:2px}
 body.igopen{overflow:hidden}
 
@@ -637,6 +637,20 @@ body.igopen{overflow:hidden}
 @media (max-width:1180px) and (min-width:861px){ .editor{grid-template-columns:150px minmax(0,1fr) 310px} }
 @media (pointer:fine){ .ig-styles{flex-wrap:wrap;justify-content:center;overflow:visible} }
 body.puopen #puDl, body.puopen #puReset{display:none}
+
+/* ---- ajustes do uso no celular (revisão) ---- */
+.pickbar{left:12px;right:12px;transform:none;border-radius:16px;justify-content:space-between}
+@media (max-width:860px){
+  .pickbar{top:calc(64px + env(safe-area-inset-top,0px))}
+  .toast{top:calc(10px + env(safe-area-inset-top,0px));bottom:auto;pointer-events:none}
+  .topbar .brand{min-width:0;overflow:hidden}
+}
+@media (max-width:360px){ .topbar #btnHelp2{display:none} }
+
+@media (max-width:860px){
+  .iged .ig-colors{order:3} .iged .ig-styles{order:4} .iged #igText{order:5;max-height:84px} .iged .ig-hint{order:6}
+  body.igkb .iged .ig-hint{display:none}
+}
 </style>
 </head>
 <body>
@@ -2221,7 +2235,7 @@ $('#edUse').onclick = async () => { await saveNow(); G.tplId = E.tpl.id; G.tpl =
 /* celular: gavetas do editor */
 const mqMobile = window.matchMedia('(max-width:720px)');
 function setSheet(k) {
-  document.body.dataset.sheet = k || '';
+  document.body.dataset.sheet = k || ''; sheetH();
   document.querySelectorAll('#edNav [data-sheet]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sheet === k)));
   if (current === 'editor') requestAnimationFrame(draw);
 }
@@ -2232,13 +2246,19 @@ function openEdit() {
 document.querySelectorAll('#edNav [data-sheet]').forEach(b => b.onclick = () => setSheet(document.body.dataset.sheet === b.dataset.sheet ? '' : b.dataset.sheet));
 $('#navUndo').onclick = () => undoRedo(E.undo, E.redo);
 mqMobile.addEventListener ? mqMobile.addEventListener('change', () => { setSheet(''); draw(); }) : null;
+/* no celular, o story usa todo o espaço que a aba de baixo deixa livre (a aba tem a altura que precisa, não um tamanho fixo) */
+function sheetH() { requestAnimationFrame(() => {
+  const k = document.body.dataset.sheet, el = k && { stories: '.editor .strip', add: '.editor .toolbar', edit: '#propPanel', layers: '#layersPanel' }[k];
+  const n = el && $(el), h = n && matchMedia('(max-width:820px)').matches ? n.offsetHeight : 0;
+  document.body.style.setProperty('--sheet', h + 'px'); if (current === 'editor') draw(); }); }
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => sheetH()); ['.editor .strip', '.editor .toolbar', '#propPanel', '#layersPanel'].forEach(q => { const n = $(q); if (n) ro.observe(n); }); }
 function afterAdd() { if (mqMobile.matches) setSheet('edit'); }
 function frameDefault() {
   if (E.tpl.frameDefault) return E.tpl.frameDefault;
   try { const d = JSON.parse(localStorage.getItem('gs-frame') || 'null'); if (d && d.w) return d; } catch (e) {}
   return { w: 300, h: 420, radius: 24 };
 }
-$('#addText').onclick = () => { pushUndo(true); const l = textLayer(Object.assign({ text: 'Toque para editar', size: 72 }, IG_DEFAULT, { color: '#ffffff', bg: 'none' })); curStory().layers.push(l); E.sel = l.id; changed(); renderPanel(); renderLayers(); afterAdd(); openIgEditor(l); };
+$('#addText').onclick = () => { pushUndo(true); const l = textLayer(Object.assign({ text: 'Toque para editar', size: 72 }, IG_DEFAULT, { color: '#ffffff', bg: 'none' })); curStory().layers.push(l); E.sel = l.id; changed(); renderPanel(); renderLayers(); openIgEditor(l); };
 function newFrame(o = {}) {
   const n = curStory().layers.filter(x => x.type === 'frame').length + 1, fd = frameDefault();
   return Object.assign({ id: uid(), type: 'frame', label: 'Quadro ' + n, x: 540, y: 960, w: fd.w, h: fd.h, rot: 0, radius: fd.radius ?? 24, imageId: null, fit: { ...DEF_FIT }, slot: true, useInfluencer: false }, o);
@@ -2975,8 +2995,9 @@ cv.addEventListener('pointerdown', e => {
   if (l.type === 'text' && mode === 'move' && E.tap && E.tap.id === l.id && now - E.tap.t < 380) { E.tap = null; e.preventDefault(); openIgEditor(l); return; }
   if (l.type === 'push' && E.tap && E.tap.id === l.id && now - E.tap.t < 380) { E.tap = null; e.preventDefault(); editPushLayer(l); return; }
   E.tap = { id: l.id, t: now };
+  const wasSel = E.sel === l.id;
   if (E.sel !== l.id) { E.sel = l.id; renderPanel(); renderLayers(); }
-  E.drag = { mode, p0: p, l0: JSON.parse(JSON.stringify(l)), moved: false, before: JSON.stringify(E.tpl.stories),
+  E.drag = { mode, wasSel, lid: l.id, p0: p, l0: JSON.parse(JSON.stringify(l)), moved: false, before: JSON.stringify(E.tpl.stories),
     a0: Math.atan2(p.y - l.y, p.x - l.x), d0: Math.max(1, Math.hypot(p.x - l.x, p.y - l.y)) };
   cv.setPointerCapture(e.pointerId); draw(); e.preventDefault();
 });
@@ -3021,7 +3042,10 @@ cv.addEventListener('pointermove', e => {
 function endDrag() {
   if (E.crop) { if (E.crop.dragging) { E.crop.dragging = false; renderPanel(); } return; }
   const d = E.drag; if (!d) return; E.drag = null; E.snap = null;
-  if (d.moved) { E.tap = null; E.undo.push(d.before); E.redo = []; updUndo(); changed(); renderPanel(); } else draw();
+  if (d.moved) { E.tap = null; E.undo.push(d.before); E.redo = []; updUndo(); changed(); renderPanel(); return; }
+  draw();
+  // um toque num texto que já estava selecionado abre a edição (como no Instagram)
+  const l = selLayer(); if (d.mode === 'move' && d.wasSel && l && l.id === d.lid && l.type === 'text' && PTR.size <= 1) { E.tap = null; openIgEditor(l); }
 }
 cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => cv.addEventListener(t, e => PTR.delete(e.pointerId)));
@@ -3175,13 +3199,18 @@ function openIgEditor(l, opt) {
   ta.value = l.text === 'Toque para editar' ? '' : l.text;
   ta.oninput = () => upd(() => { shiftRuns(l, l.text, ta.value); l.text = ta.value; });
   const close = () => {
-    box.hidden = true; document.body.classList.remove('igopen'); document.removeEventListener('keydown', onKey); document.removeEventListener('selectionchange', keepSel);
+    box.hidden = true; document.body.classList.remove('igopen'); document.removeEventListener('keydown', onKey); document.removeEventListener('selectionchange', keepSel); unVV();
+    if (!opt && document.body.dataset.view === 'editor' && matchMedia('(max-width:820px)').matches) setSheet('');   // depois do Pronto, volta para o story inteiro
     O.onClose();
   };
   const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
   document.addEventListener('keydown', onKey);
   $('#igOk').onclick = close;
   box.hidden = false; document.body.classList.add('igopen'); sync();
+  // com o teclado aberto (iPhone), o editor ocupa só a parte visível: cores e estilos ficam logo acima do teclado
+  const vv = window.visualViewport, fitVV = () => { if (!vv || box.hidden) return; box.style.height = vv.height + 'px'; box.style.top = vv.offsetTop + 'px'; box.style.bottom = 'auto'; };
+  if (vv) { vv.addEventListener('resize', fitVV); vv.addEventListener('scroll', fitVV); fitVV(); }
+  const unVV = () => { if (vv) { vv.removeEventListener('resize', fitVV); vv.removeEventListener('scroll', fitVV); } box.style.height = box.style.top = box.style.bottom = ''; };
   setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 60);
 }
 document.addEventListener('keydown', e => {
