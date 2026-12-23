@@ -2012,6 +2012,7 @@ async function createProject(kind = 'seq', influId) {
   $('#cName').onkeydown = e => { if (e.key === 'Enter') $('#cOk').click(); };
   $('#cOk').onclick = async () => {
     const t = newTemplate($('#cName').value.trim() || 'Sem nome', kind === 'one' ? 1 : +$('#cCount').value); t.folderId = $('#cFolder').value || null;
+    t.blank = JSON.stringify([t.name, t.stories]);   // se sair do editor sem mexer em nada, ela é descartada (não enche a biblioteca de sequências vazias)
     const inf = await influFromSel('c'); if (inf) t.influId = inf;
     $('#dlModal').hidden = true; await DB.put('templates', t); openEditor(t.id);
   };
@@ -2193,7 +2194,7 @@ function remapIds(layers) {
   const map = {}; layers.forEach(l => { const n = uid(); map[l.id] = n; l.id = n; });
   layers.forEach(l => { if (l.anchor) l.anchor.id = map[l.anchor.id] || l.anchor.id; });
 }
-function changed() { keepAnchors(); delete E.tpl.example; E.tpl.updatedAt = Date.now(); $('#edSaved').textContent = ''; clearTimeout(saveT); saveT = setTimeout(saveNow, 600); refreshThumbsSoon(); draw(); }
+function changed() { keepAnchors(); delete E.tpl.example; delete E.tpl.blank; E.tpl.updatedAt = Date.now(); $('#edSaved').textContent = ''; clearTimeout(saveT); saveT = setTimeout(saveNow, 600); refreshThumbsSoon(); draw(); }
 async function saveNow() { clearTimeout(saveT); if (!E.tpl) return; await DB.put('templates', E.tpl); $('#edSaved').textContent = cloudOK ? 'Salvando…' : 'Salvo'; }
 function pushUndo(force) {
   const now = Date.now(); if (!force && now - E.lastPush < 700) return; E.lastPush = now;
@@ -2207,7 +2208,13 @@ function undoRedo(from, to) {
 $('#edUndo').onclick = () => undoRedo(E.undo, E.redo);
 $('#edRedo').onclick = () => undoRedo(E.redo, E.undo);
 $('#edName').oninput = e => { E.tpl.name = e.target.value || 'Sem nome'; changed(); };
-$('#edBack').onclick = async () => { await saveNow(); show('biblioteca'); };
+const isBlank = t => !!(t && t.blank && !t.sampleImageId && t.blank === JSON.stringify([t.name, t.stories]));
+// sequências criadas e largadas vazias (app fechado no meio) somem depois de algumas horas
+setTimeout(async () => { try { const old = Date.now() - 3 * 3600e3;
+  for (const t of await DB.all('templates')) if (isBlank(t) && (t.updatedAt || t.createdAt || 0) < old && (!E.tpl || E.tpl.id !== t.id)) await DB.del('templates', t.id); } catch (e) {} }, 8000);
+$('#edBack').onclick = async () => {
+  if (isBlank(E.tpl)) { const id = E.tpl.id; clearTimeout(saveT); E.tpl = null; await DB.del('templates', id); toast('Sequência vazia descartada'); show('biblioteca'); return; }
+  await saveNow(); show('biblioteca'); };
 $('#edUse').onclick = async () => { await saveNow(); G.tplId = E.tpl.id; G.tpl = null; G.adj = {}; G.files = null; G.skip = new Set(); show('gerar'); };
 
 /* adicionar camadas */
@@ -4808,7 +4815,7 @@ $('#edSave').onclick = async () => {
     $('#dlModal').hidden = true; toast(`"${t.name}" ${verb}${inf ? ` para ${inf.name}` : ''}${f ? ` na pasta ${f.name}` : ''}${k ? ` (+${k > 1 ? k + ' fotos' : '1 foto'} dela)` : ''}`); };
   const go = async copy => { const f = await fd(), inf = await influFromSel('sv');
     const setInf = t => { if (inf) t.influId = inf; else delete t.influId; };
-    if (!copy) { E.tpl.name = nm(); E.tpl.folderId = f; setInf(E.tpl); $('#edName').value = E.tpl.name; E.tpl.updatedAt = Date.now(); await saveNow(); renderInfluBar(); await finish(E.tpl, 'salvo'); return; }
+    if (!copy) { delete E.tpl.blank; E.tpl.name = nm(); E.tpl.folderId = f; setInf(E.tpl); $('#edName').value = E.tpl.name; E.tpl.updatedAt = Date.now(); await saveNow(); renderInfluBar(); await finish(E.tpl, 'salvo'); return; }
     const n = cloneTpl(E.tpl, nm() === E.tpl.name ? nm() + ' (cópia)' : nm()); n.folderId = f; setInf(n); await DB.put('templates', n);
     await finish(n, 'criado como novo'); await openEditor(n.id); };
   $('#svOk').onclick = () => go(false); $('#svCopy').onclick = () => go(true);
