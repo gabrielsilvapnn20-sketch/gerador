@@ -614,6 +614,29 @@ body.igopen{overflow:hidden}
 .ckpaint .row { gap: 6px; flex-wrap: wrap; }
 #ckPaint[aria-pressed=true], #ckErase[aria-pressed=true] { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
 .ig-hint{margin:-4px 0 0;font-size:13px;color:rgba(255,255,255,.7);text-align:center}
+
+/* ---- ajustes do uso no computador (revisão) ---- */
+@media (min-width:861px){
+  body[data-view="editor"] .ed-head{position:sticky;top:0;z-index:12;background:var(--bg);padding:8px 0;margin-top:-8px}
+  body[data-view="editor"] .stage,body[data-view="editor"] .strip,body[data-view="editor"] .side{top:76px;max-height:calc(100vh - 92px);max-height:calc(100dvh - 92px)}
+  body[data-view="editor"] main{padding-bottom:16px}
+  .editor{grid-template-columns:200px minmax(0,1fr) clamp(350px,26vw,480px)}
+  #propPanel .igs{grid-template-columns:repeat(3,1fr)} #propPanel .igs button{min-height:36px;font-size:14px}
+  #pushCv{width:auto;height:min(747px,calc(100dvh - 150px));max-width:100%}
+  .pushwrap{grid-template-columns:auto minmax(0,1fr)}
+  .puov .pushstage{top:96px}
+  .toast{left:auto;right:24px;transform:none;bottom:24px;max-width:360px}
+  body[data-view="gerar"] .toast{bottom:110px}
+  .modal-box.wide2{max-width:min(1000px,94vw)}
+  .wide2 #dlBody{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(280px,1fr);gap:16px;align-items:start}
+  .wide2 #dlBody .fe-stage{position:sticky;top:0;grid-column:1;grid-row:1 / span 30}
+  .wide2 #dlBody > :not(.fe-stage){grid-column:2}
+}
+@media (min-width:1500px){ #propPanel .igs{grid-template-columns:repeat(4,1fr)} }
+@media (min-width:861px) and (max-width:1440px){ .editor{grid-template-columns:160px minmax(0,1fr) clamp(330px,28vw,420px)} }
+@media (max-width:1180px) and (min-width:861px){ .editor{grid-template-columns:150px minmax(0,1fr) 310px} }
+@media (pointer:fine){ .ig-styles{flex-wrap:wrap;justify-content:center;overflow:visible} }
+body.puopen #puDl, body.puopen #puReset{display:none}
 </style>
 </head>
 <body>
@@ -1993,7 +2016,7 @@ async function createProject(kind = 'seq', influId) {
     $('#dlModal').hidden = true; await DB.put('templates', t); openEditor(t.id);
   };
 }
-document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => createProject(b.dataset.new || 'seq'));
+document.querySelectorAll('[data-new]').forEach(b => b.onclick = () => createProject(b.dataset.new || 'seq', document.body.dataset.view === 'influ' && IN.id ? IN.id : undefined));
 /* escolher um modelo pronto da biblioteca (sempre usado como cópia) */
 async function pickTemplate(title, exclude) {
   const list = (await allTemplates()).filter(t => t.id !== exclude), fs = await allFolders();
@@ -3367,7 +3390,7 @@ function renderPanel() {
           `<button data-s="${k}" aria-pressed="${(l.shape || 'orig') === k}">${n}</button>`).join('')}</div>
         <label class="check"><input type="checkbox" id="pBorder" ${l.border ? 'checked' : ''}> Borda branca</label>
         ${l.shape ? '<button class="btn sm" id="pShapeAdj">✋ Escolher a parte que aparece</button>' : ''}`, 'Na forma, arraste a imagem e dê zoom para escolher o que fica dentro.'))
-      + sec('Fundo do print', `<div class="seg" id="pBgMode"><button data-m="sem" aria-pressed="${!!l.srcImageId}">Sem fundo</button><button data-m="orig" aria-pressed="${!l.srcImageId}">Fundo original</button></div>
+      + sec(l.overlay ? 'Fundo do print' : 'Fundo da imagem', `<div class="seg" id="pBgMode"><button data-m="sem" aria-pressed="${!!l.srcImageId}">Sem fundo</button><button data-m="orig" aria-pressed="${!l.srcImageId}">Fundo original</button></div>
 `, 'Sem fundo apaga a cor lisa das bordas (ex.: o preto).')
       + sec('Story pronto?', `<button class="btn sm" id="pCut">Tirar só a foto de fundo</button>`, 'Mantém legendas, adesivos e setas do print e apaga a foto de trás, para trocar por outra ao gerar.')
       + sec('Editar', `<button class="btn sm" id="pCrop">✂️ Recortar pedaço (mover ou apagar)</button>
@@ -3417,12 +3440,12 @@ function renderPanel() {
     const k0 = IG_STYLES.findIndex(([, s2]) => s2.font === l.font && !!s2.italic === !!l.italic && !!s2.stroke === !!l.stroke && !!s2.glow === !!l.glow && (!s2.bg || s2.bg === l.bg));
     p.innerHTML = head(l.protected ? 'Selo de publicidade' : 'Texto', l.protected ? 'Pode mudar o texto (ex.: Publi, #publi), a cor e o lugar, mas não excluir.' : '')
       + sec('O que está escrito', `<textarea id="pText" aria-label="Texto">${esc(l.text)}</textarea>`, '{nome} vira o nome dela.')
-      + sec('Estilo', `<div class="igs" id="pIg">
-        ${IG_STYLES.map(([n, s2], k) => `<button data-k="${k}" aria-pressed="${k === k0}" style="font-family:'${s2.font}';font-weight:${s2.weight};${s2.italic ? 'font-style:italic;' : ''}${s2.upper ? 'text-transform:uppercase;' : ''}">${n}</button>`).join('')}</div>`)
       + sec('Cor', sw('pSw', cur), bm ? 'O formato do fundo muda conforme o estilo, como no Instagram.' : '')
       + sec('Fundo do texto', `<div class="seg" id="pBgM">${['Sem fundo', 'Com fundo', 'Invertido'].map((n, i) => `<button data-m="${i}" aria-pressed="${bm === i}">${n}</button>`).join('')}</div>`)
       + sec('Alinhamento e tamanho', `<div class="seg" id="pAlign">${[['left', 'Esquerda'], ['center', 'Centro'], ['right', 'Direita']].map(([a, n]) => `<button data-a="${a}" aria-pressed="${(l.align || 'center') === a}">${n}</button>`).join('')}</div>
         <label class="field"><span>Tamanho (<b id="pSizeV">${l.size}</b>)</span><input type="range" id="pSize" min="${l.protected ? 24 : 16}" max="220" step="1" value="${l.size}"></label>`)
+      + sec('Estilo', `<div class="igs" id="pIg">
+        ${IG_STYLES.map(([n, s2], k) => `<button data-k="${k}" aria-pressed="${k === k0}" style="font-family:'${s2.font}';font-weight:${s2.weight};${s2.italic ? 'font-style:italic;' : ''}${s2.upper ? 'text-transform:uppercase;' : ''}">${n}</button>`).join('')}</div>`)
       + sec('Padrões', `<div class="pchips" id="pPre"></div><div class="row"><button class="btn sm" id="preSave">Salvar como padrão</button><button class="btn sm" id="preBulk">Aplicar em vários…</button></div>`, '')
       + more('tx-mais', 'Girar', rot)
       + acts;
@@ -3694,6 +3717,9 @@ function drawClockText(g, box0, text, o) {
   g.restore();
   try { g.letterSpacing = '0px'; } catch (_) {}
 }
+/* janelas de ajuste com prévia (horário, forma, quadro): no computador, prévia fixa à esquerda e opções à direita */
+(() => { const body = document.getElementById('dlBody'); if (!body) return;
+  new MutationObserver(() => { const box = body.closest('.modal-box'); if (box) box.classList.toggle('wide2', !!body.querySelector('#ckCv,#seCv,#feCv')); }).observe(body, { childList: true }); })();
 async function openClockEditor(imageId, onApply) {
   const i = await loadImg(imageId); if (!i) { toast('Não consegui abrir a foto.'); return; }
   const W0 = i.naturalWidth, H0 = i.naturalHeight;
